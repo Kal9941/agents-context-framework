@@ -2,77 +2,79 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![AI Engineering](https://img.shields.io/badge/AI%20Engineering-Agent%20Memory%20%26%20Governance-blueviolet?style=for-the-badge)](#)
-[![Hot/Cold Context](https://img.shields.io/badge/Architecture-Hot%2FCold%20Context%20Loading-green?style=for-the-badge)](#-arquitetura-quente--frio)
+[![Hot/Cold Context](https://img.shields.io/badge/Architecture-Hot%2FCold%20Context%20Loading-green?style=for-the-badge)](#-hot--cold-context-architecture)
 [![Zero Token Waste](https://img.shields.io/badge/Optimization-80%25%20Token%20Reduction-brightgreen?style=for-the-badge)](#)
 
-> **Metodologia e Arquitetura Operacional para Engenharia de Software e QA Assistidos por Agentes de IA** (Antigravity, Claude Code, Cursor, Copilot Workspace).
+> **Operational Methodology and External Persistent Memory Architecture for AI-Assisted Software Engineering and QA** (Google Antigravity, Claude Code, Cursor, Copilot Workspace).
+
+> 🌐 **Language Note:** While this framework specification is presented in English for international adoption, the included sample template files in `templates/` and referenced test suites are authored in **Brazilian Portuguese (pt-BR)**, representing real-world enterprise production usage.
 
 ---
 
-## 📌 Por que o Agents Context Framework?
+## 📌 Why Agents Context Framework?
 
-Modelos de linguagem (LLMs) trabalhando como agentes de codificação enfrentam três problemas críticos em codebases reais:
-1. **Explosão de Contexto (Token Bloat):** Jogar arquivos inteiros de arquitetura ou documentação esgota a janela de contexto e dilui a atenção do modelo.
-2. **Alucinação de Estado e Regras:** Agentes esquecem o que já foi decidido ou recriam testes/cenários que foram removidos intencionalmente.
-3. **Ausência de Rastreabilidade Canônica:** Diferentes sessões de agente divergem em estilo, convenções de código e diagnóstico de erros.
+Large Language Models (LLMs) acting as autonomous coding agents encounter three critical failure modes in real enterprise codebases:
+1. **Context Window Bloat:** Feeding entire architecture documents into the context window drains token quotas, increases latency, and dilutes model attention.
+2. **State & Decision Hallucination:** Agents forget previously resolved edge cases or inadvertently recreate tests and features that were intentionally decommissioned.
+3. **Loss of Canonical Traceability:** Concurrent or subsequent agent sessions drift in coding standards, locator hierarchies, and failure diagnosis heuristics.
 
-O **Agents Context Framework (ACF)** resolve isso estabelecendo uma **memória externa persistente**, estruturada em quatro pilares sob o padrão **Quente/Frio**, garantindo economia de mais de 80% de tokens por turno e precisão determinística.
+The **Agents Context Framework (ACF)** solves this by establishing an **external, persistent memory structure** partitioned into four core pillars under the **Hot/Cold Context Loading** pattern, cutting token overhead by over 80% while ensuring deterministic agent adherence.
 
 ---
 
-## 🏗️ Arquitetura Quente × Frio
+## 🏗️ Hot × Cold Context Architecture
 
-Cada documento mestre na pasta `.agents/` é estritamente particionado:
+Every master document within the `.agents/` directory is strictly partitioned:
 
 ```mermaid
 graph TD
-    subgraph "Abertura de Sessão (Quente: ~15k-25k tokens)"
-        H1[AGENTS.md<br/>Checklist Operacional & Regras R-*]
-        H2[PROJECT_CONTEXT.md<br/>Stack, Contratos & Índices Canônicos]
-        H3[ROADMAP.md<br/>Backlog Ativo & Checkpoints]
+    subgraph "Session Startup (Hot Context: ~15k-25k tokens)"
+        H1[AGENTS.md<br/>Operational Checklist & Stable R-* Rules]
+        H2[PROJECT_CONTEXT.md<br/>Stack, Contracts & Canonical Indexes]
+        H3[ROADMAP.md<br/>Active Backlog & Execution Checkpoints]
     end
 
-    subgraph "Consulta Sob Demanda (Frio: Grep Direcionado)"
-        F1[AGENTS.md Frio<br/>Lições de Mocks, Heurísticas de Seletores]
-        F2[PROJECT_CONTEXT.md Frio<br/>Inventário Linha a Linha L: & Regras de Negócio]
-        F3[HISTORICO.md<br/>Log de Homologações & Changelog Executivo]
+    subgraph "On-Demand Lookups (Cold Context: Targeted Grep)"
+        F1[AGENTS.md Cold<br/>Mock Lessons, Selector Heuristics]
+        F2[PROJECT_CONTEXT.md Cold<br/>Line-by-Line Inventory L: & Business Rules]
+        F3[HISTORICO.md<br/>Delivery Audit Log & Validation History]
     end
 
-    H1 -->|Grep pelo Mapa| F1
-    H2 -->|Grep pelo Índice| F2
-    H3 -->|Grep por Issue/PR| F3
+    H1 -->|Grep via Reading Map| F1
+    H2 -->|Grep via Canonical Index| F2
+    H3 -->|Grep via Issue/PR Number| F3
 ```
 
-* **Zona Quente (`<!-- fim-quente -->`):** Contém estritamente o necessário para orientar a próxima ação do agente (regras operacionais, âncoras estáveis `[R-*]`, status do backlog e índices). Lido automaticamente no bootstrap.
-* **Zona Fria (Abaixo do marcador):** Detalhes exaustivos, inventários com números de linha reais (`L:`), lições aprendidas e histórico. O agente só abre a seção fria específica através de busca direcionada (`Grep`) guiada pelo **Mapa de Leitura**.
+* **Hot Zone (Above `<!-- fim-quente -->`):** Loaded automatically at agent session boot. Contains only immutable operational checklists, stable anchor rules (`[R-*]`), active backlog items, and master indexes.
+* **Cold Zone (Below the marker):** Detailed documentation, line-by-line test inventories (`L:`), and historical changelogs. The agent only reads specific cold subsections on-demand using targeted searches (`Grep`) guided by the **Reading Map**.
 
 ---
 
-## 🏛️ Os 4 Pilares da Memória Persistente
+## 🏛️ The 4 Pillars of Persistent Memory
 
-| Arquivo | Responsabilidade | Regra de Ouro |
+| File | Purpose | Core Principle |
 | :--- | :--- | :--- |
-| **`AGENTS.md`** | **Como trabalhar.** Regras operacionais de escrita de código/teste, disciplina, orçamento de diagnóstico e taxonomia de erros. | Âncoras estáveis `[R-*]`. Nunca cite "seção N". |
-| **`PROJECT_CONTEXT.md`** | **O que existe.** Arquitetura, variáveis de ambiente, contratos de API e inventário canônico de testes (`L:`). | Fonte única da verdade sobre o sistema sob teste. |
-| **`ROADMAP.md`** | **O que fazer.** Backlog priorizado (P0, P1, P2), itens em andamento e checkpoints de segurança. | Backlog estruturado em tabela para triagem instantânea. |
-| **`HISTORICO.md`** | **O que já aconteceu.** Registro datado de homologações, entregas e decisões de descarte. | Consultas estritas por Grep de issue/PR/feature. |
+| **`AGENTS.md`** | **How to work.** Operational rules, diagnostic budgets, locator hierarchies, and error taxonomy. | Stable anchors (`[R-*]`). Never reference shifting section numbers. |
+| **`PROJECT_CONTEXT.md`** | **What exists.** System architecture, environment contracts, and canonical test inventories (`L:`). | Single source of truth for the system under test. |
+| **`ROADMAP.md`** | **What to do.** Prioritized backlog (P0, P1, P2), active tasks, and session safety checkpoints. | Tabular backlog format for instant triage without token waste. |
+| **`HISTORICO.md`** | **What happened.** Dated audit log of validations, deliveries, and intentional deletions. | Searched strictly via Grep by issue/PR/feature identifier. |
 
 ---
 
-## 🛠️ Instalação em Qualquer Repositório
+## 🛠️ Installing in Any Repository
 
-### 1. Copiar os templates para a raiz do seu projeto:
+### 1. Copy the template folder into your repository root:
 ```bash
 cp -r templates/ .agents/
 ```
 
-### 2. Validação Contínua com Linter de Governança:
-O framework inclui um validador mecânico (`scripts/lint-agents.js`) que garante que agentes não quebrem a integridade da base:
-* Falha se faltar o marcador `<!-- fim-quente -->`.
-* Falha se a zona quente exceder o teto estrito de tokens/linhas.
-* Falha se linhas ultrapassarem o limite de leitura segura por stream.
+### 2. Continuous Governance Linting:
+ACF includes an automated governance script (`scripts/lint-agents.js`) that enforces memory integrity on pre-commit:
+* Fails if the `<!-- fim-quente -->` delimiter is missing or duplicated.
+* Fails if the Hot Zone exceeds token/line ceilings.
+* Fails if single lines exceed streaming length limits.
 
-Adicione ao seu `package.json`:
+Add to your `package.json`:
 ```json
 {
   "scripts": {
@@ -83,14 +85,14 @@ Adicione ao seu `package.json`:
 
 ---
 
-## 🌟 Casos de Uso Reais
+## 🌟 Real-World Reference Implementations
 
-Este framework é o alicerce operacional dos seguintes projetos de referência:
-* [cypress-enterprise-suite](https://github.com/Kal9941/cypress-enterprise-suite) — Governança de 1.190+ testes E2E e API REST.
-* [mobile-appium-cucumber-suite](https://github.com/Kal9941/mobile-appium-cucumber-suite) — Governança de 198 cenários mobile Android/Compose.
-* [desktop-appium-delphi-suite](https://github.com/Kal9941/desktop-appium-delphi-suite) — Automação de legados Win32/Delphi VCL.
+The Agents Context Framework powers the following production test suites:
+* [cypress-enterprise-suite](https://github.com/Kal9941/cypress-enterprise-suite) — Governance of 1,190+ Web E2E and API contract tests.
+* [mobile-appium-cucumber-suite](https://github.com/Kal9941/mobile-appium-cucumber-suite) — Governance of 198 Android Compose scenarios.
+* [desktop-appium-delphi-suite](https://github.com/Kal9941/desktop-appium-delphi-suite) — Legacy Win32/Delphi VCL desktop automation.
 
 ---
 
-## 📄 Licença
-Distribuído sob licença MIT. Criado por [Klismam Monteiro](https://github.com/Kal9941).
+## 📄 License
+Distributed under the MIT License. Created by [Klismam Monteiro](https://github.com/Kal9941).
