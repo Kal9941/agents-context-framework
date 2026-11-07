@@ -1,0 +1,21 @@
+{
+  "name": "agents-context-framework",
+  "version": "1.0.0",
+  "description": "Operational methodology and persistent context architecture for AI-assisted software engineering and QA",
+  "main": "templates/lint-agents.js",
+  "scripts": {
+    "lint:docs": "node templates/lint-agents.js"
+  },
+  "keywords": [
+    "ai-agents",
+    "prompt-engineering",
+    "context-window",
+    "claude-code",
+    "antigravity",
+    "cursor",
+    "qa-automation",
+    "developer-tools"
+  ],
+  "author": "Klismam Monteiro <klismammonteiro1994@outlook.com> (https://github.com/Kal9941)",
+  "license": "MIT"
+}
