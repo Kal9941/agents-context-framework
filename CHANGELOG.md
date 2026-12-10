@@ -29,8 +29,9 @@ Each project records the template version it came from in the header of `.agents
 - File locks are optional, defined per project in `[R-SKILL]`; `ROADMAP.md` §4 is the default coordination.
 - README: token figures replaced with values measured on the production projects; unmeasured claims removed.
 
-## [1.0.0] — 2026-11-07
+## [1.0.0] — 2026-12-10
 
 ### Added
 - Initial pt-BR templates (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`), the hot/cold pattern, the docs lint and the `inicia-contexto-projeto`, `atualiza-context` and `pre-commit` skills.
 - History file renamed from `HISTORICO.md` to `LOGS.md`.
+- First commit on 2026-11-06; tag `v1.0.0` marks the last pt-BR state (commit `7354ff4`).
