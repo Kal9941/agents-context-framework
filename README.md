@@ -157,11 +157,19 @@ In this repository, `npm run docs:lint` checks the templates themselves in `--te
 
 ## 🌟 Production Implementations
 
-The Agents Context Framework actively governs **over 1,400+ automated tests** across diverse technology stacks:
+The Agents Context Framework actively governs **over 1,600 automated tests across 6 projects** and diverse technology stacks (web, API, mobile and desktop):
 
-* **[cypress-enterprise-suite](https://github.com/Kal9941/cypress-enterprise-suite)** — 1,190+ Web E2E and API contract tests (Cypress, k6, Zod, Strategy Pattern Mocks).
-* **[mobile-appium-cucumber-suite](https://github.com/Kal9941/mobile-appium-cucumber-suite)** — 198 Android Compose scenarios (Appium, UiAutomator2, Cucumber BDD).
-* **[desktop-appium-delphi-suite](https://github.com/Kal9941/desktop-appium-delphi-suite)** — Legacy Win32/Delphi VCL desktop automation (Appium, Windows Driver, Win32 P/Invoke).
+| Project | Tests | Stack & scope |
+| :--- | ---: | :--- |
+| **[cypress-enterprise-suite](https://github.com/Kal9941/cypress-enterprise-suite)** | 1,190 | Web E2E and API contract tests for a React SPA + REST API (Cypress, k6, Zod, Strategy Pattern Mocks). |
+| **[mobile-appium-cucumber-suite](https://github.com/Kal9941/mobile-appium-cucumber-suite)** | 198 | Android Compose scenarios against a real backend (Appium, UiAutomator2, WebdriverIO, Cucumber BDD). |
+| **[playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio)** | 76 | Web E2E, API, BDD and framework self-tests; 132 executions across Chromium, Firefox and WebKit (Playwright, TypeScript, Zod contracts, failure classifier and trace). |
+| **[selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite)** | 61 | Web E2E, API and unit tests; 117 executions across Chrome, Firefox and Edge (Selenium 4, Java 21, Cucumber, REST Assured, JSON Schema, WebDriver BiDi). |
+| **[qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio)** | 56 | Web E2E and REST API in BDD, plus a legacy `it()` mirror (Cypress, Cucumber, POM, Faker.js, k6, GitHub Actions). |
+| **[desktop-appium-delphi-suite](https://github.com/Kal9941/desktop-appium-delphi-suite)** | 24 | Legacy Win32/Delphi VCL desktop automation, including formula calculation checks (Appium, Windows Driver, WebdriverIO, Cucumber BDD). |
+| **Total** | **1,605** | |
+
+Counts are the canonical static counts recorded in each project's `.agents/PROJECT_CONTEXT.md` §1 (or `ROADMAP.md` §1); browser/device executions are higher.
 
 ---
 
