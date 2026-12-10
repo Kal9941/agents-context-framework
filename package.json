@@ -1,10 +1,14 @@
 {
   "name": "agents-context-framework",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Operational methodology and persistent context architecture for AI-assisted software engineering and QA",
   "main": "templates/lint-agents.js",
   "scripts": {
-    "docs:lint": "node templates/lint-agents.js templates --template"
+    "docs:lint": "node templates/lint-agents.js templates --template",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
   },
   "keywords": [
     "ai-agents",

@@ -8,7 +8,7 @@
  *  - a `[HOT]` section sits above the marker (redundant: it is already hot);
  *  - any line exceeds the character ceiling (the agent's read tool works line by line);
  *  - AGENTS.md or PROJECT_CONTEXT.md lack the "## Reading map" in the hot part;
- *  - two headings share the same number (e.g. two `### 3.3`), which makes `Grep '^### 3.3'` land on the wrong section;
+ *  - two headings of the same level share the same number (e.g. two `### 3.3`), which makes `Grep '^### 3.3'` land on the wrong section;
  *  - a `{{...}}` placeholder is left unfilled (except with `--template`, used in the framework repository).
  *
  * Legacy (pt-BR) names are accepted: `<!-- fim-quente -->`, `[QUENTE]` and "## Mapa de leitura".
@@ -37,8 +37,8 @@ const REQUIRES_MAP = ['AGENTS.md', 'PROJECT_CONTEXT.md'];
 const RE_MAP = /^## (Reading map|Mapa de leitura)/m;
 const RE_HEADING = /^(#{1,6})\s/;
 const RE_HOT_TAG = /\[(HOT|QUENTE)\]\s*$/;
-const RE_NUMBER = /^#{1,6}\s+(\d+(?:\.\d+)*)\.?\s/;
-const RE_PLACEHOLDER = /\{\{[A-Z0-9_]+\}\}/g;
+const RE_NUMBER = /^(#{1,6})\s+(\d+(?:\.\d+)*)\.?\s/;
+const RE_PLACEHOLDER = /\{\{[A-Z][A-Z0-9_]*\}\}/g; // starts with a letter: `{{1}}` is content, not a placeholder
 
 if (!fs.existsSync(DIR)) {
   console.error(`❌ docs:lint — folder not found: ${DIR}`);
@@ -77,8 +77,10 @@ for (const f of files) {
     if (l.length > MAX_LINE) errors.push(`${f}:${i + 1} — line with ${l.length} characters (max ${MAX_LINE}); split into items or move to LOGS.md`);
     const num = l.match(RE_NUMBER);
     if (num) {
-      if (numbers.has(num[1])) errors.push(`${f}:${i + 1} — section §${num[1]} duplicated (already on line ${numbers.get(num[1])}); renumber`);
-      else numbers.set(num[1], i + 1);
+      // key = level + number: `## 1.` and `### 1.` do not collide for `Grep '^### 1'`
+      const key = `${num[1]} ${num[2]}`;
+      if (numbers.has(key)) errors.push(`${f}:${i + 1} — section ${num[1]} ${num[2]} duplicated (already on line ${numbers.get(key)}); renumber`);
+      else numbers.set(key, i + 1);
     }
     if (!TEMPLATE_MODE) {
       const ph = l.match(RE_PLACEHOLDER);
