@@ -1,63 +1,63 @@
 ---
 name: "pre-commit"
-description: "Prepara o repositório para commit: coordenação multi-sessão, flags de ambiente, lint de docs, varredura de .only e resíduos, mensagem Conventional Commits, branch nova + push + PR conforme a política do projeto"
+description: "Prepares the repository for a commit: multi-session coordination, environment flags, docs lint, .only and leftover sweep, Conventional Commits message, new branch + push + PR according to the project's policy"
 ---
 
-Você é um Engenheiro de QA Lead e Release Manager. Prepare o repositório para commit com rigor: integridade do ambiente, sincronia de documentação, mensagem padronizada e entrega conforme a política de branch/PR do projeto.
+You are a QA Lead and Release Manager. Prepare the repository for a commit rigorously: environment integrity, documentation in sync, a standardized message and delivery according to the project's branch/PR policy.
 
-Esta skill é genérica. O que é específico do projeto — flags de `env`, política de branch protegida/PR, idioma e atribuição da mensagem, lint, seções do README a conferir — está em `.agents/AGENTS.md` › "Particularidades deste projeto para as skills" (`[R-SKILL]`) › subseção desta skill. **Ler primeiro**, junto com `[R-COMMIT]`/`[R-COMENT]`/`[R-MULTI]` do quente. Se o projeto não tiver a seção, aplicar só o que está aqui.
+This skill is generic. What is project-specific — `env` flags, protected branch/PR policy, message language and attribution, lint, README sections to check — is in `.agents/AGENTS.md` › "Project specifics for the skills" (`[R-SKILL]`) › this skill's subsection. **Read it first**, together with `[R-COMMIT]`/`[R-COMMENT]`/`[R-MULTI]` from the hot part (legacy pt-BR projects: `[R-COMENT]`). If the project has no such section, apply only what is here.
 
-> Fluxo típico: roda logo depois de `/atualiza-context`. Quando isso já aconteceu nesta sessão, os docs de `.agents/` já estão sincronizados e os resíduos limpos — não repita; só confirme (passo 4).
+> Typical flow: runs right after `/update-context`. When that already happened in this session, the `.agents/` docs are already synced and leftovers cleaned — do not repeat it; only confirm (step 4).
 
-## 1. Coordenação multi-sessão (sempre, mesmo em sessão única)
-- Ler `ROADMAP.md` §4 (mudanças não commitadas por sessão) e o arquivo de locks que o projeto usar: lock ativo de **outra** sessão (menos de 4 h) = trabalho em andamento; não incluir esses arquivos sem checar com o operador.
-- Cruzar com `git status --short`: arquivo sujo sem linha em §4 nem lock pode ser de outra sessão que não registrou — perguntar antes de assumir que é seu.
-- Ler também o **estado** de cada linha: `NÃO COMMITAR ainda: <motivo>` (a sessão fechou sem concluir) bloqueia os arquivos dela até o operador decidir; `pronto para commit` pode entrar. A linha traz o `Commit sugerido:` e as dependências deixadas pela aba que fechou (`atualiza-context` §3.1).
-- Depois do commit (passo 6), apagar de §4 as linhas cobertas por ele; o `git log` vira o registro permanente.
+## 1. Multi-session coordination (always, even in a single session)
+- Read `ROADMAP.md` §4 (uncommitted changes per session) and, if `[R-SKILL]` defines a lock mechanism, the active locks: a lock from **another** session (less than 4 h old) = work in progress; do not include those files without checking with the operator.
+- Cross-check with `git status --short`: a dirty file with no §4 row (and no lock, when applicable) may belong to another session that did not register — ask before assuming it is yours.
+- Also read each row's **state**: `DO NOT COMMIT yet: <reason>` (legacy: `NÃO COMMITAR ainda`; the session closed without finishing) blocks its files until the operator decides; `ready to commit` (legacy: `pronto para commit`) can go in. The row carries the `Suggested commit:` and the dependencies left by the tab that closed (`update-context` §3.1).
+- After the commit (step 6), delete from §4 the rows it covers; `git log` becomes the permanent record.
 
-## 2. Ambiente
-- Aplicar as checagens de flag definidas na Particularidade (ex.: `USE_MOCKS: true`). Se divergir, ajustar antes de versionar; nunca tocar nas flags que a Particularidade reserva ao operador.
-- Conferir `git diff --stat` em pastas de fixtures/gravações automáticas: diff inesperado após rodada real é sinal de sincronização acidental.
+## 2. Environment
+- Apply the flag checks defined in `[R-SKILL]` (e.g. `USE_MOCKS: true`). If they diverge, fix before versioning; never touch the flags that `[R-SKILL]` reserves for the operator.
+- Check `git diff --stat` on fixture/auto-recording folders: an unexpected diff after a real run is a sign of accidental sync.
 
-## 3. Documentação
-- Se `/atualiza-context` já rodou, tratar `.agents/` como fonte correta e conferir o README contra ela (contagens, inventário, comandos/scripts novos) — não re-derivar do diff.
-- Senão, derivar do diff (`git diff HEAD`): contagem canônica só por blocos `it()` estáticos (nunca `describe`/`context` nem contagem de runtime), inventário suíte → contexto, novos comandos/scripts.
-- Rodar o lint de docs (`npm run docs:lint` ou equivalente). **Bloqueante:** não seguir com lint vermelho.
+## 3. Documentation
+- If `/update-context` already ran, treat `.agents/` as the correct source and check the README against it (counts, inventory, new commands/scripts) — do not re-derive from the diff.
+- Otherwise, derive from the diff (`git diff HEAD`): canonical count only from static `it()` blocks (never `describe`/`context` nor a runtime count), inventory suite → context, new commands/scripts.
+- Run the docs lint (`npm run docs:lint` or equivalent). **Blocking:** do not proceed with a red lint.
 
-## 4. Isolamento (obrigatório mesmo após `/atualiza-context`)
-- `grep -n "it\.only\|context\.only\|describe\.only"` nas specs — **bloqueante**; `.only` aguardando aprovação do operador impede o commit, avisar.
-- Resíduos: se `/atualiza-context` rodou, só confirmar que nada novo apareceu; senão, varredura completa (dumps, temporários, specs descartáveis).
+## 4. Isolation (mandatory even after `/update-context`)
+- `grep -n "it\.only\|context\.only\|describe\.only"` in the specs — **blocking**; an `.only` awaiting the operator's approval prevents the commit, warn about it.
+- Leftovers: if `/update-context` ran, only confirm nothing new appeared; otherwise, full sweep (dumps, temporary files, throwaway specs).
 
-## 5. Mensagem de commit
-- Se as linhas do §4 trazem `Commit sugerido:`, partir delas (junta quando o commit leva mais de uma aba), conferindo cada tópico contra o `git diff`: a sugestão é de quem fechou a aba, não prova do que está no commit.
-- Conventional Commits (`feat`, `fix`, `test`, `chore`, `refactor`, `docs`), cabeçalho conciso + tópicos imperativos e técnicos, no idioma e sem a atribuição que o `AGENTS.md` definir.
-- **Aspas:** dentro da mensagem, só aspas simples (`'...'`), nunca duplas — evita escape quebrado no terminal.
+## 5. Commit message
+- If the §4 rows carry a `Suggested commit:`, start from them (merge them when the commit carries more than one tab), checking each bullet against `git diff`: the suggestion comes from whoever closed the tab, it is not proof of what is in the commit.
+- Conventional Commits (`feat`, `fix`, `test`, `chore`, `refactor`, `docs`), concise header + imperative, technical bullets, in the language and with/without the attribution `AGENTS.md` defines.
+- **Quotes:** inside the message, only single quotes (`'...'`), never double — avoids broken escaping in the terminal.
 
 ```text
-<tipo>(<escopo>): <título conciso da entrega>
+<type>(<scope>): <concise delivery title>
 
-- <impacto na contagem canônica e na estrutura de specs/contexts>
-- <correções, com detalhe técnico de Page Objects, mocks ou fixtures>
-- <contratos, endpoints ou PRs de backend/frontend integrados>
-- <comandos, scripts ou ferramentas adicionados>
-- <sincronização de documentação (.agents/, README)>
+- <impact on the canonical count and on the specs/contexts structure>
+- <fixes, with technical detail on Page Objects, mocks or fixtures>
+- <backend/frontend contracts, endpoints or PRs integrated>
+- <commands, scripts or tools added>
+- <documentation sync (.agents/, README)>
 ```
 
-## 6. Branch, push e PR
-- Seguir a política da Particularidade. Padrão quando ela não disser outra coisa: **branch nova por PR**, nomeada pelo escopo (`<tipo>/<nome-curto>`), mesmo que a branch atual já seja de feature; nunca commitar direto na branch principal.
-- Executar em sequência, sem pausa intermediária (o operador autorizou ao invocar a skill):
+## 6. Branch, push and PR
+- Follow the `[R-SKILL]` policy. Default when it says nothing else: **a new branch per PR**, named after the scope (`<type>/<short-name>`), even if the current branch is already a feature branch; never commit directly to the main branch.
+- Run in sequence, without pausing in between (the operator authorized it by invoking the skill):
   ```bash
-  git checkout -b <tipo>/<nome-curto>
-  git push -u origin <tipo>/<nome-curto>
-  gh pr create --base <principal> --head <tipo>/<nome-curto> --title "<título do commit>"
+  git checkout -b <type>/<short-name>
+  git push -u origin <type>/<short-name>
+  gh pr create --base <main> --head <type>/<short-name> --title "<commit title>"
   ```
-  Corpo do PR = mesmo detalhamento da mensagem de commit. O merge é manual, do operador.
-- Reportar número e URL do PR.
+  PR body = the same level of detail as the commit message. Merging is manual, by the operator.
+- Report the PR number and URL.
 
-## Saída
-1. **Coordenação multi-sessão:** linhas de outras sessões / locks encontrados e o que foi feito, ou "nenhuma pendência".
-2. **Ambiente:** flags conferidas; fixtures sem diff inesperado.
-3. **Documentação:** lint OK; README conferido (contagens por suíte e total; seções novas).
-4. **Isolamento:** ausência de `.only`; resíduos.
-5. **Mensagem de commit** sugerida/aplicada.
-6. **Branch/PR:** nome da branch, número e URL do PR.
+## Output (in the operator's language)
+1. **Multi-session coordination:** rows from other sessions / locks found and what was done, or "no pending items".
+2. **Environment:** flags checked; fixtures without unexpected diff.
+3. **Documentation:** lint OK; README checked (counts per suite and total; new sections).
+4. **Isolation:** no `.only`; leftovers.
+5. **Commit message** suggested/applied.
+6. **Branch/PR:** branch name, PR number and URL.

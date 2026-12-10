@@ -1,12 +1,12 @@
-# LOGS.md — Changelog de Validações e Entregas · {{PROJETO}}
+# LOGS.md — Validation and Delivery Changelog · {{PROJECT}}
 
-> **Só escrita:** nunca é lido na abertura da sessão; consultar por `Grep` de issue, PR, identificador ({{EXEMPLO_IDENTIFICADOR}}) ou data. Regras de escrita em `AGENTS.md` §0.1 `[R-DOC]` e §6.2.
-> **Gatilhos de leitura (Mapa do `AGENTS.md`):** (1) operador citou issue/PR → `Grep` pelo número antes de agir: já validada? parcialmente coberta? (2) `[F-CRIAR]` passo 1 → item removido/descartado de propósito não é recriado; (3) item documentado como validado está quebrando → em que data e como foi validado, com que ressalva; (4) pergunta sobre o que foi feito numa issue/sessão; (5) `atualiza-context` antes de escrever → completar a entrada existente, não duplicar.
+> **Write-only:** never read at session start; look up by `Grep` of issue, PR, identifier ({{IDENTIFIER_EXAMPLE}}) or date. Writing rules in `AGENTS.md` §0.1 `[R-DOC]` and §6.2.
+> **Read triggers (`AGENTS.md` Map):** (1) operator cited an issue/PR → `Grep` the number before acting: already validated? partially covered? (2) `[F-CREATE]` step 1 → something removed/discarded on purpose is not recreated; (3) an item documented as validated is breaking → on what date and how it was validated, with what caveat; (4) question about what was done in an issue/session; (5) `update-context` before writing → complete the existing entry, do not duplicate it.
 
-## 1. Validações e incrementos
-> Uma linha por evento, mais recente primeiro: `- <AAAA-MM-DD> (<sessão>) · <arquivo/identificadores> · Issue/PR · resultado`.
+## 1. Validations and increments
+> One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
 
-## 2. Log Executivo de Entregas (mais recente primeiro)
-> Item entregue do backlog vira ≤ 3 linhas aqui (data, PR, resultado, o que cobre) — `AGENTS.md` `[R-SYNC]`.
+## 2. Executive Delivery Log (most recent first)
+> A delivered backlog item becomes ≤ 3 lines here (date, PR, result, what it covers) — `AGENTS.md` `[R-SYNC]`.
 
-## 3. Notas históricas
+## 3. Historical notes
