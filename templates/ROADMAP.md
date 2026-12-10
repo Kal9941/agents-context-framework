@@ -1,43 +1,43 @@
-# ROADMAP.md — Status, Backlog Priorizado e Coordenação · {{PROJETO}}
+# ROADMAP.md — Status, Prioritized Backlog and Coordination · {{PROJECT}}
 
-> **Atualizado:** {{DATA}} · **Como ler:** quente até `<!-- fim-quente -->` — §1 números, §2 tabela do backlog (título + 1 linha), §3 ponteiro, §4 multi-sessão. Frio: §5 corpo de cada item (abrir por `Grep "#### P1-01"`). Histórico de validações e entregas: `LOGS.md`.
+> **Updated:** {{DATE}} · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **0 {{UNIDADE_INVENTARIO_PLURAL}}** — (contagem por arquivo/grupo, só números; mesma fonte de `PROJECT_CONTEXT.md` §1)
-- Exceções ativas (desativados, pendentes de validação, vermelhos propositais): nenhuma.
+- **0 {{INVENTORY_UNIT_PLURAL}}** — (count per file/group, numbers only; same source as `PROJECT_CONTEXT.md` §1)
+- Active exceptions (disabled, pending validation, intentionally red): none.
 
 ---
 
-## 2. Backlog Ativo Priorizado
-> Uma linha por item: prioridade no ID (`P0` infra/estabilidade · `P1` regra/funcionalidade pendente · `P2` melhoria contínua), título, resumo de 1 linha e onde está o corpo (§5, frio). Item entregue sai daqui e vira ≤ 3 linhas em `LOGS.md` §2. Nunca escrever investigação nesta tabela — vai no §5.
+## 2. Active Prioritized Backlog
+> One row per item: priority in the ID (`P0` infra/stability · `P1` pending rule/feature · `P2` continuous improvement), title, 1-line summary and where the body lives (§5, cold). A delivered item leaves this table and becomes ≤ 3 lines in `LOGS.md` §2. Never write investigation notes in this table — they go in §5.
 
-| ID | Item | Resumo | Detalhe |
+| ID | Item | Summary | Detail |
 |---|---|---|---|
-| (sem itens) | | | |
+| (no items) | | | |
 
 ---
 
-## 3. Log de Entregas
-> Vive em `LOGS.md` §2 (só escrita; consultar por Grep de issue/PR). Entrega nova: ≤ 3 linhas lá, nunca aqui.
+## 3. Delivery Log
+> Lives in `LOGS.md` §2 (write-only; look up by Grep of issue/PR). New delivery: ≤ 3 lines there, never here.
 
 ---
 
-## 4. Mudanças Não Commitadas por Sessão (coordenação multi-sessão, `AGENTS.md` `[R-MULTI]`)
-> Ao concluir um arquivo no turno, registrar aqui ANTES de liberar o lock. Antes de preparar um commit, ler esta tabela e os locks ativos. Depois do commit sair, apagar as linhas cobertas por ele.
+## 4. Uncommitted Changes per Session (multi-session coordination, `AGENTS.md` `[R-MULTI]`)
+> When a file is done in the turn, register it here (BEFORE releasing the lock, if the project uses locks — `AGENTS.md` `[R-SKILL]`). Before preparing a commit, read this table and the active locks, if any. Once the commit is out, delete the rows it covers.
 
-| Sessão | Quando (ISO) | Arquivos | Resumo |
+| Session | When (ISO) | Files | Summary |
 |---|---|---|---|
 | | | | |
 
 ---
 
-<!-- fim-quente -->
+<!-- end-hot -->
 
-## 5. Detalhe dos Itens do Backlog (frio — corpo integral de cada ID da tabela §2)
-> Abrir por `Grep "#### <ID>"`. Ao atualizar um item: o corpo muda aqui, a linha da tabela §2 só se o título/resumo mudar.
+## 5. Backlog Item Details (cold — full body of each ID in table §2)
+> Open with `Grep "#### <ID>"`. When updating an item: the body changes here; the §2 table row only if the title/summary changes.
 
-### 🔴 P0 — Infraestrutura e estabilidade
+### 🔴 P0 — Infrastructure and stability
 
-### 🟡 P1 — Regras e funcionalidades pendentes
+### 🟡 P1 — Pending rules and features
 
-### 🟢 P2 — Melhorias contínuas
+### 🟢 P2 — Continuous improvements

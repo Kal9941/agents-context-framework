@@ -7,8 +7,6 @@
 
 > **Operational Methodology and External Persistent Memory Architecture for AI-Assisted Software Engineering and Autonomous QA Agents** (Google Antigravity, Claude Code, Cursor, Copilot Workspace).
 
-> 🌐 **Language Note:** While this specification and architecture guide is presented in English for international engineering teams and recruiters, the reference template implementations in `templates/` and production suites are authored in **Brazilian Portuguese (pt-BR)**, representing real-world enterprise operations.
-
 ---
 
 ## ⚡ Executive Summary & Engineering ROI
@@ -18,8 +16,8 @@ Large Language Models (LLMs) acting as autonomous coding agents fail systematica
 | Metric / Capability | Unmanaged Agent Sessions | With Agents Context Framework (ACF) |
 | :--- | :--- | :--- |
 | **Startup Token Overhead** | 100k - 200k tokens per prompt cycle | **15k - 25k tokens** (80%+ reduction via Hot Zone) |
-| **Session Cost & Latency** | Compounding token burn & high API lag | **Sub-second agent ingestion**, minimal token footprint |
-| **Edge-Case Hallucination** | Agents recreate deleted tests / drop rules | **0% state drift** via immutable audit history (`LOGS.md`) |
+| **Session Cost & Latency** | Compounding token burn & high API lag | **Lean, targeted ingestion**: cold sections loaded only on demand |
+| **Edge-Case Hallucination** | Agents recreate deleted tests / drop rules | **State drift checked** against an append-only audit history (`LOGS.md`) |
 | **Diagnostic Discipline** | Infinite trial-and-error retry loops | **Circuit Breaker enforced** (`[R-DIAG]`: 2-attempt budget) |
 | **Continuous Memory Linting** | Unchecked documentation formatting bloat | **Pre-commit memory linter** (`lint-agents.js`) |
 
@@ -38,7 +36,7 @@ ACF solves this by establishing an **external, persistent memory architecture** 
 
 ## 🏗️ Hot × Cold Context Architecture
 
-Every master document within the `.agents/` directory is partitioned using the explicit delimiter `<!-- fim-quente -->`:
+Every master document within the `.agents/` directory is partitioned using the explicit delimiter `<!-- end-hot -->`:
 
 ```mermaid
 graph TD
@@ -59,8 +57,10 @@ graph TD
     H3 -->|Grep via Issue/PR Number| F3
 ```
 
-* **Hot Zone (Above `<!-- fim-quente -->`):** Ingested automatically at session boot. Contains only immutable operational checklists, stable anchor rules (`[R-*]`), active backlog items, and master lookup tables.
+* **Hot Zone (Above `<!-- end-hot -->`):** Ingested automatically at session boot. Contains only immutable operational checklists, stable anchor rules (`[R-*]`), active backlog items, and master lookup tables. A cold section whose heading ends with `[HOT]` (e.g. the inventory index) is also loaded at boot.
 * **Cold Zone (Below the marker):** In-depth documentation, line-by-line test inventories (`L:`), and historical changelogs. The agent only reads specific cold subsections on-demand using targeted searches (`Grep`) guided by the **Reading Map**.
+
+> **Legacy note:** projects created with the earlier pt-BR templates use `<!-- fim-quente -->`, `[QUENTE]` and "## Mapa de leitura". The linter and the skills accept both spellings, so existing projects keep working without migration.
 
 ---
 
@@ -70,8 +70,40 @@ graph TD
 | :--- | :--- | :--- |
 | **`AGENTS.md`** | **How to work.** Operational rules, diagnostic budgets, locator hierarchies, and error taxonomy. | **Stable anchors (`[R-*]`)**: Rules use permanent identifier tags, preventing broken citations when sections expand. |
 | **`PROJECT_CONTEXT.md`** | **What exists.** System architecture, environment contracts, and canonical test inventories (`L:`). | **Single source of truth**: Every test scenario is mapped 1:1 with its exact source code line number. |
-| **`ROADMAP.md`** | **What to do.** Prioritized backlog (P0, P1, P2), active tasks, and session safety checkpoints. | **Deterministic checkpoints**: Tasks track active session locks, preventing collisions across parallel agents. |
+| **`ROADMAP.md`** | **What to do.** Prioritized backlog (P0, P1, P2), active tasks, and session safety checkpoints. | **Deterministic checkpoints**: Each session registers its uncommitted changes (§4), preventing collisions across parallel agents; file locks are optional, per project. |
 | **`LOGS.md`** | **What happened.** Dated audit log of validations, deliveries, and intentional deletions. | **Immutable record**: Consulted via Grep by issue/PR number; prevents re-implementing decommissioned code. |
+
+---
+
+## 🧩 Session Skills
+
+Three generic skills drive the session lifecycle on top of `.agents/`. Anything project-specific (session registration, env flags, branch policy, lint command) is not hard-coded in the skills: each one first reads its own subsection in `AGENTS.md` §6 **"Project specifics for the skills"** (`[R-SKILL]`).
+
+```mermaid
+graph LR
+    A["/init-project-context<br/>open session"] --> B["work<br/>(rules from the hot zone)"]
+    B --> C["/update-context<br/>sync .agents/"]
+    C --> D["/pre-commit<br/>commit + PR"]
+```
+
+| Skill | When to run | What it does |
+| :--- | :--- | :--- |
+| **`/init-project-context`** | At the start of every session, before the first task. | Reads only the hot zone of `AGENTS.md`, `ROADMAP.md` and `PROJECT_CONTEXT.md` (plus `[HOT]` sections), runs the `[R-SKILL]` startup steps, measures the real state (`.only`/`.skip` in specs, `git status`, locks) and prints a compact report: files and line ranges read, test counts, divergences between docs and code, and P0/P1 backlog titles. Never reads cold sections or `LOGS.md`. |
+| **`/update-context`** | At the end of a session (or before closing the tab), after the work is done. | Cleans leftovers (dumps, temp files, throwaway specs), files each outcome in the right place (lesson → topic's cold section; system fact → `PROJECT_CONTEXT.md`; test change → counts + inventory; backlog → table + body; delivery → `LOGS.md`), writes the session's row in `ROADMAP.md` §4 with state and suggested commit, clears its locks and runs the docs lint. |
+| **`/pre-commit`** | When you are ready to commit, usually right after `/update-context`. | Checks multi-session coordination (§4 rows, locks, `DO NOT COMMIT yet` states), environment flags and fixture diffs, runs the docs lint (blocking), blocks on any `.only`, drafts a Conventional Commits message from the §4 suggestions checked against `git diff`, then creates a new branch, pushes and opens the PR. Merging stays manual. |
+
+### How to use
+
+1. **Install the skills** where your agent loads them (see [Installation](#%EF%B8%8F-installation--continuous-governance), step 2).
+2. **Fill in `AGENTS.md` §6 `[R-SKILL]`** with your project's specifics: session start steps, state checks, closing steps, commit flags, branch policy and lint command.
+3. **Run the cycle in each session:**
+   ```text
+   /init-project-context      # load the hot context and the active rules
+   ... work on the task ...
+   /update-context            # record lessons, inventory, backlog and history
+   /pre-commit                # lint, isolation checks, commit message, branch + PR
+   ```
+4. **Multiple tabs/agents in parallel:** each session registers its uncommitted files in `ROADMAP.md` §4. A session that closes without committing leaves its row marked `ready to commit` or `DO NOT COMMIT yet: <reason>` with a suggested commit message, so another tab can safely commit later.
 
 ---
 
@@ -80,9 +112,10 @@ graph TD
 Explore the core architectural primitives included in this repository:
 
 * **[templates/AGENTS.md](templates/AGENTS.md):** Production-grade operational guidelines containing circuit breaker rules, anti-false positive protocols (`[R-AFP]`), and Arrange-Act-Assert enforcement.
-* **[templates/lint-agents.js](templates/lint-agents.js):** Custom AST and line-by-line governance script that verifies memory integrity on CI/pre-commit (enforcing Hot Zone token limits, delimiter existence, and streaming line lengths).
+* **[templates/lint-agents.js](templates/lint-agents.js):** Line-based governance script that verifies memory integrity on CI/pre-commit (enforcing Hot Zone size limits, delimiter existence, line lengths, unique section numbering, and filled-in placeholders).
 * **[templates/PROJECT_CONTEXT.md](templates/PROJECT_CONTEXT.md):** Canonical system context schema with domain capability matrices and route contract indices.
 * **[templates/ROADMAP.md](templates/ROADMAP.md):** Session coordination pattern designed for multi-agent and multi-threaded development workflows.
+* **[templates/skills/](templates/skills/):** The three session skills (`init-project-context`, `update-context`, `pre-commit`).
 
 ---
 
@@ -92,8 +125,16 @@ Explore the core architectural primitives included in this repository:
 ```bash
 cp -r templates/ .agents/
 ```
+Then replace every `{{PLACEHOLDER}}` with your project's values (the linter fails while any remain). In `AGENTS.md`, keep the `<!-- QA -->` block (§3.3–§3.6), the `<!-- DEV -->` block (§3.7), or both.
 
-### 2. Configure Automated Governance Linting:
+### 2. Register the skills with your agent:
+The session skills live in `.agents/skills/`, but each tool loads skills from its own folder. For Claude Code:
+```bash
+mkdir -p .claude/skills && cp -r .agents/skills/* .claude/skills/
+```
+For other agents, point their rules/commands mechanism to the same `SKILL.md` files. Keep `.agents/skills/` as the source of truth and re-copy after editing.
+
+### 3. Configure Automated Governance Linting:
 Add the governance script to your `package.json` to enforce memory rules on pre-commit or CI:
 ```json
 {
@@ -104,9 +145,13 @@ Add the governance script to your `package.json` to enforce memory rules on pre-
 ```
 
 The linter validates:
-- Presence and uniqueness of `<!-- fim-quente -->` markers.
-- Hot Zone line/token count ceilings (preventing context bloating).
-- Maximum single-line character length (preventing streaming truncation).
+- Presence and uniqueness of the `<!-- end-hot -->` marker.
+- Hot Zone size ceilings per file, counting `[HOT]` sections below the marker (preventing context bloating).
+- Maximum single-line character length, 1,000 by default (preventing streaming truncation).
+- Unique section numbering (so `Grep '^### 3.3'` always lands on one section).
+- No leftover `{{PLACEHOLDER}}` values.
+
+In this repository, `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
 
 ---
 

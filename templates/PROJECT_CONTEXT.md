@@ -1,83 +1,83 @@
-# PROJECT_CONTEXT.md — Contexto Mestre de Arquitetura e Domínio · {{PROJETO}}
+# PROJECT_CONTEXT.md — Master Architecture and Domain Context · {{PROJECT}}
 
-> **Atualizado:** {{DATA}} · Regras de trabalho: `AGENTS.md` · Status e backlog: `ROADMAP.md` · Histórico: `LOGS.md`.
-> **Como ler:** quente até `<!-- fim-quente -->` (§1–§5) mais o §10.0 `[QUENTE]`; o resto é frio, aberto sob demanda pelo **Mapa** abaixo. Numeração preservada.
+> **Updated:** {{DATE}} · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
+> **How to read:** hot up to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand through the **Map** below. Numbering preserved.
 
-## Mapa de leitura sob demanda
-> **Quente** = §1–§5 + §10.0 (índice, `[QUENTE]`). **Frio** = §6–§9 e §10.1+; abrir por `Grep` (rota, identificador, nome, tag).
+## Reading map (on demand)
+> **Hot** = §1–§5 + §10.0 (index, `[HOT]`). **Cold** = §6–§9 and §10.1+; open with `Grep` (route, identifier, name, tag).
 
-| Seção (frio) | O que responde | Ler quando |
+| Section (cold) | What it answers | Read when |
 |---|---|---|
-| §6 Regras de negócio | regras do domínio, estados, transições | a tarefa toca essa regra; antes de afirmar o comportamento esperado |
-| §7 Permissões e acessos | quem pode o quê, por escopo | tarefa/teste liga permissão a comportamento |
-| §8 Contratos por rota / interface | status, campos, erros medidos | **sempre** antes de escrever contra uma rota/interface: `Grep` pela rota |
-| §9 {{TEMA_9}} | {{TEMA_9_DESC}} | a tarefa toca {{TEMA_9}} |
-| §10.1+ Inventário | cada {{UNIDADE_INVENTARIO}} com localização e o que faz | duplicidade antes de criar; impacto de uma issue/PR; localizar pelo sintoma |
+| §6 Business rules | domain rules, states, transitions | the task touches that rule; before stating the expected behavior |
+| §7 Permissions and access | who can do what, by scope | a task/test ties a permission to a behavior |
+| §8 Contracts per route / interface | measured status, fields, errors | **always** before writing against a route/interface: `Grep` the route |
+| §9 {{TOPIC_9}} | {{TOPIC_9_DESC}} | the task touches {{TOPIC_9}} |
+| §10.1+ Inventory | each {{INVENTORY_UNIT}} with its location and what it does | duplicates before creating; impact of an issue/PR; locating by symptom |
 
 ---
 
-## 1. Visão Geral e Contagem Canônica
-{{DESCRICAO_PROJETO}}
+## 1. Overview and Canonical Count
+{{PROJECT_DESCRIPTION}}
 
-| {{COLUNA_INVENTARIO}} | Qtd | Escopo | Observações |
+| {{INVENTORY_COLUMN}} | Qty | Scope | Notes |
 |---|---|---|---|
-| (preencher a partir do repositório) | | | |
+| (fill in from the repository) | | | |
 | **Total** | **0** | | |
 
-Estado atual de exceções (desativados, pendentes de validação): ver `ROADMAP.md` §1. Histórico: `LOGS.md` §1.
+Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
 ---
 
-## 2. Stack Tecnológica
+## 2. Technology Stack
 - {{STACK}}
 
 ---
 
-## 3. Estrutura de Diretórios
+## 3. Directory Structure
 ```text
-{{ARVORE_DIRETORIOS}}
+{{DIRECTORY_TREE}}
 ```
 
 ---
 
-## 4. Variáveis de Ambiente e Configuração
-- {{VARIAVEIS_AMBIENTE}}
+## 4. Environment Variables and Configuration
+- {{ENV_VARS}}
 
 ---
 
-## 5. Arquitetura
-- {{ARQUITETURA}}
+## 5. Architecture
+- {{ARCHITECTURE}}
 
 ---
 
-<!-- fim-quente -->
+<!-- end-hot -->
 
-# Seções sob demanda (frio) — abrir pelo Mapa; §10.0 é o único bloco quente abaixo daqui
+# On-demand sections (cold) — open through the Map; §10.0 is the only hot block below this point
 
-## 6. Regras de Negócio e Domínio
-### {{DOMINIO_1}}
-- (sem regras registradas ainda — só o que foi medido/confirmado)
+## 6. Business and Domain Rules
+### {{DOMAIN_1}}
+- (no rules recorded yet — only what was measured/confirmed)
 
-## 7. Permissões e Acessos
-- (sem registros ainda)
+## 7. Permissions and Access
+- (no records yet)
 
-## 8. Contratos por Rota / Interface `[ROTA]`
-| `[ROTA]` | Contrato | Origem (PR/issue) |
+## 8. Contracts per Route / Interface `[ROUTE]`
+| `[ROUTE]` | Contract | Source (PR/issue) |
 |---|---|---|
-| (sem registros ainda) | | |
+| (no records yet) | | |
 
-## 9. {{TEMA_9}}
-- (sem registros ainda)
+## 9. {{TOPIC_9}}
+- (no records yet)
 
-## 10. Inventário Canônico de {{UNIDADE_INVENTARIO_PLURAL}}
-> **Como usar:** Grep por rota, PR, nome ou tag — o índice §10.0 diz onde está; cada linha do §10.x traz a localização (`L:` conferida por Grep), o nome e o que faz/valida. Sincronização: `AGENTS.md` `[R-SYNC]`.
+## 10. Canonical Inventory of {{INVENTORY_UNIT_PLURAL}}
+> **How to use:** Grep by route, PR, name or tag — the §10.0 index says where it is; each §10.x row has the location (`L:` checked by Grep), the name and what it does/validates. Sync: `AGENTS.md` `[R-SYNC]`.
 
-### 10.0 Índice `[QUENTE]`
-| Arquivo · grupo | Identificadores | Qtd | Área | Rotas · PR |
+### 10.0 Index `[HOT]`
+| File · group | Identifiers | Qty | Area | Routes · PR |
 |---|---|---|---|---|
-| (preencher) | | | | |
+| (fill in) | | | | |
 
-### 10.1 {{ARQUIVO_1}}
-| # | Local | Nome | O que faz/valida |
+### 10.1 {{FILE_1}}
+| # | Location | Name | What it does/validates |
 |---|---|---|---|
-| (preencher) | | | |
+| (fill in) | | | |

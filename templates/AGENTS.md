@@ -1,183 +1,184 @@
-# AGENTS.md — Regras Operacionais do Agente · {{PROJETO}}
+# AGENTS.md — Agent Operating Rules · {{PROJECT}}
 
-> **Atualizado:** {{DATA}} · **Âncoras estáveis:** `[R-*]` = regra, `[F-*]` = fluxo — referencie a âncora, nunca "item N". · **Checklist sempre-verificar:** §0 `[R-CHECK]`.
-> **Casa única de cada fato:** regras e lições → este arquivo · sistema, contratos e inventário → `PROJECT_CONTEXT.md` · status e backlog → `ROADMAP.md` · o que já aconteceu → `LOGS.md`.
-> **Como ler:** quente até `<!-- fim-quente -->` (a skill `inicia-contexto-projeto` lê só isso); o resto é frio, aberto sob demanda pelo **Mapa** abaixo. Numeração das seções preservada nos dois lados.
+> **Updated:** {{DATE}} · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
+> **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 
-## Mapa de leitura sob demanda
-> **Quente** = tudo acima de `<!-- fim-quente -->`. **Frio** = seções abaixo do marcador, numeração original; abrir por `Grep '^### <nº>'` → `Read` daquela linha até o próximo cabeçalho. A coluna "Ler quando" é o gatilho: sem gatilho, não ler.
+## Reading map (on demand)
+> **Hot** = everything above `<!-- end-hot -->`. **Cold** = sections below the marker, original numbering; open with `Grep '^### <no.>'` → `Read` from that line to the next heading. The "Read when" column is the trigger: no trigger, no read.
 
-| Seção (frio) | O que responde | Ler quando |
+| Section (cold) | What it answers | Read when |
 |---|---|---|
-| §1.2.1 Técnicas de diagnóstico | como medir antes de supor (rede, logs, ambiente) | ao abrir qualquer investigação; `[F-FALHA]` |
-| §1.7 `[R-TOOLS]` | ferramentas de inspeção e scripts do projeto | antes de escolher seletor/rota/comando em área nova |
-| §2.3 Assinaturas de falha | o que cada mensagem/sintoma recorrente significa | `[F-FALHA]`, com o log de falha em mãos |
-| §3.3 `[R-MOCK]` <!-- QA --> | lições de mocks, intercepts, timing | antes de escrever ou alterar qualquer mock; `[F-FALHA]` de asserção/timeout |
-| §3.5 `[R-SEL]` <!-- QA --> | seletores, visibilidade, sincronização DOM × rede | antes de escolher seletor; "não encontrado"/"não visível"/"detached" |
-| §3.6 `[R-AFP]` <!-- QA --> | asserção que passa sem provar nada | ao revisar ou escrever asserção |
-| §3.3 `[R-ARQ]` <!-- DEV --> | padrões de arquitetura e lições de implementação por camada | antes de criar módulo/rota/componente; ao revisar PR |
-| §4.x `[R-UI]` / `[R-DOM]` | como o sistema real se comporta, por tela ou domínio | a tarefa toca aquela tela/domínio; antes de presumir comportamento |
-| §5 `[R-ERR]` | categorias de erro, artefatos de diagnóstico, relatórios | ao ler um log de falha; ao mexer em config de runner/reporter |
-| `PROJECT_CONTEXT.md` §6+ | regras de negócio, contratos, inventário | ver o Mapa daquele arquivo |
-| `ROADMAP.md` §5 | corpo integral de cada item do backlog | ao pegar um item da tabela §2 (`Grep "#### <ID>"`) |
-| `LOGS.md` (Grep por issue/PR/identificador) | o que já foi validado, como, e o que foi removido de propósito | (1) operador cita issue/PR → conferir antes de agir; (2) `[F-CRIAR]` passo 1; (3) item "validado" quebrando → quando/como foi validado; (4) pergunta sobre o que foi feito; (5) `atualiza-context` antes de escrever |
+| §1.2.1 Diagnostic techniques | how to measure before assuming (network, logs, environment) | when opening any investigation; `[F-FAIL]` |
+| §1.7 `[R-TOOLS]` | inspection tools and project scripts | before choosing a selector/route/command in a new area |
+| §2.3 Failure signatures | what each recurring message/symptom means | `[F-FAIL]`, with the failure log at hand |
+| §3.3 `[R-MOCK]` <!-- QA --> | lessons on mocks, intercepts, timing | before writing or changing any mock; `[F-FAIL]` on assertion/timeout |
+| §3.5 `[R-SEL]` <!-- QA --> | selectors, visibility, DOM × network sync | before choosing a selector; "not found"/"not visible"/"detached" |
+| §3.6 `[R-AFP]` <!-- QA --> | assertions that pass without proving anything | when reviewing or writing an assertion |
+| §3.7 `[R-ARCH]` <!-- DEV --> | architecture patterns and implementation lessons per layer | before creating a module/route/component; when reviewing a PR |
+| §4.x `[R-UI]` / `[R-DOM]` | how the real system behaves, per screen or domain | the task touches that screen/domain; before assuming behavior |
+| §5 `[R-ERR]` | error categories, diagnostic artifacts, reports | when reading a failure log; when changing runner/reporter config |
+| `PROJECT_CONTEXT.md` §6+ | business rules, contracts, inventory | see that file's Map |
+| `ROADMAP.md` §5 | full body of each backlog item | when picking an item from table §2 (`Grep "#### <ID>"`) |
+| `LOGS.md` (Grep by issue/PR/identifier) | what was already validated, how, and what was removed on purpose | (1) operator cites an issue/PR → check before acting; (2) `[F-CREATE]` step 1; (3) a "validated" item is breaking → when/how it was validated; (4) question about what was done; (5) `update-context` before writing |
 
 ---
 
-## 0. Diretrizes Principais — verificar sempre `[R-CHECK]`
-Checklist de disciplina operacional, válido para **todo** turno.
+## 0. Core Guidelines — always check `[R-CHECK]`
+Operational discipline checklist, valid for **every** turn.
 
-| Quando | Verificar |
+| When | Check |
 |---|---|
-| Início da sessão | ler só o quente (`[R-SKILL]` §6.1); medir o estado real (`git status`, {{MEDICAO_ESTADO}}) em vez de confiar só no doc |
-| Início de resposta sobre uma issue/tarefa | `[R-ISSUE]`: declarar o identificador dito pelo operador no chat; sem identificador → perguntar antes de agir |
-| Antes de codificar | `[R-EVID]`: evidência primeiro (log, erro, código real), nunca chute; `[R-CRIT]`: avaliar a sugestão do operador antes de implementar |
-| Antes de mudar arquitetura | `[R-PLANO]`: plano aprovado pelo operador antes de implementar |
-| Corrigir uma falha | `[R-DIAG]`: 2 tentativas na mesma causa ou 3 fixes no mesmo alvo → parar e perguntar; `[R-CAUSA]`: bug real × erro de teste/ambiente |
-| Fechar o turno | `[R-SYNC]`: docs sincronizados no mesmo turno; resumo com o que foi tocado (`[R-QUEMEU]`) |
-| Escrever comentário, commit ou doc | `[R-COMENT]`: {{IDIOMA}}; `[R-COMMIT]`: Conventional Commits, {{ATRIBUICAO_COMMIT}} |
+| Session start | read only the hot part (`[R-SKILL]` §6.1); measure the real state (`git status`, {{STATE_CHECK}}) instead of trusting the docs alone |
+| Start of an answer about an issue/task | `[R-ISSUE]`: state the identifier the operator gave in chat; no identifier → ask before acting |
+| Before coding | `[R-EVID]`: evidence first (log, error, real code), never guess; `[R-CRIT]`: assess the operator's suggestion before implementing |
+| Before changing architecture | `[R-PLAN]`: plan approved by the operator before implementing |
+| Fixing a failure | `[R-DIAG]`: 2 attempts on the same cause or 3 fixes on the same target → stop and ask; `[R-CAUSE]`: real bug × test/environment error |
+| Closing the turn | `[R-SYNC]`: docs synced in the same turn; summary of what was touched (`[R-TOUCHED]`) |
+| Writing a comment, commit or doc | `[R-COMMENT]`: {{LANGUAGE}}; `[R-COMMIT]`: Conventional Commits, {{COMMIT_ATTRIBUTION}} |
 
-### 0.1 Manutenção desta base `[R-DOC]`
-- **Fonte única da verdade = `.agents/`.** Outras bases de agente (`CLAUDE.md`, `.cursorrules`…) não valem como política do projeto; em conflito, vale `.agents/`.
-- **Quente × frio:** cada arquivo tem o marcador `<!-- fim-quente -->`. Acima dele só o que muda a ação do próximo turno para qualquer tarefa; abaixo, consulta por Mapa/Grep, numeração preservada. Lição nova entra **na seção fria do tema** (o Mapa aponta), nunca no quente. Item de backlog = 1 linha na tabela `ROADMAP.md` §2 + corpo em §5. Histórico vai para `LOGS.md`.
-- Lição nova = 1 linha na seção dona (sintoma → causa → regra), com data `AAAA-MM-DD` e issue/PR. Regra superada é reescrita no lugar; nunca empilhar "Atualização (data)".
-- **Linhas curtas:** a leitura do agente é por linha. `{{CMD_LINT}}` (`scripts/lint-agents.js`, chamado pela skill `pre-commit`) falha com linha acima do teto, quente acima do teto por arquivo ou marcador ausente.
-- Nomes de ferramenta genéricos (Grep, Read, Bash, `node`), nunca os de uma IDE específica.
+### 0.1 Maintaining this knowledge base `[R-DOC]`
+- **Single source of truth = `.agents/`.** Other agent rule files (`CLAUDE.md`, `.cursorrules`…) are not project policy; on conflict, `.agents/` wins.
+- **Hot × cold:** each file has the `<!-- end-hot -->` marker. Above it, only what changes the next turn's action for any task; below it, lookup via Map/Grep, numbering preserved. A new lesson goes **into the cold section of its topic** (the Map points to it), never into the hot part. Backlog item = 1 row in the `ROADMAP.md` §2 table + body in §5. History goes to `LOGS.md`.
+- New lesson = 1 line in the owning section (symptom → cause → rule), dated `YYYY-MM-DD`, with issue/PR. A superseded rule is rewritten in place; never stack "Update (date)" entries.
+- **Short lines:** the agent reads line by line. `{{LINT_CMD}}` (`.agents/lint-agents.js`, called by the `pre-commit` skill) fails on a line over the ceiling, hot part (marker + `[HOT]`) over the per-file ceiling, missing marker, duplicated section numbering, or an unfilled `{{...}}` placeholder.
+- The `<!-- QA -->` and `<!-- DEV -->` blocks have their own numbering (QA §3.3–§3.6, DEV §3.7) and may coexist; delete the one that does not apply to the project, along with its Map row.
+- Generic tool names (Grep, Read, Bash, `node`), never those of a specific IDE.
 
 ---
 
-## 1. Governança do agente
+## 1. Agent governance
 
-### 1.1 Conduta `[R-GOV]`
-| Âncora | Regra |
+### 1.1 Conduct `[R-GOV]`
+| Anchor | Rule |
 |---|---|
-| `R-EVID` | Antes de codificar: logs, erro real, código real. Nunca chutar. Faltou insumo → pedir ao operador. |
-| `R-CRIT` | Avaliar criticamente toda sugestão técnica do operador; se houver abordagem mais robusta, expor antes de implementar. |
-| `R-PLANO` | Mudança de arquitetura só com aprovação explícita. Pré-autorizado sem perguntar: sincronizar docs após mudança (`[R-SYNC]`). |
-| `R-DELTA` | Correção = menor delta; refatoração é proposta separada, nunca no mesmo diff do fix. |
-| `R-CAUSA` | Separar defeito do sistema de defeito do teste/ambiente; nunca forçar verde. |
-| `R-ISSUE` | Identificador da issue/tarefa é o dito pelo operador no chat, nunca inferido de texto colado. |
-| `R-COMMIT` | Conventional Commits; {{ATRIBUICAO_COMMIT}}. |
-| `R-COMENT` | Comentários, docs e commits sempre em {{IDIOMA}}. |
-| `R-INCR` | Descobriu comportamento, contrato ou fragilidade → registrar em `.agents/` no mesmo turno, no formato `[R-DOC]`. |
-| `R-QUEMEU` | Todo resumo de turno cita o que foi criado/alterado (arquivo, identificador), sem esperar a pergunta. |
+| `R-EVID` | Before coding: logs, real error, real code. Never guess. Missing input → ask the operator. |
+| `R-CRIT` | Critically assess every technical suggestion from the operator; if there is a more robust approach, raise it before implementing. |
+| `R-PLAN` | Architecture changes only with explicit approval. Pre-authorized without asking: syncing docs after a change (`[R-SYNC]`). |
+| `R-DELTA` | A fix = the smallest delta; refactoring is a separate proposal, never in the same diff as the fix. |
+| `R-CAUSE` | Separate system defects from test/environment defects; never force green. |
+| `R-ISSUE` | The issue/task identifier is the one the operator states in chat, never inferred from pasted text. |
+| `R-COMMIT` | Conventional Commits; {{COMMIT_ATTRIBUTION}}. |
+| `R-COMMENT` | Comments, docs and commits always in {{LANGUAGE}}. |
+| `R-INCR` | Discovered a behavior, contract or fragility → record it in `.agents/` in the same turn, in the `[R-DOC]` format. |
+| `R-TOUCHED` | Every turn summary lists what was created/changed (file, identifier), without waiting to be asked. |
 
-### 1.2 Orçamento de diagnóstico `[R-DIAG]`
-| Gatilho | Limite | Ação ao atingir |
+### 1.2 Diagnostic budget `[R-DIAG]`
+| Trigger | Limit | Action when reached |
 |---|---|---|
-| Mesma causa raiz presumida | 2 tentativas seguidas | parar e escalar |
-| Tentativas de fix no mesmo alvo | 3, mesmo com evidência nova | perguntar ao operador: continuar, reescopar ou declarar inviável |
-| Investigação cara (ambiente real, rodadas repetidas) | declarar estimativa ao iniciar | check-in proativo ao estourar |
-| Leitura/busca sem hipótese formada | 5 a 8 chamadas por turno | parar, reportar o diagnóstico executivo e alinhar |
-- Técnicas de medição e diagnóstico: **§1.2.1**, sob demanda.
+| Same presumed root cause | 2 attempts in a row | stop and escalate |
+| Fix attempts on the same target | 3, even with new evidence | ask the operator: continue, rescope or declare unfeasible |
+| Expensive investigation (real environment, repeated runs) | state an estimate when starting | proactive check-in when exceeded |
+| Reading/searching without a formed hypothesis | 5 to 8 calls per turn | stop, report the executive diagnosis and align |
+- Measurement and diagnostic techniques: **§1.2.1**, on demand.
 
-### 1.3 Execução `[R-RUN]`
-- {{COMANDOS_EXECUCAO}}
-- Nunca editar arquivos de configuração do operador ({{ARQUIVOS_OPERADOR}}); passar flags pela linha de comando.
+### 1.3 Execution `[R-RUN]`
+- {{RUN_COMMANDS}}
+- Never edit the operator's configuration files ({{OPERATOR_FILES}}); pass flags on the command line.
 
-### 1.4 Multi-sessão `[R-MULTI]`
-{{MULTI_ABA}}
+### 1.4 Multi-session `[R-MULTI]`
+{{MULTI_SESSION}}
 
-### 1.5 Sincronização de documentação `[R-SYNC]`
-- Criou/alterou/removeu {{UNIDADE_INVENTARIO}} → no mesmo turno: `PROJECT_CONTEXT.md` §1 (contagens) e §10 (inventário); `ROADMAP.md` §1; README quando houver seção correspondente.
-- Item de backlog entregue → sai de `ROADMAP.md` §2/§5 e vira ≤ 3 linhas em `LOGS.md` §2.
-- Mudança em skill, hook ou ferramenta de agente → README (seção de agentes) no mesmo turno.
-
----
-
-## 2. Fluxos canônicos
-
-### 2.1 Criar ou alterar {{UNIDADE_INVENTARIO}} `[F-CRIAR]`
-0. **Consultar o Mapa** e abrir as seções frias do tema antes de qualquer passo.
-1. **Já existe?** Grep no `PROJECT_CONTEXT.md` §10 e em `LOGS.md` (removido/descartado de propósito não é recriado).
-2. **Contrato/comportamento "sugerido"** → medir no sistema real antes de escrever.
-3. **Escrever** seguindo §3.
-4. **Validar** ({{COMANDOS_EXECUCAO_CURTO}}) → docs `[R-SYNC]`.
-
-### 2.2 Corrigir falha `[F-FALHA]`
-0. Ler a evidência ({{EVIDENCIA_FALHA}}). Abrir as seções frias que o Mapa associa ao sintoma antes de propor fix.
-1. Classificar: ambiente/infra · contrato · lógica · teste/mock. Primeiro passo de cada categoria em §2.3.
-2. Fix mínimo `[R-DELTA]` → validar só o alvo → relatório `[R-REPORT]`.
-
-### 2.4 Relatório de falha ao operador `[R-REPORT]`
-Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hipóteses ranqueadas); (4) ação proposta; (5) impacto colateral. Proibido "parece que…".
+### 1.5 Documentation sync `[R-SYNC]`
+- Created/changed/removed a {{INVENTORY_UNIT}} → in the same turn: `PROJECT_CONTEXT.md` §1 (counts) and §10 (inventory); `ROADMAP.md` §1; README when it has a matching section.
+- Delivered backlog item → leaves `ROADMAP.md` §2/§5 and becomes ≤ 3 lines in `LOGS.md` §2.
+- Change to a skill, hook or agent tool → README (agents section) in the same turn.
 
 ---
 
-## 3. Padrões de escrita
+## 2. Canonical flows
 
-### 3.1 Estrutura `[R-POM]`
-- {{PADROES_ESTRUTURA}}
+### 2.1 Create or change a {{INVENTORY_UNIT}} `[F-CREATE]`
+0. **Check the Map** and open the topic's cold sections before any step.
+1. **Does it already exist?** Grep `PROJECT_CONTEXT.md` §10 and `LOGS.md` (something removed/discarded on purpose is not recreated).
+2. **"Suggested" contract/behavior** → measure it on the real system before writing.
+3. **Write** following §3.
+4. **Validate** ({{RUN_COMMANDS_SHORT}}) → docs `[R-SYNC]`.
+
+### 2.2 Fix a failure `[F-FAIL]`
+0. Read the evidence ({{FAILURE_EVIDENCE}}). Open the cold sections the Map associates with the symptom before proposing a fix.
+1. Classify: environment/infra · contract · logic · test/mock. First step for each category in §2.3.
+2. Minimal fix `[R-DELTA]` → validate only the target → report `[R-REPORT]`.
+
+### 2.4 Failure report to the operator `[R-REPORT]`
+Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hypotheses); (4) proposed action; (5) collateral impact. "It seems that…" is forbidden.
 
 ---
 
-## 6. Particularidades deste projeto para as skills `[R-SKILL]`
-> As skills `inicia-contexto-projeto`, `atualiza-context` e `pre-commit` (`.agents/skills/`) são genéricas: o que é específico deste repositório vive aqui, e cada skill lê a sua subseção antes de agir.
+## 3. Writing standards
 
-### 6.1 `inicia-contexto-projeto`
-1. {{SESSAO_INICIO}}
-2. Além do quente dos 3 arquivos, ler `PROJECT_CONTEXT.md` §10.0 (índice, marcado `[QUENTE]`).
-3. No relatório: estado medido ({{MEDICAO_ESTADO}}), P0/P1 só pelos títulos da tabela `ROADMAP.md` §2.
+### 3.1 Structure `[R-POM]`
+- {{STRUCTURE_PATTERNS}}
 
-### 6.2 `atualiza-context`
-- Contagens só em `PROJECT_CONTEXT.md` §1 e `ROADMAP.md` §1; inventário em §10.x; README quando houver seção de cobertura/arquitetura.
-- Homologação/validação → `LOGS.md` §1 (1 linha). Entrega → `LOGS.md` §2 (≤ 3 linhas).
-- Antes de encerrar: {{ENCERRAMENTO_SESSAO}}; `{{CMD_LINT}}`.
+---
+
+## 6. Project specifics for the skills `[R-SKILL]`
+> The `init-project-context`, `update-context` and `pre-commit` skills (`.agents/skills/`) are generic: whatever is specific to this repository lives here, and each skill reads its own subsection before acting.
+
+### 6.1 `init-project-context`
+1. {{SESSION_START}}
+2. Besides the hot part of the 3 files, read `PROJECT_CONTEXT.md` §10.0 (index, tagged `[HOT]`).
+3. In the report: measured state ({{STATE_CHECK}}), P0/P1 only by the titles in the `ROADMAP.md` §2 table.
+
+### 6.2 `update-context`
+- Counts only in `PROJECT_CONTEXT.md` §1 and `ROADMAP.md` §1; inventory in §10.x; README when it has a coverage/architecture section.
+- Sign-off/validation → `LOGS.md` §1 (1 line). Delivery → `LOGS.md` §2 (≤ 3 lines).
+- Before closing: {{SESSION_CLOSE}}; `{{LINT_CMD}}`.
 
 ### 6.3 `pre-commit`
-- Flags de ambiente obrigatórias no commit: {{FLAGS_COMMIT}}.
-- Política de branch/PR: {{POLITICA_BRANCH}}.
-- Mensagem: Conventional Commits, {{IDIOMA}}, {{ATRIBUICAO_COMMIT}}; aspas simples dentro da mensagem.
-- Checagens bloqueantes: `{{CMD_LINT}}` verde; {{CHECAGENS_EXTRAS}}.
+- Environment flags required at commit time: {{COMMIT_FLAGS}}.
+- Branch/PR policy: {{BRANCH_POLICY}}.
+- Message: Conventional Commits, {{LANGUAGE}}, {{COMMIT_ATTRIBUTION}}; single quotes inside the message.
+- Blocking checks: `{{LINT_CMD}}` green; {{EXTRA_CHECKS}}.
 
 ---
 
-<!-- fim-quente -->
+<!-- end-hot -->
 
-# Seções sob demanda (frio) — abrir pelo Mapa; numeração original preservada
+# On-demand sections (cold) — open through the Map; original numbering preserved
 
-### 1.2.1 Técnicas de medição e diagnóstico `[R-DIAG]` (frio)
-- (sem lições registradas ainda — 1 linha por lição: sintoma → causa → regra, data, issue/PR)
+### 1.2.1 Measurement and diagnostic techniques `[R-DIAG]` (cold)
+- (no lessons recorded yet — 1 line per lesson: symptom → cause → rule, date, issue/PR)
 
-### 1.7 Ferramentas de inspeção `[R-TOOLS]`
-| Ferramenta | Uso |
+### 1.7 Inspection tools `[R-TOOLS]`
+| Tool | Use |
 |---|---|
-| {{FERRAMENTAS}} | |
+| {{TOOLS}} | |
 
-### 2.3 Assinaturas de falha (Grep no log/erro)
-| Sintoma | Causa provável |
+### 2.3 Failure signatures (Grep the log/error)
+| Symptom | Probable cause |
 |---|---|
-| (sem assinaturas registradas ainda) | |
+| (no signatures recorded yet) | |
 
 <!-- QA -->
-### 3.3 Mocks e intercepts `[R-MOCK]`
-| Regra | Por quê / sintoma |
+### 3.3 Mocks and intercepts `[R-MOCK]`
+| Rule | Why / symptom |
 |---|---|
-| (sem lições registradas ainda) | |
+| (no lessons recorded yet) | |
 
-### 3.4 Schema mínimo por rota (mocks e fixtures) `[R-SCHEMA]`
-| Rota / contexto | Obrigatório — armadilha |
+### 3.4 Minimum schema per route (mocks and fixtures) `[R-SCHEMA]`
+| Route / context | Required — pitfall |
 |---|---|
-| (sem registros ainda) | |
+| (no records yet) | |
 
-### 3.5 Seletores e sincronização `[R-SEL]`
-- Hierarquia: (1) `data-testid`; (2) texto acessível escopado; (3) atributo/classe parcial estável. Proibido seletor acoplado à árvore.
-- Proibido `wait(tempo)` estático.
+### 3.5 Selectors and synchronization `[R-SEL]`
+- Hierarchy: (1) `data-testid`; (2) scoped accessible text; (3) stable partial attribute/class. Tree-coupled selectors are forbidden.
+- Static `wait(time)` is forbidden.
 
-### 3.6 Anti-falso-positivo `[R-AFP]`
-- Sem asserção principal só dentro de `if`; garantir massa ou afirmar o vazio explicitamente.
+### 3.6 Anti-false-positive `[R-AFP]`
+- No main assertion only inside an `if`; guarantee test data or assert the empty state explicitly.
 <!-- /QA -->
 
 <!-- DEV -->
-### 3.3 Arquitetura e lições de implementação `[R-ARQ]`
-| Camada / tema | Regra | Por quê |
+### 3.7 Architecture and implementation lessons `[R-ARCH]`
+| Layer / topic | Rule | Why |
 |---|---|---|
-| (sem lições registradas ainda) | | |
+| (no lessons recorded yet) | | |
 <!-- /DEV -->
 
-## 4. Heurísticas do sistema `[R-UI]`
+## 4. System heuristics `[R-UI]`
 ### 4.1 {{AREA_1}}
-- (sem heurísticas registradas ainda)
+- (no heuristics recorded yet)
 
-## 5. Relatórios, runner e diagnóstico `[R-ERR]`
-- {{ARTEFATOS_FALHA}}
+## 5. Reports, runner and diagnostics `[R-ERR]`
+- {{FAILURE_ARTIFACTS}}
