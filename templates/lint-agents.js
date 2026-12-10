@@ -17,7 +17,7 @@ const DIR = path.join(__dirname, '..', '.agents');
 const MARCADOR = '<!-- fim-quente -->';
 const MAX_LINHA = 5000; // caracteres por linha, em qualquer arquivo de .agents/
 const TETO_QUENTE_KB = { 'AGENTS.md': 60, 'ROADMAP.md': 40, 'PROJECT_CONTEXT.md': 30 }; // ajustar ao projeto; apertar, nunca afrouxar sem motivo
-const SEM_MARCADOR = ['HISTORICO.md'];
+const SEM_MARCADOR = ['LOGS.md'];
 const EXIGE_MAPA = ['AGENTS.md', 'PROJECT_CONTEXT.md'];
 
 const erros = [];
@@ -29,7 +29,7 @@ for (const f of arquivos) {
   const maior = Math.max(...linhas.map((l) => l.length));
 
   linhas.forEach((l, i) => {
-    if (l.length > MAX_LINHA) erros.push(`${f}:${i + 1} — linha com ${l.length} caracteres (máx. ${MAX_LINHA}); quebrar em itens ou mover para HISTORICO.md`);
+    if (l.length > MAX_LINHA) erros.push(`${f}:${i + 1} — linha com ${l.length} caracteres (máx. ${MAX_LINHA}); quebrar em itens ou mover para LOGS.md`);
   });
 
   let quenteKb = null;

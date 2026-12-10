@@ -1,7 +1,7 @@
 # AGENTS.md — Regras Operacionais do Agente · {{PROJETO}}
 
 > **Atualizado:** {{DATA}} · **Âncoras estáveis:** `[R-*]` = regra, `[F-*]` = fluxo — referencie a âncora, nunca "item N". · **Checklist sempre-verificar:** §0 `[R-CHECK]`.
-> **Casa única de cada fato:** regras e lições → este arquivo · sistema, contratos e inventário → `PROJECT_CONTEXT.md` · status e backlog → `ROADMAP.md` · o que já aconteceu → `HISTORICO.md`.
+> **Casa única de cada fato:** regras e lições → este arquivo · sistema, contratos e inventário → `PROJECT_CONTEXT.md` · status e backlog → `ROADMAP.md` · o que já aconteceu → `LOGS.md`.
 > **Como ler:** quente até `<!-- fim-quente -->` (a skill `inicia-contexto-projeto` lê só isso); o resto é frio, aberto sob demanda pelo **Mapa** abaixo. Numeração das seções preservada nos dois lados.
 
 ## Mapa de leitura sob demanda
@@ -20,7 +20,7 @@
 | §5 `[R-ERR]` | categorias de erro, artefatos de diagnóstico, relatórios | ao ler um log de falha; ao mexer em config de runner/reporter |
 | `PROJECT_CONTEXT.md` §6+ | regras de negócio, contratos, inventário | ver o Mapa daquele arquivo |
 | `ROADMAP.md` §5 | corpo integral de cada item do backlog | ao pegar um item da tabela §2 (`Grep "#### <ID>"`) |
-| `HISTORICO.md` (Grep por issue/PR/identificador) | o que já foi validado, como, e o que foi removido de propósito | (1) operador cita issue/PR → conferir antes de agir; (2) `[F-CRIAR]` passo 1; (3) item "validado" quebrando → quando/como foi validado; (4) pergunta sobre o que foi feito; (5) `atualiza-context` antes de escrever |
+| `LOGS.md` (Grep por issue/PR/identificador) | o que já foi validado, como, e o que foi removido de propósito | (1) operador cita issue/PR → conferir antes de agir; (2) `[F-CRIAR]` passo 1; (3) item "validado" quebrando → quando/como foi validado; (4) pergunta sobre o que foi feito; (5) `atualiza-context` antes de escrever |
 
 ---
 
@@ -39,7 +39,7 @@ Checklist de disciplina operacional, válido para **todo** turno.
 
 ### 0.1 Manutenção desta base `[R-DOC]`
 - **Fonte única da verdade = `.agents/`.** Outras bases de agente (`CLAUDE.md`, `.cursorrules`…) não valem como política do projeto; em conflito, vale `.agents/`.
-- **Quente × frio:** cada arquivo tem o marcador `<!-- fim-quente -->`. Acima dele só o que muda a ação do próximo turno para qualquer tarefa; abaixo, consulta por Mapa/Grep, numeração preservada. Lição nova entra **na seção fria do tema** (o Mapa aponta), nunca no quente. Item de backlog = 1 linha na tabela `ROADMAP.md` §2 + corpo em §5. Histórico vai para `HISTORICO.md`.
+- **Quente × frio:** cada arquivo tem o marcador `<!-- fim-quente -->`. Acima dele só o que muda a ação do próximo turno para qualquer tarefa; abaixo, consulta por Mapa/Grep, numeração preservada. Lição nova entra **na seção fria do tema** (o Mapa aponta), nunca no quente. Item de backlog = 1 linha na tabela `ROADMAP.md` §2 + corpo em §5. Histórico vai para `LOGS.md`.
 - Lição nova = 1 linha na seção dona (sintoma → causa → regra), com data `AAAA-MM-DD` e issue/PR. Regra superada é reescrita no lugar; nunca empilhar "Atualização (data)".
 - **Linhas curtas:** a leitura do agente é por linha. `{{CMD_LINT}}` (`scripts/lint-agents.js`, chamado pela skill `pre-commit`) falha com linha acima do teto, quente acima do teto por arquivo ou marcador ausente.
 - Nomes de ferramenta genéricos (Grep, Read, Bash, `node`), nunca os de uma IDE específica.
@@ -80,7 +80,7 @@ Checklist de disciplina operacional, válido para **todo** turno.
 
 ### 1.5 Sincronização de documentação `[R-SYNC]`
 - Criou/alterou/removeu {{UNIDADE_INVENTARIO}} → no mesmo turno: `PROJECT_CONTEXT.md` §1 (contagens) e §10 (inventário); `ROADMAP.md` §1; README quando houver seção correspondente.
-- Item de backlog entregue → sai de `ROADMAP.md` §2/§5 e vira ≤ 3 linhas em `HISTORICO.md` §2.
+- Item de backlog entregue → sai de `ROADMAP.md` §2/§5 e vira ≤ 3 linhas em `LOGS.md` §2.
 - Mudança em skill, hook ou ferramenta de agente → README (seção de agentes) no mesmo turno.
 
 ---
@@ -89,7 +89,7 @@ Checklist de disciplina operacional, válido para **todo** turno.
 
 ### 2.1 Criar ou alterar {{UNIDADE_INVENTARIO}} `[F-CRIAR]`
 0. **Consultar o Mapa** e abrir as seções frias do tema antes de qualquer passo.
-1. **Já existe?** Grep no `PROJECT_CONTEXT.md` §10 e em `HISTORICO.md` (removido/descartado de propósito não é recriado).
+1. **Já existe?** Grep no `PROJECT_CONTEXT.md` §10 e em `LOGS.md` (removido/descartado de propósito não é recriado).
 2. **Contrato/comportamento "sugerido"** → medir no sistema real antes de escrever.
 3. **Escrever** seguindo §3.
 4. **Validar** ({{COMANDOS_EXECUCAO_CURTO}}) → docs `[R-SYNC]`.
@@ -121,7 +121,7 @@ Obrigatório: (1) categoria; (2) evidência; (3) causa raiz provável (1 a 3 hip
 
 ### 6.2 `atualiza-context`
 - Contagens só em `PROJECT_CONTEXT.md` §1 e `ROADMAP.md` §1; inventário em §10.x; README quando houver seção de cobertura/arquitetura.
-- Homologação/validação → `HISTORICO.md` §1 (1 linha). Entrega → `HISTORICO.md` §2 (≤ 3 linhas).
+- Homologação/validação → `LOGS.md` §1 (1 linha). Entrega → `LOGS.md` §2 (≤ 3 linhas).
 - Antes de encerrar: {{ENCERRAMENTO_SESSAO}}; `{{CMD_LINT}}`.
 
 ### 6.3 `pre-commit`

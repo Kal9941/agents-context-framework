@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Contexto Mestre de Arquitetura e Domínio · {{PROJETO}}
 
-> **Atualizado:** {{DATA}} · Regras de trabalho: `AGENTS.md` · Status e backlog: `ROADMAP.md` · Histórico: `HISTORICO.md`.
+> **Atualizado:** {{DATA}} · Regras de trabalho: `AGENTS.md` · Status e backlog: `ROADMAP.md` · Histórico: `LOGS.md`.
 > **Como ler:** quente até `<!-- fim-quente -->` (§1–§5) mais o §10.0 `[QUENTE]`; o resto é frio, aberto sob demanda pelo **Mapa** abaixo. Numeração preservada.
 
 ## Mapa de leitura sob demanda
@@ -24,7 +24,7 @@
 | (preencher a partir do repositório) | | | |
 | **Total** | **0** | | |
 
-Estado atual de exceções (desativados, pendentes de validação): ver `ROADMAP.md` §1. Histórico: `HISTORICO.md` §1.
+Estado atual de exceções (desativados, pendentes de validação): ver `ROADMAP.md` §1. Histórico: `LOGS.md` §1.
 
 ---
 

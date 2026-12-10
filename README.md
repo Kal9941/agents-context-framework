@@ -19,7 +19,7 @@ Large Language Models (LLMs) acting as autonomous coding agents fail systematica
 | :--- | :--- | :--- |
 | **Startup Token Overhead** | 100k - 200k tokens per prompt cycle | **15k - 25k tokens** (80%+ reduction via Hot Zone) |
 | **Session Cost & Latency** | Compounding token burn & high API lag | **Sub-second agent ingestion**, minimal token footprint |
-| **Edge-Case Hallucination** | Agents recreate deleted tests / drop rules | **0% state drift** via immutable audit history (`HISTORICO.md`) |
+| **Edge-Case Hallucination** | Agents recreate deleted tests / drop rules | **0% state drift** via immutable audit history (`LOGS.md`) |
 | **Diagnostic Discipline** | Infinite trial-and-error retry loops | **Circuit Breaker enforced** (`[R-DIAG]`: 2-attempt budget) |
 | **Continuous Memory Linting** | Unchecked documentation formatting bloat | **Pre-commit memory linter** (`lint-agents.js`) |
 
@@ -51,7 +51,7 @@ graph TD
     subgraph "On-Demand Lookups (Cold Context: Targeted Grep)"
         F1[AGENTS.md Cold<br/>Mock Lessons, Selector Heuristics]
         F2[PROJECT_CONTEXT.md Cold<br/>Line-by-Line Inventory L: & Business Rules]
-        F3[HISTORICO.md<br/>Delivery Audit Log & Validation History]
+        F3[LOGS.md<br/>Delivery Audit Log & Validation History]
     end
 
     H1 -->|Grep via Reading Map| F1
@@ -71,7 +71,7 @@ graph TD
 | **`AGENTS.md`** | **How to work.** Operational rules, diagnostic budgets, locator hierarchies, and error taxonomy. | **Stable anchors (`[R-*]`)**: Rules use permanent identifier tags, preventing broken citations when sections expand. |
 | **`PROJECT_CONTEXT.md`** | **What exists.** System architecture, environment contracts, and canonical test inventories (`L:`). | **Single source of truth**: Every test scenario is mapped 1:1 with its exact source code line number. |
 | **`ROADMAP.md`** | **What to do.** Prioritized backlog (P0, P1, P2), active tasks, and session safety checkpoints. | **Deterministic checkpoints**: Tasks track active session locks, preventing collisions across parallel agents. |
-| **`HISTORICO.md`** | **What happened.** Dated audit log of validations, deliveries, and intentional deletions. | **Immutable record**: Consulted via Grep by issue/PR number; prevents re-implementing decommissioned code. |
+| **`LOGS.md`** | **What happened.** Dated audit log of validations, deliveries, and intentional deletions. | **Immutable record**: Consulted via Grep by issue/PR number; prevents re-implementing decommissioned code. |
 
 ---
 

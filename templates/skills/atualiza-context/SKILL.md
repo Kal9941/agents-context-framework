@@ -1,9 +1,9 @@
 ---
 name: "atualiza-context"
-description: "Sincroniza .agents/ ao fim de uma sessão no padrão quente/frio: lição vai para a seção fria do tema, backlog em tabela + corpo, histórico em HISTORICO.md; limpa resíduos, locks e roda o lint de docs"
+description: "Sincroniza .agents/ ao fim de uma sessão no padrão quente/frio: lição vai para a seção fria do tema, backlog em tabela + corpo, histórico em LOGS.md; limpa resíduos, locks e roda o lint de docs"
 ---
 
-Você é um Engenheiro de Documentação e QA Lead. Analise criticamente o histórico desta sessão e atualize **incrementalmente** os arquivos de `.agents/`, respeitando o padrão quente/frio: o quente (acima de `<!-- fim-quente -->`) só cresce quando uma regra muda a ação de **todo** turno; o resto entra na seção fria do tema ou em `HISTORICO.md`.
+Você é um Engenheiro de Documentação e QA Lead. Analise criticamente o histórico desta sessão e atualize **incrementalmente** os arquivos de `.agents/`, respeitando o padrão quente/frio: o quente (acima de `<!-- fim-quente -->`) só cresce quando uma regra muda a ação de **todo** turno; o resto entra na seção fria do tema ou em `LOGS.md`.
 
 Esta skill é genérica. Regras específicas do projeto (quais contagens, qual README, que locks, qual lint) estão em `.agents/AGENTS.md` › "Particularidades deste projeto para as skills" (`[R-SKILL]`) › subseção desta skill — ler primeiro, junto com `[R-DOC]` e `[R-SYNC]` do quente.
 
@@ -13,7 +13,7 @@ Esta skill é genérica. Regras específicas do projeto (quais contagens, qual R
 - **Fato, não dedução:** só o que foi efetivamente medido, decidido ou tratado na sessão.
 - **Reescrever no lugar:** regra superada é substituída; nunca empilhar "Atualização (data)" sob a antiga.
 - **Linhas curtas e um fato em um só lugar:** respeitar os tetos do lint; não repetir o mesmo fato em dois arquivos — o segundo só aponta (`ver X §n`).
-- **Antes de escrever em `HISTORICO.md`:** `Grep` pelo número da issue/PR e pelo `#<ctx>.<índice>`; se já houver entrada, completar essa linha (nova data/aba/resultado), nunca criar uma segunda.
+- **Antes de escrever em `LOGS.md`:** `Grep` pelo número da issue/PR e pelo `#<ctx>.<índice>`; se já houver entrada, completar essa linha (nova data/aba/resultado), nunca criar uma segunda.
 
 ## 1. Saneamento de resíduos (obrigatório)
 Remover o que não pertence ao repositório: dumps/snapshots soltos (`last-failure-dom.html`, `*.tmp`, `*.log`, JSON fora de fixtures canônicas), relatórios órfãos, specs/arquivos de diagnóstico descartável (`zz-*`, `test-temp.*`, `draft_*`), backups de editor (`*~`, `*.bak`, `.DS_Store`). Conferir `git status` antes e depois.
@@ -27,8 +27,8 @@ Remover o que não pertence ao repositório: dumps/snapshots soltos (`last-failu
 | Teste criado/alterado/removido | `PROJECT_CONTEXT.md` §1 (contagem) + §10.x (linha com `L:` conferido por Grep, tags `[SKIP]`/`[ONLY]`); `ROADMAP.md` §1 (contagem); README se a Particularidade mandar | mesmo texto nos dois inventários |
 | Item de backlog novo | `ROADMAP.md` §2 (tabela) **+** §5 (corpo) | tabela: `\| <PRIO>-NN \| título \| resumo de 1 linha \| §5 <ID> \|`; corpo: `#### <ID> · título` + o detalhe. ID = próximo da prioridade |
 | Item de backlog que mudou | `ROADMAP.md` §5 (corpo) | tabela só se título/resumo mudou |
-| Item entregue / validado | sai de §2 e §5 → `HISTORICO.md` §2 | ≤ 3 linhas: data, issue/PR, resultado, testes |
-| Homologação (`.only` removido após "ok"), revalidação, reativação de `.skip` | `HISTORICO.md` §1 | 1 linha, mais recente no topo |
+| Item entregue / validado | sai de §2 e §5 → `LOGS.md` §2 | ≤ 3 linhas: data, issue/PR, resultado, testes |
+| Homologação (`.only` removido após "ok"), revalidação, reativação de `.skip` | `LOGS.md` §1 | 1 linha, mais recente no topo |
 | Estado atual de `.only`/`.skip` | `ROADMAP.md` §1 + tags do inventário | só o estado, sem histórico |
 | Mudança em hook, skill, script de agente ou arquitetura de teste | seção fria de `AGENTS.md` do tema + README (seção de agentes/arquitetura) | 1 linha cada |
 
@@ -53,5 +53,5 @@ Diff resumido, por arquivo, separando **quente** de **frio** tocado:
 - **AGENTS.md:** regras (quente) e lições (frio, com a seção) adicionadas/reescritas.
 - **PROJECT_CONTEXT.md:** contagens, linhas do inventário, fatos de sistema.
 - **ROADMAP.md:** itens novos/alterados (IDs), entregues (movidos), §1 e §4.
-- **HISTORICO.md:** entradas adicionadas.
+- **LOGS.md:** entradas adicionadas.
 - **Lint:** resultado.
