@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · {{PROJECT}}
 
-> **Updated:** {{DATE}} · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** {{DATE}} · **ACF template:** v2.0.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 
@@ -33,6 +33,7 @@ Operational discipline checklist, valid for **every** turn.
 | Start of an answer about an issue/task | `[R-ISSUE]`: state the identifier the operator gave in chat; no identifier → ask before acting |
 | Before coding | `[R-EVID]`: evidence first (log, error, real code), never guess; `[R-CRIT]`: assess the operator's suggestion before implementing |
 | Before changing architecture | `[R-PLAN]`: plan approved by the operator before implementing |
+| Running or committing tests | `[R-ONLY]`: isolate new/changed tests until the operator's "ok", never commit an isolation mark; `[R-COUNT]`: canonical count = static blocks only |
 | Fixing a failure | `[R-DIAG]`: 2 attempts on the same cause or 3 fixes on the same target → stop and ask; `[R-CAUSE]`: real bug × test/environment error |
 | Closing the turn | `[R-SYNC]`: docs synced in the same turn; summary of what was touched (`[R-TOUCHED]`) |
 | Writing a comment, commit or doc | `[R-COMMENT]`: {{LANGUAGE}}; `[R-COMMIT]`: Conventional Commits, {{COMMIT_ATTRIBUTION}} |
@@ -83,6 +84,18 @@ Operational discipline checklist, valid for **every** turn.
 - Created/changed/removed a {{INVENTORY_UNIT}} → in the same turn: `PROJECT_CONTEXT.md` §1 (counts) and §10 (inventory); `ROADMAP.md` §1; README when it has a matching section.
 - Delivered backlog item → leaves `ROADMAP.md` §2/§5 and becomes ≤ 3 lines in `LOGS.md` §2.
 - Change to a skill, hook or agent tool → README (agents section) in the same turn.
+
+### 1.6 Isolation and skip lifecycle `[R-ONLY]`
+- Isolation marks in this project: {{ISOLATION_MARKS}} (e.g. `it.only`/`describe.only`, `@wip`, `test.only`); skip marks: {{SKIP_MARKS}} (e.g. `it.skip`, `@skip`, `test.fixme`).
+- A new or changed test runs isolated until the operator says "ok" (sign-off). Then the mark is removed and the sign-off goes to `LOGS.md` §1 (1 line).
+- An isolation mark is **never committed**: `pre-commit` blocks on it. While active, it shows in `ROADMAP.md` §1 and as `[ONLY]` in the inventory.
+- A skip needs a reason and a re-enable condition, recorded as `[SKIP]` in the inventory and in `ROADMAP.md` §1. Never skip to force green (`[R-CAUSE]`).
+- Never add or remove marks that belong to another session or to the operator.
+
+### 1.8 Canonical count `[R-COUNT]`
+- Canonical count = static {{COUNT_UNIT}} blocks in the code (e.g. `it()`, `test()`, `Scenario`). Never `describe`/`context`, and never runtime counts (loops, `Examples` rows, browser/device matrix).
+- Executions (per browser, device or mode) may be reported, always labeled as executions, next to the canonical count.
+- The same number appears in `PROJECT_CONTEXT.md` §1, `ROADMAP.md` §1 and the README; recount by Grep whenever a test is created, changed or removed (`[R-SYNC]`).
 
 ---
 

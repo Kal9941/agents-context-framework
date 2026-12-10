@@ -3,7 +3,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![AI Engineering](https://img.shields.io/badge/AI%20Engineering-Agent%20Memory%20%26%20Governance-blueviolet?style=for-the-badge)](#)
 [![Hot/Cold Context](https://img.shields.io/badge/Architecture-Hot%2FCold%20Context%20Loading-green?style=for-the-badge)](#-hot--cold-context-architecture)
-[![Zero Token Waste](https://img.shields.io/badge/Optimization-80%25%20Token%20Reduction-brightgreen?style=for-the-badge)](#)
+[![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2090%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
+[![CI](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml)
 
 > **Operational Methodology and External Persistent Memory Architecture for AI-Assisted Software Engineering and Autonomous QA Agents** (Google Antigravity, Claude Code, Cursor, Copilot Workspace).
 
@@ -15,7 +16,7 @@ Large Language Models (LLMs) acting as autonomous coding agents fail systematica
 
 | Metric / Capability | Unmanaged Agent Sessions | With Agents Context Framework (ACF) |
 | :--- | :--- | :--- |
-| **Startup Token Overhead** | 100k - 200k tokens per prompt cycle | **15k - 25k tokens** (80%+ reduction via Hot Zone) |
+| **Startup Token Overhead** | Whole memory loaded: up to ~1.2 MB (~308k tokens) in the largest project | **Hot Zone only: ~6k - 28k tokens**; 44% to 90% smaller, growing with project size ([measured](#-measured-on-the-production-projects)) |
 | **Session Cost & Latency** | Compounding token burn & high API lag | **Lean, targeted ingestion**: cold sections loaded only on demand |
 | **Edge-Case Hallucination** | Agents recreate deleted tests / drop rules | **State drift checked** against an append-only audit history (`LOGS.md`) |
 | **Diagnostic Discipline** | Infinite trial-and-error retry loops | **Circuit Breaker enforced** (`[R-DIAG]`: 2-attempt budget) |
@@ -40,7 +41,7 @@ Every master document within the `.agents/` directory is partitioned using the e
 
 ```mermaid
 graph TD
-    subgraph "Session Startup (Hot Context: ~15k-25k tokens)"
+    subgraph "Session Startup (Hot Context: ~6k-28k tokens)"
         H1[AGENTS.md<br/>Operational Checklist & Stable R-* Rules]
         H2[PROJECT_CONTEXT.md<br/>Stack, Contracts & Canonical Indexes]
         H3[ROADMAP.md<br/>Active Backlog & Execution Checkpoints]
@@ -59,6 +60,21 @@ graph TD
 
 * **Hot Zone (Above `<!-- end-hot -->`):** Ingested automatically at session boot. Contains only immutable operational checklists, stable anchor rules (`[R-*]`), active backlog items, and master lookup tables. A cold section whose heading ends with `[HOT]` (e.g. the inventory index) is also loaded at boot.
 * **Cold Zone (Below the marker):** In-depth documentation, line-by-line test inventories (`L:`), and historical changelogs. The agent only reads specific cold subsections on-demand using targeted searches (`Grep`) guided by the **Reading Map**.
+
+### 📏 Measured on the production projects
+
+Sizes of `.agents/` (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`) as reported by `lint-agents.js` on 2026-12-10; tokens estimated at ~4 bytes per token.
+
+| Project | Whole memory | Hot Zone loaded at startup | Saving |
+| :--- | ---: | ---: | ---: |
+| cypress-enterprise-suite | 1,232 KB (~308k tokens) | 115 KB (~28k tokens) | 90% |
+| desktop-appium-delphi-suite | 286 KB (~71k tokens) | 43 KB (~10k tokens) | 84% |
+| mobile-appium-cucumber-suite | 230 KB (~57k tokens) | 46 KB (~11k tokens) | 80% |
+| playwright-e2e-portfolio | 53 KB (~13k tokens) | 26 KB (~6k tokens) | 50% |
+| qa-cypress-portfolio | 50 KB (~12k tokens) | 28 KB (~7k tokens) | 44% |
+| selenium-java-cucumber-suite | 49 KB (~12k tokens) | 27 KB (~6k tokens) | 44% |
+
+The Hot Zone grows slowly, while the cold zone (lessons, inventory, history) keeps growing with the project, so the saving increases as the memory matures.
 
 > **Legacy note:** projects created with the earlier pt-BR templates use `<!-- fim-quente -->`, `[QUENTE]` and "## Mapa de leitura". The linter and the skills accept both spellings, so existing projects keep working without migration.
 
@@ -151,7 +167,10 @@ The linter validates:
 - Unique section numbering (so `Grep '^### 3.3'` always lands on one section).
 - No leftover `{{PLACEHOLDER}}` values.
 
-In this repository, `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
+In this repository, `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed), and `npm test` runs the linter's test suite. Both run in CI on every push and pull request.
+
+### 4. Track the template version:
+`AGENTS.md` records the template version it came from (`ACF template: vX.Y.Z`). Before upgrading a project, read the entries above that version in [CHANGELOG.md](CHANGELOG.md); major versions list their breaking changes and upgrade path.
 
 ---
 
