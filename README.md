@@ -141,15 +141,15 @@ ACF governs **1,689 automated tests across 6 projects** (web, API, mobile and de
 
 | Project | Tests | Stack & scope |
 | :--- | ---: | :--- |
-| **[cypress-enterprise-suite](https://github.com/Kal9941/cypress-enterprise-suite)** | 1,190 | Web E2E and API contract tests for a React SPA + REST API (Cypress, k6, Zod, Strategy Pattern mocks). |
-| **[mobile-appium-cucumber-suite](https://github.com/Kal9941/mobile-appium-cucumber-suite)** | 198 | Android Compose scenarios against a real backend (Appium, UiAutomator2, WebdriverIO, Cucumber BDD). |
+| **[cypress-enterprise-suite](https://github.com/Kal9941/qa-automation-case-studies#1--web-crm-platform--e2e-api-contracts--load)** 🔒 | 1,190 | Web E2E and API contract tests for a React SPA + REST API (Cypress, k6, Zod, Strategy Pattern mocks). |
+| **[mobile-appium-cucumber-suite](https://github.com/Kal9941/qa-automation-case-studies#2--native-android-app--jetpack-compose)** 🔒 | 198 | Android Compose scenarios against a real backend (Appium, UiAutomator2, WebdriverIO, Cucumber BDD). |
 | **[playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio)** | 134 | Web E2E, API, BDD and framework self-tests; 290 executions across Chromium, Firefox, WebKit and 2 emulated phones (Playwright, TypeScript, Zod contracts, failure classifier and trace). |
 | **[selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite)** | 87 | Web E2E, API and unit tests; 171 executions across Chrome, Firefox and Edge (Selenium 4, Java 21, Cucumber, REST Assured, JSON Schema, WebDriver BiDi). |
 | **[qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio)** | 56 | Web E2E and REST API in BDD, plus a legacy `it()` mirror (Cypress, Cucumber, POM, Faker.js, k6). |
-| **[desktop-appium-delphi-suite](https://github.com/Kal9941/desktop-appium-delphi-suite)** | 24 | Legacy Win32/Delphi VCL desktop automation, including formula calculation checks (Appium, Windows Driver, WebdriverIO, Cucumber BDD). |
+| **[desktop-appium-delphi-suite](https://github.com/Kal9941/qa-automation-case-studies#3--legacy-windows-erp--win32--delphi-vcl)** 🔒 | 24 | Legacy Win32/Delphi VCL desktop automation, including formula calculation checks (Appium, Windows Driver, WebdriverIO, Cucumber BDD). |
 | **Total** | **1,689** | |
 
-Counts are the canonical static counts recorded in each project's `.agents/PROJECT_CONTEXT.md` §1; browser and device executions are higher.
+Counts are the canonical static counts recorded in each project's `.agents/PROJECT_CONTEXT.md` §1; browser and device executions are higher. 🔒 = built for an employer: the repository is private and the link opens its [case study](https://github.com/Kal9941/qa-automation-case-studies).
 
 ---
 
