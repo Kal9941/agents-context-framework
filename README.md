@@ -1,41 +1,51 @@
-# 🤖 Agents Context Framework (ACF)
+# 🤖 Agents Context Framework (ACF) — Persistent Memory & Governance for AI Coding Agents
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![AI Engineering](https://img.shields.io/badge/AI%20Engineering-Agent%20Memory%20%26%20Governance-blueviolet?style=for-the-badge)](#)
-[![Hot/Cold Context](https://img.shields.io/badge/Architecture-Hot%2FCold%20Context%20Loading-green?style=for-the-badge)](#-hot--cold-context-architecture)
+[![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/agents-context-framework/ci.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml)
+![Templates](https://img.shields.io/badge/Templates-v2.1.0-blueviolet?style=for-the-badge)
+![Node.js](https://img.shields.io/badge/Linter-Node%2018%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 [![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2090%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
-[![CI](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-> **Operational Methodology and External Persistent Memory Architecture for AI-Assisted Software Engineering and Autonomous QA Agents** (Google Antigravity, Claude Code, Cursor, Copilot Workspace).
+> **6 projects · 1,689 tests** governed · Markdown templates, a memory linter and 3 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 44% to 90% smaller, measured.
 
 ---
 
-## ⚡ Executive Summary & Engineering ROI
+## ⚡ Executive Summary
 
-Large Language Models (LLMs) acting as autonomous coding agents fail systematically in enterprise repositories due to **Context Window Bloat**, **Decision Hallucination**, and **Canonical Drift**. ACF delivers a structured, deterministic memory governance layer that resolves these bottlenecks:
-
-| Metric / Capability | Unmanaged Agent Sessions | With Agents Context Framework (ACF) |
+| Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Startup Token Overhead** | Whole memory loaded: up to ~1.2 MB (~308k tokens) in the largest project | **Hot Zone only: ~6k - 28k tokens**; 44% to 90% smaller, growing with project size ([measured](#-measured-on-the-production-projects)) |
-| **Session Cost & Latency** | Compounding token burn & high API lag | **Lean, targeted ingestion**: cold sections loaded only on demand |
-| **Edge-Case Hallucination** | Agents recreate deleted tests / drop rules | **State drift checked** against an append-only audit history (`LOGS.md`) |
-| **Diagnostic Discipline** | Infinite trial-and-error retry loops | **Circuit Breaker enforced** (`[R-DIAG]`: 2-attempt budget) |
-| **Continuous Memory Linting** | Unchecked documentation formatting bloat | **Pre-commit memory linter** (`lint-agents.js`) |
+| **Startup context** | Only the hot zone (above `<!-- end-hot -->`) is loaded at boot; cold sections are opened by Grep through the Reading Map | 44% to 90% smaller than loading the whole memory: ~6k–28k tokens instead of up to ~308k ([measured](#-measured-on-the-production-projects)) |
+| **Rules that stay citable** | Stable anchors (`[R-*]` rules, `[F-*]` flows) instead of item numbers | Citations survive sections being added or reordered |
+| **Decisions that stick** | Append-only `LOGS.md`, read by Grep before creating or restoring anything | Removed tests and superseded patterns are not reintroduced by a later session |
+| **Diagnostic discipline** | `[R-DIAG]` circuit breaker: 2 attempts on the same cause, 3 fixes on the same target | The agent stops and asks instead of retrying blindly |
+| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders | Covered by 11 tests; runs in CI on every push and pull request |
+| **Session lifecycle** | `init-project-context` → work → `update-context` → `pre-commit` | Each session starts from the same rules and ends with memory, backlog and history in sync |
+| **Adoption** | Web, API, mobile and desktop test suites | **1,689 tests** across 6 projects ([list](#-production-implementations)) |
 
 ---
 
-## 📌 The Problem: Why Autonomous Agents Fail in Production
+## 🔍 Code Tour
 
-Enterprise codebases present 3 failure modes for autonomous AI agents:
+* **[templates/AGENTS.md](templates/AGENTS.md):** Operating rules with circuit breaker rules, anti-false positive protocols (`[R-AFP]`), and Arrange-Act-Assert enforcement.
+* **[templates/lint-agents.js](templates/lint-agents.js):** Line-based governance script that verifies memory integrity on CI/pre-commit (enforcing Hot Zone size limits, delimiter existence, line lengths, unique section numbering, and filled-in placeholders).
+* **[templates/PROJECT_CONTEXT.md](templates/PROJECT_CONTEXT.md):** Canonical system context schema with domain capability matrices and route contract indices.
+* **[templates/ROADMAP.md](templates/ROADMAP.md):** Session coordination pattern designed for multi-agent and multi-threaded development workflows.
+* **[templates/skills/](templates/skills/):** The three session skills (`init-project-context`, `update-context`, `pre-commit`).
+
+---
+
+## 🏗️ Architecture
+
+### 📌 The problem
+
+Large repositories present 3 failure modes for AI coding agents:
 1. **Context Window Exhaustion:** Injecting entire software architecture documents drains token quotas, degrades reasoning performance, and triggers high API billing.
 2. **State & Decision Amnesia:** Agents forget previously resolved edge cases, revive intentionally deprecated patterns, or alter stable mock strategies.
 3. **Loss of Traceability:** Subsequent agent sessions drift in coding standards, locator hierarchies, and diagnostic workflows.
 
 ACF solves this by establishing an **external, persistent memory architecture** partitioned into four core pillars operating under the **Hot/Cold Context Loading** pattern.
 
----
-
-## 🏗️ Hot × Cold Context Architecture
+### Hot × cold loading
 
 Every master document within the `.agents/` directory is partitioned using the explicit delimiter `<!-- end-hot -->`:
 
@@ -78,9 +88,7 @@ The Hot Zone grows slowly, while the cold zone (lessons, inventory, history) kee
 
 > **Legacy note:** projects created with the earlier pt-BR templates use `<!-- fim-quente -->`, `[QUENTE]` and "## Mapa de leitura". The linter and the skills accept both spellings, so existing projects keep working without migration.
 
----
-
-## 🏛️ The 4 Pillars of Persistent Memory
+### 🏛️ The 4 files
 
 | File | Purpose | Core Architectural Principle |
 | :--- | :--- | :--- |
@@ -89,9 +97,7 @@ The Hot Zone grows slowly, while the cold zone (lessons, inventory, history) kee
 | **`ROADMAP.md`** | **What to do.** Prioritized backlog (P0, P1, P2), active tasks, and session safety checkpoints. | **Deterministic checkpoints**: Each session registers its uncommitted changes (§4), preventing collisions across parallel agents; file locks are optional, per project. |
 | **`LOGS.md`** | **What happened.** Dated audit log of validations, deliveries, and intentional deletions. | **Immutable record**: Consulted via Grep by issue/PR number; prevents re-implementing decommissioned code. |
 
----
-
-## 🧩 Session Skills
+### 🧩 Session skills
 
 Three generic skills drive the session lifecycle on top of `.agents/`. Anything project-specific (session registration, env flags, branch policy, lint command) is not hard-coded in the skills: each one first reads its own subsection in `AGENTS.md` §6 **"Project specifics for the skills"** (`[R-SKILL]`).
 
@@ -108,9 +114,9 @@ graph LR
 | **`/update-context`** | At the end of a session (or before closing the tab), after the work is done. | Cleans leftovers (dumps, temp files, throwaway specs), files each outcome in the right place (lesson → topic's cold section; system fact → `PROJECT_CONTEXT.md`; test change → counts + inventory; backlog → table + body; delivery → `LOGS.md`), writes the session's row in `ROADMAP.md` §4 with state and suggested commit, clears its locks and runs the docs lint. |
 | **`/pre-commit`** | When you are ready to commit, usually right after `/update-context`. | Checks multi-session coordination (§4 rows, locks, `DO NOT COMMIT yet` states), environment flags and fixture diffs, runs the docs lint (blocking), blocks on any `.only`, drafts a Conventional Commits message from the §4 suggestions checked against `git diff`, then creates a new branch, pushes and opens the PR. Merging stays manual. |
 
-### How to use
+#### How to use
 
-1. **Install the skills** where your agent loads them (see [Installation](#%EF%B8%8F-installation--continuous-governance), step 2).
+1. **Install the skills** where your agent loads them (see [Getting Started](#%EF%B8%8F-getting-started), step 2).
 2. **Fill in `AGENTS.md` §6 `[R-SKILL]`** with your project's specifics: session start steps, state checks, closing steps, commit flags, branch policy and lint command.
 3. **Run the cycle in each session:**
    ```text
@@ -123,34 +129,46 @@ graph LR
 
 ---
 
-## 🔍 Curated Code Tour: Framework Primitives
+## 🧪 Test Distribution
 
-Explore the core architectural primitives included in this repository:
+### Linter self-tests
 
-* **[templates/AGENTS.md](templates/AGENTS.md):** Production-grade operational guidelines containing circuit breaker rules, anti-false positive protocols (`[R-AFP]`), and Arrange-Act-Assert enforcement.
-* **[templates/lint-agents.js](templates/lint-agents.js):** Line-based governance script that verifies memory integrity on CI/pre-commit (enforcing Hot Zone size limits, delimiter existence, line lengths, unique section numbering, and filled-in placeholders).
-* **[templates/PROJECT_CONTEXT.md](templates/PROJECT_CONTEXT.md):** Canonical system context schema with domain capability matrices and route contract indices.
-* **[templates/ROADMAP.md](templates/ROADMAP.md):** Session coordination pattern designed for multi-agent and multi-threaded development workflows.
-* **[templates/skills/](templates/skills/):** The three session skills (`init-project-context`, `update-context`, `pre-commit`).
+[`test/lint-agents.test.js`](test/lint-agents.test.js): 11 tests pin the linter's checks (marker, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
+
+### 🌟 Production implementations
+
+ACF governs **1,689 automated tests across 6 projects** (web, API, mobile and desktop):
+
+| Project | Tests | Stack & scope |
+| :--- | ---: | :--- |
+| **[cypress-enterprise-suite](https://github.com/Kal9941/cypress-enterprise-suite)** | 1,190 | Web E2E and API contract tests for a React SPA + REST API (Cypress, k6, Zod, Strategy Pattern mocks). |
+| **[mobile-appium-cucumber-suite](https://github.com/Kal9941/mobile-appium-cucumber-suite)** | 198 | Android Compose scenarios against a real backend (Appium, UiAutomator2, WebdriverIO, Cucumber BDD). |
+| **[playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio)** | 134 | Web E2E, API, BDD and framework self-tests; 290 executions across Chromium, Firefox, WebKit and 2 emulated phones (Playwright, TypeScript, Zod contracts, failure classifier and trace). |
+| **[selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite)** | 87 | Web E2E, API and unit tests; 171 executions across Chrome, Firefox and Edge (Selenium 4, Java 21, Cucumber, REST Assured, JSON Schema, WebDriver BiDi). |
+| **[qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio)** | 56 | Web E2E and REST API in BDD, plus a legacy `it()` mirror (Cypress, Cucumber, POM, Faker.js, k6). |
+| **[desktop-appium-delphi-suite](https://github.com/Kal9941/desktop-appium-delphi-suite)** | 24 | Legacy Win32/Delphi VCL desktop automation, including formula calculation checks (Appium, Windows Driver, WebdriverIO, Cucumber BDD). |
+| **Total** | **1,689** | |
+
+Counts are the canonical static counts recorded in each project's `.agents/PROJECT_CONTEXT.md` §1; browser and device executions are higher.
 
 ---
 
-## 🛠️ Installation & Continuous Governance
+## ⚙️ Getting Started
 
-### 1. Copy the framework templates into your project:
+### 1. Copy the templates into your project
 ```bash
 cp -r templates/ .agents/
 ```
 Then replace every `{{PLACEHOLDER}}` with your project's values (the linter fails while any remain). In `AGENTS.md`, keep the `<!-- QA -->` block (§3.3–§3.6), the `<!-- DEV -->` block (§3.7), or both.
 
-### 2. Register the skills with your agent:
+### 2. Register the skills with your agent
 The session skills live in `.agents/skills/`, but each tool loads skills from its own folder. For Claude Code:
 ```bash
 mkdir -p .claude/skills && cp -r .agents/skills/* .claude/skills/
 ```
 For other agents, point their rules/commands mechanism to the same `SKILL.md` files. Keep `.agents/skills/` as the source of truth and re-copy after editing.
 
-### 3. Configure Automated Governance Linting:
+### 3. Add the memory linter
 Add the governance script to your `package.json` to enforce memory rules on pre-commit or CI:
 ```json
 {
@@ -167,30 +185,22 @@ The linter validates:
 - Unique section numbering (so `Grep '^### 3.3'` always lands on one section).
 - No leftover `{{PLACEHOLDER}}` values.
 
-In this repository, `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed), and `npm test` runs the linter's test suite. Both run in CI on every push and pull request.
-
-### 4. Track the template version:
+### 4. Track the template version
 `AGENTS.md` records the template version it came from (`ACF template: vX.Y.Z`). Before upgrading a project, read the entries above that version in [CHANGELOG.md](CHANGELOG.md); major versions list their breaking changes and upgrade path.
 
 ---
 
-## 🌟 Production Implementations
+## 🔄 CI/CD
 
-The Agents Context Framework actively governs **over 1,600 automated tests across 6 projects** and diverse technology stacks (web, API, mobile and desktop):
-
-| Project | Tests | Stack & scope |
-| :--- | ---: | :--- |
-| **[cypress-enterprise-suite](https://github.com/Kal9941/cypress-enterprise-suite)** | 1,190 | Web E2E and API contract tests for a React SPA + REST API (Cypress, k6, Zod, Strategy Pattern Mocks). |
-| **[mobile-appium-cucumber-suite](https://github.com/Kal9941/mobile-appium-cucumber-suite)** | 198 | Android Compose scenarios against a real backend (Appium, UiAutomator2, WebdriverIO, Cucumber BDD). |
-| **[playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio)** | 76 | Web E2E, API, BDD and framework self-tests; 132 executions across Chromium, Firefox and WebKit (Playwright, TypeScript, Zod contracts, failure classifier and trace). |
-| **[selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite)** | 61 | Web E2E, API and unit tests; 117 executions across Chrome, Firefox and Edge (Selenium 4, Java 21, Cucumber, REST Assured, JSON Schema, WebDriver BiDi). |
-| **[qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio)** | 56 | Web E2E and REST API in BDD, plus a legacy `it()` mirror (Cypress, Cucumber, POM, Faker.js, k6, GitHub Actions). |
-| **[desktop-appium-delphi-suite](https://github.com/Kal9941/desktop-appium-delphi-suite)** | 24 | Legacy Win32/Delphi VCL desktop automation, including formula calculation checks (Appium, Windows Driver, WebdriverIO, Cucumber BDD). |
-| **Total** | **1,605** | |
-
-Counts are the canonical static counts recorded in each project's `.agents/PROJECT_CONTEXT.md` §1 (or `ROADMAP.md` §1); browser/device executions are higher.
+[`ci.yml`](.github/workflows/ci.yml) runs on every push and pull request: `npm run docs:lint` (templates in `--template` mode) and `npm test` (linter self-tests), on Node 22.
 
 ---
 
-## 📄 License & Authorship
-Distributed under the MIT License. Created by **Klismam Monteiro** ([@Kal9941](https://github.com/Kal9941)).
+## 👤 Author
+
+**Klismam Monteiro** — QA Automation Engineer
+* **LinkedIn:** [klismam-monteiro](https://www.linkedin.com/in/klismam-monteiro-17bb37201)
+* **GitHub:** [@Kal9941](https://github.com/Kal9941)
+* **Email:** [klismammonteiro1994@gmail.com](mailto:klismammonteiro1994@gmail.com)
+
+**License:** distributed under the MIT License — see [LICENSE](LICENSE).

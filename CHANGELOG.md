@@ -4,6 +4,14 @@ All notable changes to the Agents Context Framework templates. Versions follow [
 
 Each project records the template version it came from in the header of `.agents/AGENTS.md` (`ACF template: vX.Y.Z`). To upgrade, read every entry above that version.
 
+## [2.1.0] — 2026-12-11
+
+### Added
+- `AGENTS.md` §7 `[R-README]`: public README standard (title, badge order, summary line, fixed section order, Executive Summary columns, tone, author block, license line, privacy, sync triggers), with a Reading-map row and a pointer from `[R-SYNC]`. New placeholders: `{{OWNER}}`, `{{README_LANGUAGE}}`, `{{README_AUTHOR}}`.
+
+### Upgrading from 2.0.x
+- Optional: copy §7 into the project's `AGENTS.md` (cold part), add its Reading-map row and fill the three placeholders. Nothing else changes.
+
 ## [2.0.0] — 2026-12-10
 
 ### ⚠️ Breaking changes
