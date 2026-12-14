@@ -4,6 +4,21 @@ All notable changes to the Agents Context Framework templates. Versions follow [
 
 Each project records the template version it came from in the header of `.agents/AGENTS.md` (`ACF template: vX.Y.Z`). To upgrade, read every entry above that version.
 
+## [2.3.0] — 2026-12-14
+
+### Added
+- `AGENTS.md` §0 (every project): `[R-START]`, `[R-SKILL-MANUAL]`, `[R-ASK]`, `[R-READ]`, `[R-REQOUT]`, `[R-BACKLOG]`, `[R-CHECKLIST]`, `[R-COMMITOK]`, `[R-PRIVATE]`.
+- §0.2 QA: `[R-TRIAGE]`, `[R-LOCK]`, `[R-SCRATCH]`, `[R-TIMELESS]`, `[R-DATA]`, `[R-ARTIFACT]`, `[R-FINDING]` (replaces the defect row), `[R-COVERAGE]`, `[R-TEST-ID]`, `[R-WHO]`.
+- §0.3 DEV: `[R-REALENV]`, `[R-ENV]`, `[R-VERSION]`, `[R-UISTD]`, `[R-QACHECK]`, `[R-HANDOFF]`.
+- Rules taken from what the six production projects already enforce in their own §0.
+- `request-monitor` skill (legacy pt-BR name `monitor-pedidos`) with `watch-queues.sh`: watches cross-repository request queues, handles what needs no operator decision, writes the `Ack`, renews until stopped. 3 tests.
+- `AGENTS.md` §6.4 `request-monitor` (cold) with the queue table. New placeholders: `{{QUEUE_IN_FROM}}`, `{{QUEUE_IN_PREFIXES}}`, `{{QUEUE_OUT_TO}}`, `{{QUEUE_OUT_FILE}}`, `{{QUEUE_OUT_PREFIXES}}`, `{{QUEUE_AUTO}}`, `{{QUEUE_ASK}}`.
+- README: "Multi-repository request queues" section (how it works, when to use it, why).
+
+### Upgrading from 2.2.x
+- Merge the new §0 rows into the project's §0/§0.2/§0.3 (skip the ones the project already has under another anchor).
+- Projects with request queues: copy `skills/request-monitor/` and fill §6.4; without queues, delete §6.4.
+
 ## [2.2.0] — 2026-12-14
 
 ### Added

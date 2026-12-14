@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · {{PROJECT}}
 
-> **Updated:** {{DATE}} · **ACF template:** v2.2.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** {{DATE}} · **ACF template:** v2.3.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 
@@ -21,7 +21,7 @@
 | §7 `[R-README]` | public README standard: title, badges, section order, author, license | before editing `README.md`; a test count, tool version or CI change |
 | `PROJECT_CONTEXT.md` §6+ | business rules, contracts, inventory | see that file's Map |
 | `ROADMAP.md` §5 | full body of each backlog item | when picking an item from table §2 (`Grep "#### <ID>"`) |
-| §6.2–§6.3 `[R-SKILL]` | project specifics of `update-context` and `pre-commit` | when that skill runs (it opens its own subsection with `Grep '^### 6.2'` / `'^### 6.3'`) |
+| §6.2–§6.4 `[R-SKILL]` | project specifics of `update-context`, `pre-commit` and `request-monitor` | when that skill runs (it opens its own subsection with `Grep '^### 6.2'`, `'^### 6.3'`, `'^### 6.4'`) |
 | `LOGS.md` (Grep by issue/PR/identifier) | what was already validated, how, and what was removed on purpose | (1) operator cites an issue/PR → check before acting; (2) `[F-CREATE]` step 1; (3) a "validated" item is breaking → when/how it was validated; (4) question about what was done; (5) `update-context` before writing |
 
 ---
@@ -31,15 +31,24 @@ Operational discipline checklist, valid for **every** turn.
 
 | When | Check |
 |---|---|
+| First action of every session | `[R-START]`: run `init-project-context` before reading an issue, investigating or editing, even when the operator opens with a direct request |
 | Session start | read only the hot part (`[R-SKILL]` §6.1); measure the real state (`git status`, {{STATE_CHECK}}) instead of trusting the docs alone |
+| Any mention of `update-context` or `pre-commit` | `[R-SKILL-MANUAL]`: they run only when the operator asks; never invoke or offer them on your own |
+| Any doubt, choice or confirmation that depends on the operator | `[R-ASK]`: ask through the agent's question tool, objective options with the recommended one first; never a loose question buried in the reply |
+| Reading an issue or PR | `[R-READ]`: the body **and every comment**, plus linked PRs; decisions often live in the comments |
 | Start of an answer about an issue/task | `[R-ISSUE]`: state the identifier the operator gave in chat; no identifier → ask before acting |
 | Before coding | `[R-EVID]`: evidence first (log, error, real code), never guess; `[R-CRIT]`: assess the operator's suggestion before implementing |
 | Before changing architecture | `[R-PLAN]`: plan approved by the operator before implementing |
 | Running or committing tests | `[R-ONLY]`: never commit an isolation or temporary skip mark; `[R-COUNT]`: canonical count = static blocks only |
 | Fixing a failure | `[R-DIAG]`: 2 attempts on the same cause or 3 fixes on the same target → stop and ask; `[R-CAUSE]`: real bug × test/environment error |
 | Reading or updating a request queue (only if the project exchanges requests with other repositories) | `[R-QUEUE]`: `Grep` the open statuses only (`Status:\*\* (open\|in triage)`), never read the whole queue; when you handle the result of a request **you** opened, add `- **Ack:** YYYY-MM-DD` to its block; a closed **and** acknowledged request leaves `ROADMAP.md` and becomes 1 line in `LOGS.md` §1 |
+| The project needs anything from another repository (contract, data, fix, test) | `[R-REQOUT]`: open a request in that repository's queue at once (`[R-QUEUE]`); never work around it locally |
+| Any turn that touches a `ROADMAP.md` item | `[R-BACKLOG]`: keep it true in the same turn: a delivered item leaves the table for `LOGS.md` §2, an obsolete one is removed with the reason |
+| Operator asks for status or a checklist | `[R-CHECKLIST]`: re-read `ROADMAP.md` (and the queues) on disk, never answer from conversation memory |
 | Closing the turn | `[R-SYNC]`: docs synced in the same turn; summary of what was touched (`[R-TOUCHED]`) |
 | Writing a comment, commit or doc | `[R-COMMENT]`: {{LANGUAGE}}; `[R-COMMIT]`: Conventional Commits, {{COMMIT_ATTRIBUTION}} |
+| Any `git commit` or push | `[R-COMMITOK]`: only with the operator's express approval for that commit; branch/push policy in §6.3 |
+| Before every commit | `[R-PRIVATE]`: no secret, local config, personal data or dump tracked or staged (run the project's privacy check if it has one, §6.3) |
 
 ### 0.1 Maintaining this knowledge base `[R-DOC]`
 - **Single source of truth = `.agents/`.** Other agent rule files (`CLAUDE.md`, `.cursorrules`…) are not project policy; on conflict, `.agents/` wins.
@@ -59,7 +68,16 @@ Operational discipline checklist, valid for **every** turn.
 | Choosing a selector | `[R-SEL]` (§3.5): test id → scoped accessible text → stable attribute; never a static wait |
 | Writing an assertion | `[R-AFP]` (§3.6): it must be able to fail; no main assertion only inside an `if` |
 | Running tests | `[R-SCOPE]`: only what the task touches (isolated test/spec); full regression only on the operator's explicit request |
-| A test finds a product defect | `[R-CAUSE]`: report it with evidence (`[R-REPORT]`); never bend the test to the bug or skip it to go green |
+| A request lists tests to write | `[R-TRIAGE]`: triage (what, where, which data) approved by the operator before writing any test |
+| Own isolation mark without the operator's "ok" | `[R-LOCK]`: the session is locked: no other test is written or run until that one is validated or released |
+| A throwaway diagnostic is needed | `[R-SCRATCH]`: a `zz-*` file outside the canonical suite or a script in the scratch folder, deleted before the turn ends |
+| A test would depend on a specific record | `[R-TIMELESS]`: create the data in the test or discover it at run time; never a fixed record that may change |
+| A test needs a name, user or value | `[R-DATA]`: from the shared data modules or the environment file, never a literal in a step or spec |
+| Running against a build of the product | `[R-ARTIFACT]`: only an identified build (versioned artifact, CI build, deployed version), named in the result |
+| A test finds a product defect | `[R-FINDING]`: record it at once with evidence (`[R-REPORT]`) and open a request to the owning repository (`[R-REQOUT]`); never bend the test to the bug or skip it to go green (`[R-CAUSE]`) |
+| Planning coverage | `[R-COVERAGE]`: every feature in the inventory maps to a test or to an explicit, dated gap |
+| Citing a test in a reply, report or doc | `[R-TEST-ID]`: `<file> › <suite> › <title> [project]` |
+| Closing a turn that touched tests | `[R-WHO]`: list each test touched (`[R-TEST-ID]`), the active isolation marks and any leftover file or process |
 <!-- /QA -->
 
 <!-- DEV -->
@@ -72,6 +90,12 @@ Operational discipline checklist, valid for **every** turn.
 | Touching auth, data access, config or secrets | `[R-SEC]`: no secret or key in the repository (git-ignored files only); the client is untrusted, validate at the boundary |
 | Creating or renaming a UI element an automation suite uses | `[R-TESTID]`: stable automation id, listed in the inventory in the same commit |
 | Creating a module, route or component | `[R-ARCH]` (§3.7): read the layer's lessons first; `[R-PLAN]` for an architecture change |
+| Validating a flow against data | `[R-REALENV]`: the real development environment, never a mock or assumption; a mock only when the environment is confirmed unreachable |
+| Applying to a remote environment | `[R-ENV]`: the shared development environment only after local gates are green; production only on the operator's explicit request |
+| Any change to what ships (code, resource, text, build file) | `[R-VERSION]`: bump the version in the same change, by the project's scheme |
+| Creating or changing a UI element | `[R-UISTD]`: reuse the design-system components and tokens; never a one-off style |
+| Before deploying or installing where QA runs (shared device, environment) | `[R-QACHECK]`: check that the test suite is not running there; if it is, wait or ask |
+| A delivered change needs live validation | `[R-HANDOFF]`: in the same turn, publish an identified build and open a test request in the QA repository's queue (`[R-REQOUT]`), stating what the build did **not** validate |
 <!-- /DEV -->
 
 ---
@@ -161,7 +185,7 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 1. {{SESSION_START}}
 2. Besides the hot part of the 3 files, read `PROJECT_CONTEXT.md` §10.0 (index, tagged `[HOT]`).
 3. In the report: measured state ({{STATE_CHECK}}), P0/P1 only by the titles in the `ROADMAP.md` §2 table.
-- §6.2 and §6.3 live in the cold part: only their skill reads them.
+- §6.2–§6.4 live in the cold part: only their skill reads them.
 
 ---
 
@@ -179,6 +203,13 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 - Branch/PR policy: {{BRANCH_POLICY}}.
 - Message: Conventional Commits, {{LANGUAGE}}, {{COMMIT_ATTRIBUTION}}; single quotes inside the message.
 - Blocking checks: `{{LINT_CMD}}` green; {{EXTRA_CHECKS}}.
+
+### 6.4 `request-monitor` (cold: read by the skill itself; delete if the project has no request queues)
+| Label | Direction | File (`ROADMAP.md` of…) | Prefixes | Statuses watched |
+|---|---|---|---|---|
+| incoming | {{QUEUE_IN_FROM}} → here | `.agents/ROADMAP.md` §6 | {{QUEUE_IN_PREFIXES}} | `open,in-triage` |
+| results | here → {{QUEUE_OUT_TO}} | {{QUEUE_OUT_FILE}} | {{QUEUE_OUT_PREFIXES}} | `done,refused` (test requests: `passed,passed-partially,failed,blocked`) |
+- Handled on its own: {{QUEUE_AUTO}}. Always asks the operator: {{QUEUE_ASK}}.
 
 ### 1.2.1 Measurement and diagnostic techniques `[R-DIAG]` (cold)
 - (no lessons recorded yet — 1 line per lesson: symptom → cause → rule, date, issue/PR)
