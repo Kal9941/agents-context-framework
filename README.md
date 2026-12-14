@@ -6,7 +6,7 @@
 [![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2090%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-> **6 projects · 1,689 tests** governed · Markdown templates, a memory linter and 4 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 44% to 90% smaller, measured.
+> **9 projects · 2,147 tests** governed · Markdown templates, a memory linter and 4 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 44% to 90% smaller, measured.
 
 ---
 
@@ -21,7 +21,7 @@
 | **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog | Covered by 18 tests (plus 4 for the queue watcher); runs in CI on every push and pull request |
 | **Session lifecycle** | `init-project-context` → work → `update-context` → `pre-commit` | Each session starts from the same rules and ends with memory, backlog and history in sync |
 | **Multi-repository work** | Request queues in each `ROADMAP.md` + the `request-monitor` skill (shell watcher, `Ack` before archiving) | App, backend and test-suite sessions exchange requests without the operator relaying them |
-| **Adoption** | Web, API, mobile and desktop test suites | **1,689 tests** across 6 projects ([list](#-production-implementations)) |
+| **Adoption** | Web, API, mobile and desktop test suites, plus product code (Android app, database) on the DEV profile | **2,147 tests** across 9 projects ([list](#-production-implementations)) |
 
 ---
 
@@ -74,7 +74,7 @@ graph TD
 
 ### 📏 Measured on the production projects
 
-Sizes of `.agents/` (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`) as reported by `lint-agents.js` on 2026-12-10; tokens estimated at ~4 bytes per token.
+Sizes of `.agents/` (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`) as reported by `lint-agents.js` on 2026-12-10 (the three `jogo-forca` repositories on 2026-12-14); tokens estimated at ~4 bytes per token.
 
 | Project | Whole memory | Hot Zone loaded at startup | Saving |
 | :--- | ---: | ---: | ---: |
@@ -84,6 +84,9 @@ Sizes of `.agents/` (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`)
 | playwright-e2e-portfolio | 53 KB (~13k tokens) | 26 KB (~6k tokens) | 50% |
 | qa-cypress-portfolio | 50 KB (~12k tokens) | 28 KB (~7k tokens) | 44% |
 | selenium-java-cucumber-suite | 49 KB (~12k tokens) | 27 KB (~6k tokens) | 44% |
+| app-jogo-forca *(DEV)* | 116 KB (~29k tokens) | 36 KB (~9k tokens) | 68% |
+| appium-jogo-forca | 81 KB (~20k tokens) | 32 KB (~8k tokens) | 60% |
+| bd-jogo-forca *(DEV)* | 52 KB (~13k tokens) | 21 KB (~5k tokens) | 59% |
 
 The Hot Zone grows slowly, while the cold zone (lessons, inventory, history) keeps growing with the project, so the saving increases as the memory matures.
 
@@ -175,19 +178,22 @@ graph LR
 
 ### 🌟 Production implementations
 
-ACF governs **1,689 automated tests across 6 projects** (web, API, mobile and desktop):
+ACF governs **2,147 automated tests across 9 projects** (web, API, mobile and desktop test suites, plus an Android app and its database on the DEV profile):
 
 | Project | Tests | Stack & scope |
 | :--- | ---: | :--- |
 | **[cypress-enterprise-suite](https://github.com/Kal9941/qa-automation-case-studies#1--web-crm-platform--e2e-api-contracts--load)** 🔒 | 1,190 | Web E2E and API contract tests for a React SPA + REST API (Cypress, k6, Zod, Strategy Pattern mocks). |
+| **bd-jogo-forca** 🔐 | 217 | *DEV profile.* Supabase/Postgres backend of an Android hangman game: RLS, game RPCs, daily word and ranking, covered by pgTAP (Supabase CLI, Postgres, pgTAP). |
+| **app-jogo-forca** 🔐 | 207 | *DEV profile.* Android hangman game: unit tests of the shared game logic and the app layer (Kotlin, Jetpack Compose, Supabase). |
 | **[mobile-appium-cucumber-suite](https://github.com/Kal9941/qa-automation-case-studies#2--native-android-app--jetpack-compose)** 🔒 | 198 | Android Compose scenarios against a real backend (Appium, UiAutomator2, WebdriverIO, Cucumber BDD). |
 | **[playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio)** | 134 | Web E2E, API, BDD and framework self-tests; 290 executions across Chromium, Firefox, WebKit and 2 emulated phones (Playwright, TypeScript, Zod contracts, failure classifier and trace). |
 | **[selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite)** | 87 | Web E2E, API and unit tests; 171 executions across Chrome, Firefox and Edge (Selenium 4, Java 21, Cucumber, REST Assured, JSON Schema, WebDriver BiDi). |
 | **[qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio)** | 56 | Web E2E and REST API in BDD, plus a legacy `it()` mirror (Cypress, Cucumber, POM, Faker.js, k6). |
+| **[appium-jogo-forca](https://github.com/Kal9941/appium-jogo-forca)** | 34 | Android E2E of the hangman game against the real `dev` database, no mocks (Appium 3, WebdriverIO, Cucumber, UiAutomator2). |
 | **[desktop-appium-delphi-suite](https://github.com/Kal9941/qa-automation-case-studies#3--legacy-windows-erp--win32--delphi-vcl)** 🔒 | 24 | Legacy Win32/Delphi VCL desktop automation, including formula calculation checks (Appium, Windows Driver, WebdriverIO, Cucumber BDD). |
-| **Total** | **1,689** | |
+| **Total** | **2,147** | |
 
-Counts are the canonical static counts recorded in each project's `.agents/PROJECT_CONTEXT.md` §1; browser and device executions are higher. 🔒 = built for an employer: the repository is private and the link opens its [case study](https://github.com/Kal9941/qa-automation-case-studies).
+Counts are the canonical static counts recorded in each project's `.agents/PROJECT_CONTEXT.md` §1; browser and device executions are higher. 🔒 = built for an employer: the repository is private and the link opens its [case study](https://github.com/Kal9941/qa-automation-case-studies). 🔐 = personal project, repository still private. The three `jogo-forca` repositories are the reference implementation of the [multi-repository request queues](#-multi-repository-request-queues-optional): app, database and test suite exchange requests through `request-monitor`.
 
 ---
 
