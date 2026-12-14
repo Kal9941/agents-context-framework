@@ -1,0 +1,44 @@
+const { test } = require('node:test');
+const assert = require('node:assert');
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const SCRIPT = path.join(__dirname, '..', 'templates', 'skills', 'request-monitor', 'watch-queues.sh');
+const hasBash = spawnSync('bash', ['-c', 'echo ok'], { encoding: 'utf8' }).stdout?.trim() === 'ok';
+
+function roadmap(blocks) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'acf-queue-'));
+  const file = path.join(dir, 'ROADMAP.md');
+  const body = blocks.map(([id, status]) => `- **ID:** \`${id}\`\n- **Request:** something\n- **Status:** ${status}`).join('\n');
+  fs.writeFileSync(file, `# ROADMAP\n\n## 6. Queue\n### Requests\n${body}\n`);
+  return file.replace(/\\/g, '/');
+}
+
+function once(...specs) {
+  const r = spawnSync('bash', [SCRIPT, '--once', ...specs], { encoding: 'utf8' });
+  return { code: r.status, out: (r.stdout + r.stderr).trim() };
+}
+
+test('lists only the IDs and statuses each spec asks for', { skip: !hasBash && 'bash not available' }, () => {
+  const mine = roadmap([['B-001', 'done on 2026-12-12 (LOGS)'], ['Q-002', 'in triage (2026-12-14)'], ['Q-003', 'open']]);
+  const theirs = roadmap([['T-007', 'passed on 2026-12-14: 4.10 green'], ['T-009', 'in triage'], ['T-010', 'failed: A-003']]);
+  const r = once(`incoming|${mine}|B,Q|open,in-triage`, `results|${theirs}|T|passed,failed,blocked`);
+  assert.strictEqual(r.code, 0, r.out);
+  const lines = r.out.split('\n').sort();
+  assert.deepStrictEqual(lines, ['incoming Q-002:in-triage', 'incoming Q-003:open', 'results T-007:passed', 'results T-010:failed']);
+});
+
+test('normalizes multi-word statuses and ignores missing files', { skip: !hasBash && 'bash not available' }, () => {
+  const f = roadmap([['T-004', 'passed partially: items 1, 2'], ['T-005', 'refused: already planned']]);
+  const r = once(`r|${f}|T|passed-partially,refused`, 'gone|/no/such/ROADMAP.md|X|open');
+  assert.strictEqual(r.code, 0, r.out);
+  assert.deepStrictEqual(r.out.split('\n').sort(), ['r T-004:passed-partially', 'r T-005:refused']);
+});
+
+test('rejects a malformed spec', { skip: !hasBash && 'bash not available' }, () => {
+  const r = once('only-two|parts');
+  assert.strictEqual(r.code, 2);
+  assert.match(r.out, /spec must be/);
+});

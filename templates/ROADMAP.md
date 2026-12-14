@@ -1,6 +1,6 @@
 # ROADMAP.md — Status, Prioritized Backlog and Coordination · {{PROJECT}}
 
-> **Updated:** {{DATE}} · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
+> **Updated:** {{DATE}} · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`), §6 request queues (optional; `Grep` the open statuses). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
 - **0 {{INVENTORY_UNIT_PLURAL}}** — (count per file/group, numbers only; same source as `PROJECT_CONTEXT.md` §1)
@@ -41,3 +41,7 @@
 ### 🟡 P1 — Pending rules and features
 
 ### 🟢 P2 — Continuous improvements
+
+## 6. Request queues (optional — only when the project exchanges requests with other repositories, `AGENTS.md` `[R-QUEUE]`)
+> One `### <prefix>-NNN` queue per direction (e.g. `F-NNN` from the app, `S-NNN` from the suite). Only **open** requests live here (`open`, `in triage`, `in progress`, `blocked`): read them with `Grep "Status:\*\* (open|in triage|in progress|blocked)"`, never the whole section. A closed request stays until the requester adds `- **Ack:** YYYY-MM-DD` to it (its watcher must see the closing status); then the owner of this file moves it to `LOGS.md` §1 as 1 line. §1 of this file lists only open or unacknowledged requests.
+> Entry: `- **ID:** \`X-NNN\`` · `- **Date / origin:**` · `- **Request:**` (sub-items for long text, lines ≤ 600 characters) · `- **Status:**` · `- **Ack:**` (by the requester).

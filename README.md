@@ -1,12 +1,12 @@
 # 🤖 Agents Context Framework (ACF) — Persistent Memory & Governance for AI Coding Agents
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/agents-context-framework/ci.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml)
-![Templates](https://img.shields.io/badge/Templates-v2.1.0-blueviolet?style=for-the-badge)
+![Templates](https://img.shields.io/badge/Templates-v2.3.0-blueviolet?style=for-the-badge)
 ![Node.js](https://img.shields.io/badge/Linter-Node%2018%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 [![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2090%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-> **6 projects · 1,689 tests** governed · Markdown templates, a memory linter and 3 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 44% to 90% smaller, measured.
+> **6 projects · 1,689 tests** governed · Markdown templates, a memory linter and 4 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 44% to 90% smaller, measured.
 
 ---
 
@@ -18,8 +18,9 @@
 | **Rules that stay citable** | Stable anchors (`[R-*]` rules, `[F-*]` flows) instead of item numbers | Citations survive sections being added or reordered |
 | **Decisions that stick** | Append-only `LOGS.md`, read by Grep before creating or restoring anything | Removed tests and superseded patterns are not reintroduced by a later session |
 | **Diagnostic discipline** | `[R-DIAG]` circuit breaker: 2 attempts on the same cause, 3 fixes on the same target | The agent stops and asks instead of retrying blindly |
-| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders | Covered by 11 tests; runs in CI on every push and pull request |
+| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog | Covered by 18 tests (plus 3 for the queue watcher); runs in CI on every push and pull request |
 | **Session lifecycle** | `init-project-context` → work → `update-context` → `pre-commit` | Each session starts from the same rules and ends with memory, backlog and history in sync |
+| **Multi-repository work** | Request queues in each `ROADMAP.md` + the `request-monitor` skill (shell watcher, `Ack` before archiving) | App, backend and test-suite sessions exchange requests without the operator relaying them |
 | **Adoption** | Web, API, mobile and desktop test suites | **1,689 tests** across 6 projects ([list](#-production-implementations)) |
 
 ---
@@ -30,7 +31,7 @@
 * **[templates/lint-agents.js](templates/lint-agents.js):** Line-based governance script that verifies memory integrity on CI/pre-commit (enforcing Hot Zone size limits, delimiter existence, line lengths, unique section numbering, and filled-in placeholders).
 * **[templates/PROJECT_CONTEXT.md](templates/PROJECT_CONTEXT.md):** Canonical system context schema with domain capability matrices and route contract indices.
 * **[templates/ROADMAP.md](templates/ROADMAP.md):** Session coordination pattern designed for multi-agent and multi-threaded development workflows.
-* **[templates/skills/](templates/skills/):** The three session skills (`init-project-context`, `update-context`, `pre-commit`).
+* **[templates/skills/](templates/skills/):** The three session skills (`init-project-context`, `update-context`, `pre-commit`) and the optional `request-monitor` for projects split across repositories ([`watch-queues.sh`](templates/skills/request-monitor/watch-queues.sh)).
 
 ---
 
@@ -99,7 +100,7 @@ The Hot Zone grows slowly, while the cold zone (lessons, inventory, history) kee
 
 ### 🧩 Session skills
 
-Three generic skills drive the session lifecycle on top of `.agents/`. Anything project-specific (session registration, env flags, branch policy, lint command) is not hard-coded in the skills: each one first reads its own subsection in `AGENTS.md` §6 **"Project specifics for the skills"** (`[R-SKILL]`).
+Three generic skills drive the session lifecycle (a fourth, optional one watches cross-repository queues) on top of `.agents/`. Anything project-specific (session registration, env flags, branch policy, lint command) is not hard-coded in the skills: each one first reads its own subsection in `AGENTS.md` §6 **"Project specifics for the skills"** (`[R-SKILL]`).
 
 ```mermaid
 graph LR
@@ -113,6 +114,7 @@ graph LR
 | **`/init-project-context`** | At the start of every session, before the first task. | Reads only the hot zone of `AGENTS.md`, `ROADMAP.md` and `PROJECT_CONTEXT.md` (plus `[HOT]` sections), runs the `[R-SKILL]` startup steps, measures the real state (`.only`/`.skip` in specs, `git status`, locks) and prints a compact report: files and line ranges read, test counts, divergences between docs and code, and P0/P1 backlog titles. Never reads cold sections or `LOGS.md`. |
 | **`/update-context`** | At the end of a session (or before closing the tab), after the work is done. | Cleans leftovers (dumps, temp files, throwaway specs), files each outcome in the right place (lesson → topic's cold section; system fact → `PROJECT_CONTEXT.md`; test change → counts + inventory; backlog → table + body; delivery → `LOGS.md`), writes the session's row in `ROADMAP.md` §4 with state and suggested commit, clears its locks and runs the docs lint. |
 | **`/pre-commit`** | When you are ready to commit, usually right after `/update-context`. | Checks multi-session coordination (§4 rows, locks, `DO NOT COMMIT yet` states), environment flags and fixture diffs, runs the docs lint (blocking), blocks on any `.only`, drafts a Conventional Commits message from the §4 suggestions checked against `git diff`, then creates a new branch, pushes and opens the PR. Merging stays manual. |
+| **`/request-monitor`** *(optional)* | When the project exchanges requests with sibling repositories (app ↔ backend ↔ test suite). | Polls the request queues with `watch-queues.sh`, handles incoming requests that need no operator decision, acts on the answers to its own requests and writes the `Ack`, renews the watch until the operator stops it. See [Multi-repository request queues](#-multi-repository-request-queues-optional). |
 
 #### How to use
 
@@ -127,13 +129,49 @@ graph LR
    ```
 4. **Multiple tabs/agents in parallel:** each session registers its uncommitted files in `ROADMAP.md` §4. A session that closes without committing leaves its row marked `ready to commit` or `DO NOT COMMIT yet: <reason>` with a suggested commit message, so another tab can safely commit later.
 
+### 🔁 Multi-repository request queues (optional)
+
+Some products are split across repositories that each have their own agent session: an app, its backend and the test suite that validates both. Those sessions share no memory, so without a protocol the operator becomes the message bus: copying "the app changed X, please test it" from one tab to another, and losing the context on the way. ACF replaces that with **request queues** written into each repository's `.agents/ROADMAP.md`, plus the `request-monitor` skill that watches them.
+
+```mermaid
+graph LR
+    APP["app repository<br/>ROADMAP §6: B-NNN, Q-NNN"]
+    DB["backend repository<br/>ROADMAP §5–6: F-NNN, S-NNN"]
+    QA["test-suite repository<br/>ROADMAP §6: T-NNN"]
+    APP -- "F-NNN: needs an RPC/field" --> DB
+    DB -- "B-NNN: contract changed, adopt it" --> APP
+    APP -- "T-NNN: build + what to validate" --> QA
+    QA -- "Q-NNN: bug or missing test id" --> APP
+    QA -- "S-NNN: test data" --> DB
+```
+
+**How it works**
+1. A repository that needs something from another one opens a block in the **receiver's** queue at once (`[R-REQOUT]`): `- **ID:**`, `- **Date / origin:**`, `- **Request:**`, `- **Status:** open`. A DEV change that needs live validation ships an identified build together with a test request (`[R-HANDOFF]`).
+2. Each repository's `request-monitor` polls the queues every few seconds with [`watch-queues.sh`](templates/skills/request-monitor/watch-queues.sh). It reports new `open` requests to the receiver and new closing statuses (`done`, `refused`, `passed`, `failed`, `blocked`) to the requester. The script reads only the `ID`/`Status` lines, so the watch costs no tokens until something changes.
+3. The receiver triages: it handles the request on its own when no operator decision is needed, and otherwise asks and records the question in the block. Then it closes the request with the result and what was **not** validated.
+4. The requester acts on the result and writes `- **Ack:** YYYY-MM-DD` in the block. Only then does the owner archive the request as one line in `LOGS.md` §1. Archiving earlier would hide the closing status from the requester's watcher.
+5. Every session reads the queues by `Grep` on the open statuses (`[R-QUEUE]`), never the whole section. Closed history lives in `LOGS.md`, so the startup context stays small as the projects age.
+
+**When to use it**
+- Two or more repositories with separate agent sessions that depend on each other: contracts (app ↔ API/database), builds to validate (app → test suite), test data (suite → database).
+- Work where the operator wants the sessions to move on their own, and step in only for product decisions.
+- **Not** for a single repository: its backlog (`ROADMAP.md` §2) is enough. Delete §6 of `ROADMAP.md`, §6.4 of `AGENTS.md` and the skill.
+
+**Why this design**
+- **Durable and auditable:** a request, its triage, its result and its acknowledgement are versioned text in git. A chat message is none of those.
+- **No relay by the operator:** sessions react to each other through the watcher. The operator is asked only when a decision is really theirs.
+- **Token-cheap:** the watcher is a shell loop, not an agent. Open requests are read by `Grep`, and closed ones leave the hot path for `LOGS.md`. On the production projects this cut the queue text read at session start from about 9–18 KB per repository to a few hundred bytes.
+- **Safe in automatic mode:** the skill never commits, never edits another repository's statuses (only its own `Ack`), never prints secrets and always reports what it could not validate.
+
 ---
 
 ## 🧪 Test Distribution
 
 ### Linter self-tests
 
-[`test/lint-agents.test.js`](test/lint-agents.test.js): 11 tests pin the linter's checks (marker, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
+[`test/watch-queues.test.js`](test/watch-queues.test.js): 3 tests pin the queue watcher (filter by prefix and status, multi-word statuses, malformed spec).
+
+[`test/lint-agents.test.js`](test/lint-agents.test.js): 18 tests pin the linter's checks (marker, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings, `LOGS.md` dates/order/size, delivered items still in the backlog). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
 
 ### 🌟 Production implementations
 
@@ -159,7 +197,7 @@ Counts are the canonical static counts recorded in each project's `.agents/PROJE
 ```bash
 cp -r templates/ .agents/
 ```
-Then replace every `{{PLACEHOLDER}}` with your project's values (the linter fails while any remain). In `AGENTS.md`, keep the `<!-- QA -->` block (§3.3–§3.6), the `<!-- DEV -->` block (§3.7), or both.
+Then replace every `{{PLACEHOLDER}}` with your project's values (the linter fails while any remain). In `AGENTS.md`, pick the profile: keep the `<!-- QA -->` blocks (§0.2 `[R-CHECK-QA]` and §3.3–§3.6) for a test suite, the `<!-- DEV -->` blocks (§0.3 `[R-CHECK-DEV]` and §3.7) for code that ships, or both. §0 itself applies to every project.
 
 ### 2. Register the skills with your agent
 The session skills live in `.agents/skills/`, but each tool loads skills from its own folder. For Claude Code:
