@@ -4,6 +4,11 @@ All notable changes to the Agents Context Framework templates. Versions follow [
 
 Each project records the template version it came from in the header of `.agents/AGENTS.md` (`ACF template: vX.Y.Z`). To upgrade, read every entry above that version.
 
+## [2.3.1] — 2026-12-14
+
+### Added
+- `request-monitor` reads pt-BR queues: `- **Situação:**` and Portuguese statuses (`em triagem`, `concluído em`, `recusado`, `passou parcialmente`, `bloqueado`…) are reported as the English ones; the skill has the equivalence table. 1 test (works under the `C`, `C.UTF-8` and `pt_BR.UTF-8` locales).
+
 ## [2.3.0] — 2026-12-14
 
 ### Added
