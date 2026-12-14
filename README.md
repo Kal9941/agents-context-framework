@@ -1,7 +1,7 @@
 # 🤖 Agents Context Framework (ACF) — Persistent Memory & Governance for AI Coding Agents
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/agents-context-framework/ci.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml)
-![Templates](https://img.shields.io/badge/Templates-v2.1.0-blueviolet?style=for-the-badge)
+![Templates](https://img.shields.io/badge/Templates-v2.2.0-blueviolet?style=for-the-badge)
 ![Node.js](https://img.shields.io/badge/Linter-Node%2018%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 [![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2090%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
@@ -18,7 +18,7 @@
 | **Rules that stay citable** | Stable anchors (`[R-*]` rules, `[F-*]` flows) instead of item numbers | Citations survive sections being added or reordered |
 | **Decisions that stick** | Append-only `LOGS.md`, read by Grep before creating or restoring anything | Removed tests and superseded patterns are not reintroduced by a later session |
 | **Diagnostic discipline** | `[R-DIAG]` circuit breaker: 2 attempts on the same cause, 3 fixes on the same target | The agent stops and asks instead of retrying blindly |
-| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders | Covered by 11 tests; runs in CI on every push and pull request |
+| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog | Covered by 18 tests; runs in CI on every push and pull request |
 | **Session lifecycle** | `init-project-context` → work → `update-context` → `pre-commit` | Each session starts from the same rules and ends with memory, backlog and history in sync |
 | **Adoption** | Web, API, mobile and desktop test suites | **1,689 tests** across 6 projects ([list](#-production-implementations)) |
 
@@ -133,7 +133,7 @@ graph LR
 
 ### Linter self-tests
 
-[`test/lint-agents.test.js`](test/lint-agents.test.js): 11 tests pin the linter's checks (marker, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
+[`test/lint-agents.test.js`](test/lint-agents.test.js): 18 tests pin the linter's checks (marker, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings, `LOGS.md` dates/order/size, delivered items still in the backlog). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
 
 ### 🌟 Production implementations
 
@@ -159,7 +159,7 @@ Counts are the canonical static counts recorded in each project's `.agents/PROJE
 ```bash
 cp -r templates/ .agents/
 ```
-Then replace every `{{PLACEHOLDER}}` with your project's values (the linter fails while any remain). In `AGENTS.md`, keep the `<!-- QA -->` block (§3.3–§3.6), the `<!-- DEV -->` block (§3.7), or both.
+Then replace every `{{PLACEHOLDER}}` with your project's values (the linter fails while any remain). In `AGENTS.md`, pick the profile: keep the `<!-- QA -->` blocks (§0.2 `[R-CHECK-QA]` and §3.3–§3.6) for a test suite, the `<!-- DEV -->` blocks (§0.3 `[R-CHECK-DEV]` and §3.7) for code that ships, or both. §0 itself applies to every project.
 
 ### 2. Register the skills with your agent
 The session skills live in `.agents/skills/`, but each tool loads skills from its own folder. For Claude Code:

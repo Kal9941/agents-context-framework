@@ -4,6 +4,24 @@ All notable changes to the Agents Context Framework templates. Versions follow [
 
 Each project records the template version it came from in the header of `.agents/AGENTS.md` (`ACF template: vX.Y.Z`). To upgrade, read every entry above that version.
 
+## [2.2.0] — 2026-12-14
+
+### Added
+- `AGENTS.md` §0.2 `[R-CHECK-QA]` and §0.3 `[R-CHECK-DEV]`: the always-check rules of each profile, in `<!-- QA -->` / `<!-- DEV -->` blocks next to the common §0. New anchors: QA `[R-REAL]`, `[R-SCOPE]`; DEV `[R-TDD]`, `[R-GATES]`, `[R-CONTRACT]`, `[R-SEC]`, `[R-TESTID]`. New placeholder: `{{DEV_GATES}}`.
+- `[R-QUEUE]` (§0 and `[R-SYNC]`) and an optional `ROADMAP.md` §6 for request queues between repositories: only open requests stay in `ROADMAP.md`, read by `Grep` on the status; the requester acknowledges a closed request (`- **Ack:** YYYY-MM-DD`), then the queue owner moves it to `LOGS.md` §1 as 1 line.
+- Lint: `LOGS.md` §1/§2 entries must start with a date and be newest first; a §2 entry has at most 3 lines; a backlog item delivered in `LOGS.md` §2 must not remain in the `ROADMAP.md` backlog table (partial deliveries and sub-items are ignored). 7 new tests (18).
+- `LOGS.md`: "what goes where" note (§1 events and closed requests, §2 delivered backlog items only, §3 undated history).
+
+### Changed
+- `AGENTS.md` §6.2 (`update-context`) and §6.3 (`pre-commit`) moved to the cold part: only their skill reads them (`Grep '^### 6.2'` / `'^### 6.3'`). The `update-context` and `pre-commit` skills say so.
+- Lint line ceiling: 600 characters in `ROADMAP.md` and `LOGS.md` (Grep returns whole lines), 1000 in the other files.
+- `[R-ONLY]` row in §0 keeps only "never commit an isolation mark"; the sign-off flow moved to the QA profile.
+
+### Upgrading from 2.1.x
+- Add §0.2 and/or §0.3 (keep the profile that applies; merge with rows the project already has), the `[R-QUEUE]` row and the `[R-SYNC]`/`[R-DOC]` lines; move §6.2/§6.3 below the marker and add their Map row.
+- Copy the new `lint-agents.js` and the skills. Run the lint: fix undated or misordered `LOGS.md` entries (undated history → §3), split §2 entries over 3 lines, remove delivered items from the backlog table and split lines over 600 characters in `ROADMAP.md`/`LOGS.md`.
+- Projects with request queues: move closed requests to `LOGS.md` §1 (1 line each) and read the queues by `Grep` on the status.
+
 ## [2.1.0] — 2026-12-11
 
 ### Added

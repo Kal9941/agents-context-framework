@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · {{PROJECT}}
 
-> **Updated:** {{DATE}} · **ACF template:** v2.1.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** {{DATE}} · **ACF template:** v2.2.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 
@@ -21,6 +21,7 @@
 | §7 `[R-README]` | public README standard: title, badges, section order, author, license | before editing `README.md`; a test count, tool version or CI change |
 | `PROJECT_CONTEXT.md` §6+ | business rules, contracts, inventory | see that file's Map |
 | `ROADMAP.md` §5 | full body of each backlog item | when picking an item from table §2 (`Grep "#### <ID>"`) |
+| §6.2–§6.3 `[R-SKILL]` | project specifics of `update-context` and `pre-commit` | when that skill runs (it opens its own subsection with `Grep '^### 6.2'` / `'^### 6.3'`) |
 | `LOGS.md` (Grep by issue/PR/identifier) | what was already validated, how, and what was removed on purpose | (1) operator cites an issue/PR → check before acting; (2) `[F-CREATE]` step 1; (3) a "validated" item is breaking → when/how it was validated; (4) question about what was done; (5) `update-context` before writing |
 
 ---
@@ -34,8 +35,9 @@ Operational discipline checklist, valid for **every** turn.
 | Start of an answer about an issue/task | `[R-ISSUE]`: state the identifier the operator gave in chat; no identifier → ask before acting |
 | Before coding | `[R-EVID]`: evidence first (log, error, real code), never guess; `[R-CRIT]`: assess the operator's suggestion before implementing |
 | Before changing architecture | `[R-PLAN]`: plan approved by the operator before implementing |
-| Running or committing tests | `[R-ONLY]`: isolate new/changed tests until the operator's "ok", never commit an isolation mark; `[R-COUNT]`: canonical count = static blocks only |
+| Running or committing tests | `[R-ONLY]`: never commit an isolation or temporary skip mark; `[R-COUNT]`: canonical count = static blocks only |
 | Fixing a failure | `[R-DIAG]`: 2 attempts on the same cause or 3 fixes on the same target → stop and ask; `[R-CAUSE]`: real bug × test/environment error |
+| Reading or updating a request queue (only if the project exchanges requests with other repositories) | `[R-QUEUE]`: `Grep` the open statuses only (`Status:\*\* (open\|in triage)`), never read the whole queue; when you handle the result of a request **you** opened, add `- **Ack:** YYYY-MM-DD` to its block; a closed **and** acknowledged request leaves `ROADMAP.md` and becomes 1 line in `LOGS.md` §1 |
 | Closing the turn | `[R-SYNC]`: docs synced in the same turn; summary of what was touched (`[R-TOUCHED]`) |
 | Writing a comment, commit or doc | `[R-COMMENT]`: {{LANGUAGE}}; `[R-COMMIT]`: Conventional Commits, {{COMMIT_ATTRIBUTION}} |
 
@@ -44,8 +46,33 @@ Operational discipline checklist, valid for **every** turn.
 - **Hot × cold:** each file has the `<!-- end-hot -->` marker. Above it, only what changes the next turn's action for any task; below it, lookup via Map/Grep, numbering preserved. A new lesson goes **into the cold section of its topic** (the Map points to it), never into the hot part. Backlog item = 1 row in the `ROADMAP.md` §2 table + body in §5. History goes to `LOGS.md`.
 - New lesson = 1 line in the owning section (symptom → cause → rule), dated `YYYY-MM-DD`, with issue/PR. A superseded rule is rewritten in place; never stack "Update (date)" entries.
 - **Short lines:** the agent reads line by line. `{{LINT_CMD}}` (`.agents/lint-agents.js`, called by the `pre-commit` skill) fails on a line over the ceiling, hot part (marker + `[HOT]`) over the per-file ceiling, missing marker, duplicated section numbering, or an unfilled `{{...}}` placeholder.
-- The `<!-- QA -->` and `<!-- DEV -->` blocks have their own numbering (QA §3.3–§3.6, DEV §3.7) and may coexist; delete the one that does not apply to the project, along with its Map row.
+- **Profiles:** §0 holds the rules of every project; the `<!-- QA -->` blocks (§0.2, §3.3–§3.6) are for test suites, the `<!-- DEV -->` blocks (§0.3, §3.7) for code that ships (app, API, database). A project that is both keeps both; otherwise delete the blocks that do not apply, along with their Map rows.
+- **`LOGS.md`:** §1 = one dated line per event (validation, sign-off, closed request, fix or rule change outside the backlog); §2 = only delivered backlog items, ≤ 3 lines each; §3 = undated or pre-ACF history. Newest first; the lint checks dates, order, size and that a delivered item left the backlog table.
 - Generic tool names (Grep, Read, Bash, `node`), never those of a specific IDE.
+
+<!-- QA -->
+### 0.2 QA profile — always check `[R-CHECK-QA]`
+| When | Check |
+|---|---|
+| Before writing or mocking a test | `[R-REAL]`: measure the real system (UI, API, data) first; a "suggested" contract is measured before it is asserted |
+| Writing or changing a test | `[R-ONLY]`: it runs isolated until the operator's "ok"; then the mark leaves and the sign-off goes to `LOGS.md` §1 |
+| Choosing a selector | `[R-SEL]` (§3.5): test id → scoped accessible text → stable attribute; never a static wait |
+| Writing an assertion | `[R-AFP]` (§3.6): it must be able to fail; no main assertion only inside an `if` |
+| Running tests | `[R-SCOPE]`: only what the task touches (isolated test/spec); full regression only on the operator's explicit request |
+| A test finds a product defect | `[R-CAUSE]`: report it with evidence (`[R-REPORT]`); never bend the test to the bug or skip it to go green |
+<!-- /QA -->
+
+<!-- DEV -->
+### 0.3 DEV profile — always check `[R-CHECK-DEV]`
+| When | Check |
+|---|---|
+| Implementing a feature or a fix | `[R-TDD]`: failing test first, then the smallest code that passes, then refactor; a fix carries the test that reproduces the bug |
+| Before declaring done or proposing a commit | `[R-GATES]`: {{DEV_GATES}} green; a red gate is reported, never hidden |
+| Changing a contract others consume (API, schema, event, public interface, automation id) | `[R-CONTRACT]`: record it in `PROJECT_CONTEXT.md` and notify the consumers (their queue, `[R-QUEUE]`) in the same turn; a breaking change only with the operator's approval |
+| Touching auth, data access, config or secrets | `[R-SEC]`: no secret or key in the repository (git-ignored files only); the client is untrusted, validate at the boundary |
+| Creating or renaming a UI element an automation suite uses | `[R-TESTID]`: stable automation id, listed in the inventory in the same commit |
+| Creating a module, route or component | `[R-ARCH]` (§3.7): read the layer's lessons first; `[R-PLAN]` for an architecture change |
+<!-- /DEV -->
 
 ---
 
@@ -84,6 +111,7 @@ Operational discipline checklist, valid for **every** turn.
 ### 1.5 Documentation sync `[R-SYNC]`
 - Created/changed/removed a {{INVENTORY_UNIT}} → in the same turn: `PROJECT_CONTEXT.md` §1 (counts) and §10 (inventory); `ROADMAP.md` §1; README summary line, Executive Summary and test distribution table, following `[R-README]` (§7).
 - Delivered backlog item → leaves `ROADMAP.md` §2/§5 and becomes ≤ 3 lines in `LOGS.md` §2.
+- Closed request (`[R-QUEUE]`: done, refused, passed, failed) → stays in the queue until the requester adds `- **Ack:** YYYY-MM-DD` (so the requester's watcher sees the closing status); then the queue owner moves it to `LOGS.md` §1 as 1 line (`<ID> (<origin>) · <status>: <result>`). `ROADMAP.md` §1 lists only open or unacknowledged requests.
 - Change to a skill, hook or agent tool → README (agents section) in the same turn.
 
 ### 1.6 Isolation and skip lifecycle `[R-ONLY]`
@@ -133,23 +161,24 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 1. {{SESSION_START}}
 2. Besides the hot part of the 3 files, read `PROJECT_CONTEXT.md` §10.0 (index, tagged `[HOT]`).
 3. In the report: measured state ({{STATE_CHECK}}), P0/P1 only by the titles in the `ROADMAP.md` §2 table.
-
-### 6.2 `update-context`
-- Counts only in `PROJECT_CONTEXT.md` §1 and `ROADMAP.md` §1; inventory in §10.x; README when it has a coverage/architecture section.
-- Sign-off/validation → `LOGS.md` §1 (1 line). Delivery → `LOGS.md` §2 (≤ 3 lines).
-- Before closing: {{SESSION_CLOSE}}; `{{LINT_CMD}}`.
-
-### 6.3 `pre-commit`
-- Environment flags required at commit time: {{COMMIT_FLAGS}}.
-- Branch/PR policy: {{BRANCH_POLICY}}.
-- Message: Conventional Commits, {{LANGUAGE}}, {{COMMIT_ATTRIBUTION}}; single quotes inside the message.
-- Blocking checks: `{{LINT_CMD}}` green; {{EXTRA_CHECKS}}.
+- §6.2 and §6.3 live in the cold part: only their skill reads them.
 
 ---
 
 <!-- end-hot -->
 
 # On-demand sections (cold) — open through the Map; original numbering preserved
+
+### 6.2 `update-context` (cold: read by the skill itself)
+- Counts only in `PROJECT_CONTEXT.md` §1 and `ROADMAP.md` §1; inventory in §10.x; README when it has a coverage/architecture section.
+- Sign-off/validation → `LOGS.md` §1 (1 line). Delivery → `LOGS.md` §2 (≤ 3 lines).
+- Before closing: {{SESSION_CLOSE}}; `{{LINT_CMD}}`.
+
+### 6.3 `pre-commit` (cold: read by the skill itself)
+- Environment flags required at commit time: {{COMMIT_FLAGS}}.
+- Branch/PR policy: {{BRANCH_POLICY}}.
+- Message: Conventional Commits, {{LANGUAGE}}, {{COMMIT_ATTRIBUTION}}; single quotes inside the message.
+- Blocking checks: `{{LINT_CMD}}` green; {{EXTRA_CHECKS}}.
 
 ### 1.2.1 Measurement and diagnostic techniques `[R-DIAG]` (cold)
 - (no lessons recorded yet — 1 line per lesson: symptom → cause → rule, date, issue/PR)
