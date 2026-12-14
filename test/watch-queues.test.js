@@ -42,3 +42,16 @@ test('rejects a malformed spec', { skip: !hasBash && 'bash not available' }, () 
   assert.strictEqual(r.code, 2);
   assert.match(r.out, /spec must be/);
 });
+
+test('reads pt-BR queues (Situação, Portuguese statuses) as the English statuses', { skip: !hasBash && 'bash not available' }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'acf-fila-'));
+  const file = path.join(dir, 'ROADMAP.md');
+  const blocks = [['F-001', 'aberto'], ['F-002', 'em triagem (2026-12-14)'], ['F-003', 'concluído em 2026-12-12'],
+    ['F-004', 'Recusado: já planejado'], ['T-001', 'passou parcialmente: itens 1, 2'], ['T-002', 'bloqueado: sem APK'], ['T-003', 'falhou: A-001']];
+  fs.writeFileSync(file, blocks.map(([id, st]) => `- **ID:** \`${id}\`\n- **Situação:** ${st}`).join('\n') + '\n');
+  const f = file.replace(/\\/g, '/');
+  const r = once(`in|${f}|F|open,in-triage`, `done|${f}|F|done,refused`, `res|${f}|T|passed-partially,failed,blocked`);
+  assert.strictEqual(r.code, 0, r.out);
+  assert.deepStrictEqual(r.out.split('\n').sort(), ['done F-003:done', 'done F-004:refused', 'in F-001:open', 'in F-002:in-triage',
+    'res T-001:passed-partially', 'res T-002:blocked', 'res T-003:failed']);
+});
