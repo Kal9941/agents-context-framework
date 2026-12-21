@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · {{PROJECT}}
 
-> **Updated:** {{DATE}} · **ACF template:** v2.3.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** {{DATE}} · **ACF template:** v2.4.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 
@@ -41,7 +41,7 @@ Operational discipline checklist, valid for **every** turn.
 | Before changing architecture | `[R-PLAN]`: plan approved by the operator before implementing |
 | Running or committing tests | `[R-ONLY]`: never commit an isolation or temporary skip mark; `[R-COUNT]`: canonical count = static blocks only |
 | Fixing a failure | `[R-DIAG]`: 2 attempts on the same cause or 3 fixes on the same target → stop and ask; `[R-CAUSE]`: real bug × test/environment error |
-| Reading or updating a request queue (only if the project exchanges requests with other repositories) | `[R-QUEUE]`: `Grep` the open statuses only (`Status:\*\* (open\|in triage)`), never read the whole queue; when you handle the result of a request **you** opened, add `- **Ack:** YYYY-MM-DD` to its block; a closed **and** acknowledged request leaves `ROADMAP.md` and becomes 1 line in `LOGS.md` §1 |
+| Reading or updating a request queue (only if the project exchanges requests with other repositories) | `[R-QUEUE]`: `Grep` the open statuses only (`Status:\*\* (open\|in triage)`), never read the whole queue; when you handle the result of a request **you** opened, add `- **Ack:** YYYY-MM-DD` to its block; a closed **and** acknowledged request leaves `ROADMAP.md` and becomes 1 line in `LOGS.md` §1; the docs lint blocks on an acknowledged request left in the queue, on a result of yours left without Ack and on a stale queue summary |
 | The project needs anything from another repository (contract, data, fix, test) | `[R-REQOUT]`: open a request in that repository's queue at once (`[R-QUEUE]`); never work around it locally |
 | Any turn that touches a `ROADMAP.md` item | `[R-BACKLOG]`: keep it true in the same turn: a delivered item leaves the table for `LOGS.md` §2, an obsolete one is removed with the reason |
 | Operator asks for status or a checklist | `[R-CHECKLIST]`: re-read `ROADMAP.md` (and the queues) on disk, never answer from conversation memory |
@@ -54,7 +54,7 @@ Operational discipline checklist, valid for **every** turn.
 - **Single source of truth = `.agents/`.** Other agent rule files (`CLAUDE.md`, `.cursorrules`…) are not project policy; on conflict, `.agents/` wins.
 - **Hot × cold:** each file has the `<!-- end-hot -->` marker. Above it, only what changes the next turn's action for any task; below it, lookup via Map/Grep, numbering preserved. A new lesson goes **into the cold section of its topic** (the Map points to it), never into the hot part. Backlog item = 1 row in the `ROADMAP.md` §2 table + body in §5. History goes to `LOGS.md`.
 - New lesson = 1 line in the owning section (symptom → cause → rule), dated `YYYY-MM-DD`, with issue/PR. A superseded rule is rewritten in place; never stack "Update (date)" entries.
-- **Short lines:** the agent reads line by line. `{{LINT_CMD}}` (`.agents/lint-agents.js`, called by the `pre-commit` skill) fails on a line over the ceiling, hot part (marker + `[HOT]`) over the per-file ceiling, missing marker, duplicated section numbering, or an unfilled `{{...}}` placeholder.
+- **Short lines:** the agent reads line by line. `{{LINT_CMD}}` (`.agents/lint-agents.js`, called by the `pre-commit` skill) fails on a line over the ceiling, hot part (marker + `[HOT]`) over the per-file ceiling, missing marker, duplicated section numbering, an unfilled `{{...}}` placeholder, queue drift (`[R-QUEUE]`), a `ROADMAP.md` renumbered without a `**ROADMAP map:**` line, or a skill folder quoted here that does not exist.
 - **Profiles:** §0 holds the rules of every project; the `<!-- QA -->` blocks (§0.2, §3.3–§3.6) are for test suites, the `<!-- DEV -->` blocks (§0.3, §3.7) for code that ships (app, API, database). A project that is both keeps both; otherwise delete the blocks that do not apply, along with their Map rows.
 - **`LOGS.md`:** §1 = one dated line per event (validation, sign-off, closed request, fix or rule change outside the backlog); §2 = only delivered backlog items, ≤ 3 lines each; §3 = undated or pre-ACF history. Newest first; the lint checks dates, order, size and that a delivered item left the backlog table.
 - Generic tool names (Grep, Read, Bash, `node`), never those of a specific IDE.
@@ -180,6 +180,7 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 
 ## 6. Project specifics for the skills `[R-SKILL]`
 > The `init-project-context`, `update-context` and `pre-commit` skills (`.agents/skills/`) are generic: whatever is specific to this repository lives here, and each skill reads its own subsection before acting.
+> **ROADMAP map** (only if `ROADMAP.md` is not numbered like the template, where §2 = backlog table, §4 = uncommitted changes per session, §5 = item details; the lint requires it then): `**ROADMAP map:** backlog table §N · item details §N · session rows §N (or: none, single session) · queues §N`. The skills use these numbers instead of the template's.
 
 ### 6.1 `init-project-context`
 1. {{SESSION_START}}
@@ -207,8 +208,9 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 ### 6.4 `request-monitor` (cold: read by the skill itself; delete if the project has no request queues)
 | Label | Direction | File (`ROADMAP.md` of…) | Prefixes | Statuses watched |
 |---|---|---|---|---|
-| incoming | {{QUEUE_IN_FROM}} → here | `.agents/ROADMAP.md` §6 | {{QUEUE_IN_PREFIXES}} | `open,in-triage` |
+| incoming | {{QUEUE_IN_FROM}} → here | `.agents/ROADMAP.md` §6 | {{QUEUE_IN_PREFIXES}} | `open,in-triage,acked` (`acked` = the requester acknowledged it: archive it to `LOGS.md` §1) |
 | results | here → {{QUEUE_OUT_TO}} | {{QUEUE_OUT_FILE}} | {{QUEUE_OUT_PREFIXES}} | `done,refused` (test requests: `passed,passed-partially,failed,blocked`) |
+- Specs (the watcher's arguments; the docs lint reads the `results` ones to check your Acks): `"incoming|.agents/ROADMAP.md|{{QUEUE_IN_PREFIXES}}|open,in-triage,acked" "results|{{QUEUE_OUT_FILE}}|{{QUEUE_OUT_PREFIXES}}|done,refused"`.
 - Handled on its own: {{QUEUE_AUTO}}. Always asks the operator: {{QUEUE_ASK}}.
 
 ### 1.2.1 Measurement and diagnostic techniques `[R-DIAG]` (cold)

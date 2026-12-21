@@ -55,3 +55,19 @@ test('reads pt-BR queues (Situação, Portuguese statuses) as the English status
   assert.deepStrictEqual(r.out.split('\n').sort(), ['done F-003:done', 'done F-004:refused', 'in F-001:open', 'in F-002:in-triage',
     'res T-001:passed-partially', 'res T-002:blocked', 'res T-003:failed']);
 });
+
+test('an acknowledged block is reported as acked, never again as its closing status', { skip: !hasBash && 'bash not available' }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'acf-ack-'));
+  const file = path.join(dir, 'ROADMAP.md');
+  fs.writeFileSync(file, [
+    '## 6. Queue', '### Requests',
+    '- **ID:** `B-001`', '- **Status:** done on 2026-12-14', '- **Ack:** 2026-12-14',
+    '- **ID:** `B-002`', '- **Status:** done on 2026-12-18',
+    '- **ID:** `B-003`', '- **Situação:** concluído em 2026-12-18', '- **Ack:** 2026-12-18 (app: adotado)',
+    '## 7. Other', '- **Ack:** 2026-12-18 (outside any block)',
+  ].join('\n') + '\n');
+  const f = file.replace(/\\/g, '/');
+  const r = once(`owner|${f}|B|open,in-triage,acked`, `requester|${f}|B|done,refused`);
+  assert.strictEqual(r.code, 0, r.out);
+  assert.deepStrictEqual(r.out.split('\n').sort(), ['owner B-001:acked', 'owner B-003:acked', 'requester B-002:done']);
+});
