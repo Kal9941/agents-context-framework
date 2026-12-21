@@ -1,7 +1,7 @@
 # 🤖 Agents Context Framework (ACF) — Persistent Memory & Governance for AI Coding Agents
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/agents-context-framework/ci.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml)
-![Templates](https://img.shields.io/badge/Templates-v2.3.1-blueviolet?style=for-the-badge)
+![Templates](https://img.shields.io/badge/Templates-v2.4.0-blueviolet?style=for-the-badge)
 ![Node.js](https://img.shields.io/badge/Linter-Node%2018%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 [![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2090%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
@@ -18,7 +18,7 @@
 | **Rules that stay citable** | Stable anchors (`[R-*]` rules, `[F-*]` flows) instead of item numbers | Citations survive sections being added or reordered |
 | **Decisions that stick** | Append-only `LOGS.md`, read by Grep before creating or restoring anything | Removed tests and superseded patterns are not reintroduced by a later session |
 | **Diagnostic discipline** | `[R-DIAG]` circuit breaker: 2 attempts on the same cause, 3 fixes on the same target | The agent stops and asks instead of retrying blindly |
-| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog | Covered by 18 tests (plus 4 for the queue watcher); runs in CI on every push and pull request |
+| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog, request-queue drift (acknowledged requests not archived, results left without `Ack`, stale queue summary), `ROADMAP.md` renumbered without a map, missing skill folders | Covered by 27 tests (plus 5 for the queue watcher); runs in CI on every push and pull request |
 | **Session lifecycle** | `init-project-context` → work → `update-context` → `pre-commit` | Each session starts from the same rules and ends with memory, backlog and history in sync |
 | **Multi-repository work** | Request queues in each `ROADMAP.md` + the `request-monitor` skill (shell watcher, `Ack` before archiving) | App, backend and test-suite sessions exchange requests without the operator relaying them |
 | **Adoption** | Web, API, mobile and desktop test suites, plus product code (Android app, database) on the DEV profile | **2,147 tests** across 9 projects ([list](#-production-implementations)) |
@@ -154,6 +154,7 @@ graph LR
 3. The receiver triages: it handles the request on its own when no operator decision is needed, and otherwise asks and records the question in the block. Then it closes the request with the result and what was **not** validated.
 4. The requester acts on the result and writes `- **Ack:** YYYY-MM-DD` in the block. Only then does the owner archive the request as one line in `LOGS.md` §1. Archiving earlier would hide the closing status from the requester's watcher.
 5. Every session reads the queues by `Grep` on the open statuses (`[R-QUEUE]`), never the whole section. Closed history lives in `LOGS.md`, so the startup context stays small as the projects age.
+6. **Enforced, not just documented:** the watcher reports an acknowledged block as `acked`, so the owner's monitor archives it at once and the requester stops seeing it. `lint-agents.js` fails the owner's commit while an acknowledged request is still in its queue, fails the requester's commit while one of its results (read through the `Specs:` line of `AGENTS.md` §6.4, when the sibling repository is checked out next to it) has no `Ack`, and fails when the queue summary in the hot part disagrees with the blocks.
 
 **When to use it**
 - Two or more repositories with separate agent sessions that depend on each other: contracts (app ↔ API/database), builds to validate (app → test suite), test data (suite → database).
@@ -172,9 +173,9 @@ graph LR
 
 ### Linter self-tests
 
-[`test/watch-queues.test.js`](test/watch-queues.test.js): 4 tests pin the queue watcher (filter by prefix and status, multi-word statuses, pt-BR queues, malformed spec).
+[`test/watch-queues.test.js`](test/watch-queues.test.js): 5 tests pin the queue watcher (filter by prefix and status, multi-word statuses, pt-BR queues, `acked` blocks, malformed spec).
 
-[`test/lint-agents.test.js`](test/lint-agents.test.js): 18 tests pin the linter's checks (marker, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings, `LOGS.md` dates/order/size, delivered items still in the backlog). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
+[`test/lint-agents.test.js`](test/lint-agents.test.js): 27 tests pin the linter's checks (marker, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings, `LOGS.md` dates/order/size, delivered items still in the backlog, request queues and their summary, `ROADMAP map`, skill paths). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
 
 ### 🌟 Production implementations
 

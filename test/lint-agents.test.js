@@ -17,9 +17,12 @@ function lint(dir, ...flags) {
 
 /** Copy of the templates with every placeholder filled in, plus optional edits per file. */
 function project(edits = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'acf-lint-'));
+  // <base>/repo/.agents holds the docs; siblings (queues of other repositories) go in <base>/<name>/.agents
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'acf-lint-'));
+  const dir = path.join(base, 'repo', '.agents');
+  fs.mkdirSync(path.join(dir, 'skills'), { recursive: true });
   for (const f of DOCS) {
-    let text = fs.readFileSync(path.join(TEMPLATES, f), 'utf8').replace(/\{\{[A-Z][A-Z0-9_]*\}\}/g, 'X');
+    let text = fs.readFileSync(path.join(TEMPLATES, f), 'utf8').replace(/\r\n/g, '\n').replace(/\{\{[A-Z][A-Z0-9_]*\}\}/g, 'X');
     if (edits[f]) text = edits[f](text);
     fs.writeFileSync(path.join(dir, f), text);
   }
@@ -146,4 +149,86 @@ test('partial delivery or sub-item in LOGS.md §2 does not flag the backlog row'
   const logs = addToLogs(2, '- 2026-12-12 · P1-02 partial: first block · PR #2.', '- 2026-12-11 · **P2-08.04** session cache · PR #1.');
   const r = lint(project({ 'ROADMAP.md': row, 'LOGS.md': logs }));
   assert.strictEqual(r.code, 0, r.out);
+});
+
+// --- Request queues, ROADMAP map and paths (v2.4.0) ---
+
+const block = (id, status, ack) => [`- **ID:** \`${id}\``, '- **Request:** something', `- **Status:** ${status}`, ...(ack ? [`- **Ack:** ${ack}`] : [])].join('\n');
+/** Appends request blocks to the template's §6 queue section. */
+const queue = (...blocks) => (t) => t + '\n### Requests\n' + blocks.join('\n') + '\n';
+/** Writes a sibling repository's ROADMAP.md next to the project and returns its path relative to the project root. */
+function sibling(dir, name, ...blocks) {
+  const sib = path.join(dir, '..', '..', name, '.agents');
+  fs.mkdirSync(sib, { recursive: true });
+  fs.writeFileSync(path.join(sib, 'ROADMAP.md'), '# ROADMAP\n\n## 6. Queue\n### Requests\n' + blocks.join('\n') + '\n');
+  return `../${name}/.agents/ROADMAP.md`;
+}
+const specs = (...s) => (t) => t + '\n- Specs: ' + s.map((x) => `"${x}"`).join(' ') + '\n';
+
+test('open and closed-but-unacknowledged requests stay in the queue', () => {
+  const r = lint(project({ 'ROADMAP.md': queue(block('F-001', 'open'), block('F-002', 'done on 2026-12-18'), block('F-003', 'blocked: no data')) }));
+  assert.strictEqual(r.code, 0, r.out);
+});
+
+test('closed and acknowledged request still in the queue is flagged (it belongs in LOGS.md)', () => {
+  const r = lint(project({ 'ROADMAP.md': queue(block('F-001', 'done on 2026-12-14', '2026-12-14'), block('F-002', 'concluído em 2026-12-14', '2026-12-15')) }));
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /`F-001` is closed \(done\) and acknowledged: move it to LOGS\.md §1/);
+  assert.match(r.out, /`F-002` is closed \(done\) and acknowledged/);
+});
+
+test('Ack on a request that is not closed is flagged', () => {
+  const r = lint(project({ 'ROADMAP.md': queue(block('F-001', 'in triage (2026-12-18)', '2026-12-18')) }));
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /`F-001` has an Ack but is not closed \(in-triage\)/);
+});
+
+test('a closed result of a request this repository opened needs its Ack', () => {
+  const dir = project();
+  const rel = sibling(dir, 'suite', block('T-001', 'passed on 2026-12-18'), block('T-002', 'passed partially: 1, 2', '2026-12-18'),
+    block('T-003', 'blocked: no APK'), block('T-004', 'in triage'), block('S-001', 'done on 2026-12-18'));
+  fs.appendFileSync(path.join(dir, 'AGENTS.md'), `\n- Specs: "incoming|.agents/ROADMAP.md|F|open,in-triage,acked" "results|${rel}|T|passed,passed-partially,failed,blocked"\n`);
+  const r = lint(dir);
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /suite\/\.agents\/ROADMAP\.md:\d+ — `T-001` \(opened by this repository\) is closed \(passed\) with no Ack/);
+  assert.doesNotMatch(r.out, /T-002|T-003|T-004|S-001/);
+});
+
+test('a results spec whose sibling repository is not checked out is skipped', () => {
+  const r = lint(project({ 'AGENTS.md': specs('results|../absent/.agents/ROADMAP.md|T|passed,failed') }));
+  assert.strictEqual(r.code, 0, r.out);
+});
+
+test('queue summary in the hot part must match the blocks and name every pending request', () => {
+  const summary = (t) => t.replace('## 1. Status\n', '## 1. Status\n- **Queues:** `F-001` open · `F-002` done · `F-009` in triage · `F-004` done, archived\n');
+  const r = lint(project({ 'ROADMAP.md': (t) => queue(block('F-001', 'in triage (2026-12-18)'), block('F-002', 'done on 2026-12-18'), block('F-003', 'open'))(summary(t)) }));
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /the summary says `F-001` is open, but its block \(ROADMAP\.md:\d+\) says in-triage/);
+  assert.match(r.out, /the summary says `F-009` is in-triage, but it is in no queue any more/);
+  assert.match(r.out, /`F-003` \(ROADMAP\.md:\d+\) is pending but missing from the queue summary/);
+  assert.doesNotMatch(r.out, /F-002|F-004/);
+});
+
+test('ROADMAP numbered differently from the template needs a ROADMAP map in the AGENTS.md hot part', () => {
+  const renumber = (t) => t.replace('## 2. Active Prioritized Backlog', '## 2. Release plan').replace(/^## 4\. .*$/m, '## 4. Open decisions');
+  const r = lint(project({ 'ROADMAP.md': renumber }));
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /ROADMAP\.md is numbered differently from the template \(§2 is not the backlog table; §4 is not the uncommitted changes per session\)/);
+  const map = (t) => t.replace('### 6.1 `init-project-context`', '**ROADMAP map:** backlog table §3 · item details §5 · session rows: none (single session)\n\n### 6.1 `init-project-context`');
+  const ok = lint(project({ 'ROADMAP.md': renumber, 'AGENTS.md': map }));
+  assert.strictEqual(ok.code, 0, ok.out);
+});
+
+test('a missing skill folder quoted in AGENTS.md is flagged; plain files are not', () => {
+  const r = lint(project({ 'AGENTS.md': (t) => t + '\n- `request-monitor` lives in `.claude/skills/`; no `.claude/locks.json`.\n' }));
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /path `\.claude\/skills\/` does not exist/);
+  assert.doesNotMatch(r.out, /locks\.json/);
+});
+
+test('the template note that mentions the ROADMAP map does not count as a map', () => {
+  const renumber = (t) => t.replace(/^## 4\. .*$/m, '## 4. Open decisions');
+  const r = lint(project({ 'ROADMAP.md': renumber }));
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /declare a `\*\*ROADMAP map:\*\*` line/);
 });

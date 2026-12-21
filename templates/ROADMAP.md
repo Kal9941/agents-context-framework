@@ -43,5 +43,6 @@
 ### 🟢 P2 — Continuous improvements
 
 ## 6. Request queues (optional — only when the project exchanges requests with other repositories, `AGENTS.md` `[R-QUEUE]`)
-> One `### <prefix>-NNN` queue per direction (e.g. `F-NNN` from the app, `S-NNN` from the suite). Only **open** requests live here (`open`, `in triage`, `in progress`, `blocked`): read them with `Grep "Status:\*\* (open|in triage|in progress|blocked)"`, never the whole section. A closed request stays until the requester adds `- **Ack:** YYYY-MM-DD` to it (its watcher must see the closing status); then the owner of this file moves it to `LOGS.md` §1 as 1 line. §1 of this file lists only open or unacknowledged requests.
+> One `### <prefix>-NNN` queue per direction (e.g. `F-NNN` from the app, `S-NNN` from the suite). Only **open** requests live here (`open`, `in triage`, `in progress`, `blocked`): read them with `Grep "Status:\*\* (open|in triage|in progress|blocked)"`, never the whole section. A closed request stays until the requester adds `- **Ack:** YYYY-MM-DD` to it (its watcher must see the closing status); then the owner of this file moves it to `LOGS.md` §1 as 1 line.
+> The watcher reports an acknowledged block as `acked`, and the docs lint fails while it stays here. §1 of this file lists only open or unacknowledged requests, with the status each block has.
 > Entry: `- **ID:** \`X-NNN\`` · `- **Date / origin:**` · `- **Request:**` (sub-items for long text, lines ≤ 600 characters) · `- **Status:**` · `- **Ack:**` (by the requester).

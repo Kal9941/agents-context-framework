@@ -4,6 +4,30 @@ All notable changes to the Agents Context Framework templates. Versions follow [
 
 Each project records the template version it came from in the header of `.agents/AGENTS.md` (`ACF template: vX.Y.Z`). To upgrade, read every entry above that version.
 
+## [2.4.0] — 2026-12-20
+
+Found on the three `jogo-forca` repositories: 7 closed and acknowledged requests left in a queue for up to 6 days, 3 test results never acknowledged, a hot queue summary that still said "open" for requests already passed, `ROADMAP.md` sections the generic skills cite by the wrong number, and a skill path that did not exist. The rules were written down; nothing enforced them.
+
+### Added
+- `watch-queues.sh`: a block with `- **Ack:**` is reported as `acked`, whatever its status. The owner lists `acked` in its incoming spec and archives at once; the requester's results spec stops seeing what it already acknowledged. 1 test.
+- `lint-agents.js`, request queues (`[R-QUEUE]`):
+  - a closed and acknowledged request still in this repository's `ROADMAP.md` fails (it belongs in `LOGS.md` §1); an `Ack` on a request that is not closed fails;
+  - a request this repository opened elsewhere that is closed (`done`, `refused`, `passed`, `passed partially`, `failed`) without its `Ack` fails. The sibling queues come from the quoted `Specs:` line of `AGENTS.md` §6.4 and are skipped when the sibling repository is not checked out next to this one (CI);
+  - the queue summary in the `ROADMAP.md` hot part fails when it gives a status its block does not have, or calls a request open after it left every queue; with a `**Queues**` line, every pending request must be named.
+- `lint-agents.js`: a `ROADMAP.md` whose §2/§4/§5 are not the backlog table / session rows / item details needs a `**ROADMAP map:**` line in the hot part of `AGENTS.md` `[R-SKILL]`; the skills use its numbers.
+- `lint-agents.js`: a folder or skill path under `.agents/` or `.claude/` quoted in `AGENTS.md` must exist.
+- 9 lint tests (27 in all).
+
+### Changed
+- `AGENTS.md` §6: optional `**ROADMAP map:**` line; §6.4: incoming statuses `open,in-triage,acked` and a `Specs:` line (read by the watcher and the lint).
+- `request-monitor`: archives `acked` requests on its own and keeps the queue summary in step with the blocks.
+- `update-context`: new step 2a settles the queues (`watch-queues.sh --once`: archive, acknowledge, rewrite the summary) before the lint; all three session skills follow the `ROADMAP map`.
+
+### Upgrading from 2.3.x
+- Copy `lint-agents.js` and `skills/` again. Run the lint: it lists every queue item to archive or acknowledge.
+- Add `acked` to the incoming spec of §6.4 and write the `Specs:` line if the project has none.
+- If `ROADMAP.md` is numbered differently from the template, add the `**ROADMAP map:**` line to `AGENTS.md` §6 (hot part).
+
 ## [2.3.1] — 2026-12-14
 
 ### Added
