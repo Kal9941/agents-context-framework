@@ -6,7 +6,7 @@
 [![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2090%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-> **9 projects · 2,599 tests** governed · Markdown templates, a memory linter and 4 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 44% to 90% smaller, measured.
+> **9 projects · 2,599 tests** governed (1,187 public and green in CI, 1,412 in private employer suites) · Markdown templates, a memory linter and 4 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 44% to 90% smaller, measured.
 
 ---
 
@@ -21,7 +21,7 @@
 | **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog, request-queue drift (acknowledged requests not archived, results left without `Ack`, stale queue summary), `ROADMAP.md` renumbered without a map, missing skill folders | Covered by 27 tests (plus 5 for the queue watcher); runs in CI on every push and pull request |
 | **Session lifecycle** | `init-project-context` → work → `update-context` → `pre-commit` | Each session starts from the same rules and ends with memory, backlog and history in sync |
 | **Multi-repository work** | Request queues in each `ROADMAP.md` + the `request-monitor` skill (shell watcher, `Ack` before archiving) | App, backend and test-suite sessions exchange requests without the operator relaying them |
-| **Adoption** | Web, API, mobile and desktop test suites, plus product code (Android app, database) on the DEV profile | **2,599 tests** across 9 projects ([list](#-production-implementations)) |
+| **Adoption** | Web, API, mobile and desktop test suites, plus product code (Android app, database) on the DEV profile | **2,599 tests** across 9 projects, 1,187 of them public ([list](#-production-implementations)) |
 
 ---
 
@@ -179,7 +179,7 @@ graph LR
 
 ### 🌟 Production implementations
 
-ACF governs **2,599 automated tests across 9 projects** (web, API, mobile and desktop test suites, plus an Android app and its database on the DEV profile):
+ACF governs **2,599 automated tests across 9 projects** (web, API, mobile and desktop test suites, plus an Android app and its database on the DEV profile). **1,187** are in public repositories, each with green CI; **1,412** are in employer suites (🔒) described in case studies:
 
 | Project | Tests | Stack & scope |
 | :--- | ---: | :--- |
@@ -192,6 +192,8 @@ ACF governs **2,599 automated tests across 9 projects** (web, API, mobile and de
 | **[qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio)** | 70 | Web E2E and REST API in BDD, plus a legacy `it()` mirror (Cypress, Cucumber, POM, Faker.js, k6). |
 | **[appium-save-the-stickman](https://github.com/Kal9941/appium-save-the-stickman)** | 56 | Android E2E of the hangman game against the real `dev` database, no mocks (Appium 3, WebdriverIO, Cucumber, UiAutomator2). |
 | **[desktop-appium-delphi-suite](https://github.com/Kal9941/qa-automation-case-studies#3--legacy-windows-erp--win32--delphi-vcl)** 🔒 | 24 | Legacy Win32/Delphi VCL desktop automation, including formula calculation checks (Appium, Windows Driver, WebdriverIO, Cucumber BDD). |
+| *Public, CI on every repository* | *1,187* | 268 UI end-to-end (web + Android), 29 API contract, 500 unit, 390 database assertions (pgTAP) |
+| *Private, employer (🔒)* | *1,412* | described in the [case studies](https://github.com/Kal9941/qa-automation-case-studies) |
 | **Total** | **2,599** | |
 
 Counts are the canonical static counts recorded in each project's `.agents/PROJECT_CONTEXT.md` §1; browser and device executions are higher. 🔒 = built for an employer: the repository is private and the link opens its [case study](https://github.com/Kal9941/qa-automation-case-studies). The three Save the Stickman repositories are the reference implementation of the [multi-repository request queues](#-multi-repository-request-queues-optional): app, database and test suite exchange requests through `request-monitor`.
