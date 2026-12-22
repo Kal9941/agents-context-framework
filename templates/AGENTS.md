@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · {{PROJECT}}
 
-> **Updated:** {{DATE}} · **ACF template:** v2.5.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** {{DATE}} · **ACF template:** v2.6.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 
@@ -39,7 +39,12 @@ Operational discipline checklist, valid for **every** turn.
 | Start of an answer about an issue/task | `[R-ISSUE]`: state the identifier the operator gave in chat; no identifier → ask before acting |
 | Before coding | `[R-EVID]`: evidence first (log, error, real code), never guess; `[R-CRIT]`: assess the operator's suggestion before implementing |
 | Before changing architecture | `[R-PLAN]`: plan approved by the operator before implementing |
-| Running or committing tests | `[R-ONLY]`: never commit an isolation or temporary skip mark; `[R-COUNT]`: canonical count = static blocks only |
+| Running or committing tests | `[R-ONLY]`: never commit an isolation or temporary skip mark; `[R-COUNT]`: canonical count = one per test case, never per browser or device |
+| Reporting a test or gate run | `[R-RESULT]`: command + passed / failed / skipped / flaky / not run. Zero tests executed, or fewer than expected, is not a pass |
+| Changing, skipping or deleting an existing test | `[R-TESTGUARD]`: only when the requirement changed or the test itself is proven wrong (`[R-CAUSE]`); name the test and the reason in the summary. Never delete, loosen, skip or special-case one to go green; if test and spec conflict, stop and ask |
+| Before a destructive or irreversible operation (drop, `reset --hard`, force-push, bulk delete, resource destroy) | `[R-DESTRUCT]`: the operator's OK for that exact target, in **any** environment; look at what will be lost first. An OK for one target does not cover the next |
+| Before writing a function, component, page object, step or helper | `[R-REUSE]`: search for an existing one and extend it; a replacement removes what it replaces in the same change |
+| Adding a dependency | `[R-DEPS]`: only if the current stack cannot do it; confirm the exact name in the official registry, pin it, commit the lockfile, name it in the summary |
 | Fixing a failure | `[R-DIAG]`: 2 attempts on the same cause or 3 fixes on the same target → stop and ask; `[R-CAUSE]`: real bug × test/environment error |
 | Reading or updating a request queue (only if the project exchanges requests with other repositories) | `[R-QUEUE]`: `Grep` the open statuses only (`Status:\*\* (open\|in triage)`), never read the whole queue; when you handle the result of a request **you** opened, add `- **Ack:** YYYY-MM-DD` to its block; a closed **and** acknowledged request leaves `ROADMAP.md` and becomes 1 line in `LOGS.md` §1; the docs lint blocks on an acknowledged request left in the queue, on a result of yours left without Ack and on a stale queue summary |
 | The project needs anything from another repository (contract, data, fix, test) | `[R-REQOUT]`: open a request in that repository's queue at once (`[R-QUEUE]`); never work around it locally |
@@ -56,47 +61,46 @@ Operational discipline checklist, valid for **every** turn.
 - **Hot × cold:** each file has the `<!-- end-hot -->` marker. Above it, only what changes the next turn's action for any task; below it, lookup via Map/Grep, numbering preserved. A new lesson goes **into the cold section of its topic** (the Map points to it), never into the hot part. Backlog item = 1 row in the `ROADMAP.md` §2 table + body in §5. History goes to `LOGS.md`.
 - New lesson = 1 line in the owning section (symptom → cause → rule), dated `YYYY-MM-DD`, with issue/PR. A superseded rule is rewritten in place; never stack "Update (date)" entries.
 - **Short lines:** the agent reads line by line. `{{LINT_CMD}}` (`.agents/lint-agents.js`, called by the `pre-commit` skill) fails on a line over the ceiling, hot part (marker + `[HOT]`) over the per-file ceiling, missing marker, duplicated section numbering, an unfilled `{{...}}` placeholder, queue drift (`[R-QUEUE]`), a `ROADMAP.md` renumbered without a `**ROADMAP map:**` line, a skill folder quoted here that does not exist, or drift (`[R-FRESH]`). It runs locally before each commit **and** in a CI workflow.
-- **Profiles:** §0 holds the rules of every project; the `<!-- QA -->` blocks (§0.2, §3.3–§3.6) are for test suites, the `<!-- DEV -->` blocks (§0.3, §3.7) for code that ships (app, API, database). A project that is both keeps both; otherwise delete the blocks that do not apply, along with their Map rows.
+- **Profiles:** §0 holds the rules of every project; the `<!-- QA -->` blocks (§0.2, §3.3–§3.6) are for test suites, the `<!-- DEV -->` blocks (§0.3, §3.7) for code that ships (app, API, database). A project that is both keeps both; otherwise delete the blocks that do not apply, along with their Map rows. Inside a block, delete the rows marked *(delete if …)* when the condition holds; put them back when it changes.
 - **`LOGS.md`:** §1 = one dated line per event (validation, sign-off, closed request, fix or rule change outside the backlog); §2 = only delivered backlog items, ≤ 3 lines each; §3 = undated or pre-ACF history. Newest first; the lint checks dates, order, size and that a delivered item left the backlog table.
-- **Upgrading ACF:** read the `CHANGELOG.md` entries above this file's version, copy `lint-agents.js` and `skills/`, then change the version in this header, all in the same commit. In the framework repository, `npm run check:projects` lists every project that is behind.
+- **Guards:** `guards/ask-destructive.js` (`[R-DESTRUCT]`, Claude Code hook) and `guards/check-tests.js` (`[R-TESTGUARD]`, CI and `pre-commit`) back two rules that prose alone does not hold; how to install is in each file's header.
+- **Upgrading ACF:** read the `CHANGELOG.md` entries above this file's version, copy `lint-agents.js`, `skills/` and `guards/`, then change the version in this header, all in the same commit. In the framework repository, `npm run check:projects` lists every project that is behind.
 - Generic tool names (Grep, Read, Bash, `node`), never those of a specific IDE.
 
 <!-- QA -->
 ### 0.2 QA profile — always check `[R-CHECK-QA]`
 | When | Check |
 |---|---|
-| Before writing or mocking a test | `[R-REAL]`: measure the real system (UI, API, data) first; a "suggested" contract is measured before it is asserted |
-| Writing or changing a test | `[R-ONLY]`: it runs isolated until the operator's "ok"; then the mark leaves and the sign-off goes to `LOGS.md` §1 |
-| Choosing a selector | `[R-SEL]` (§3.5): test id → scoped accessible text → stable attribute; never a static wait |
-| Writing an assertion | `[R-AFP]` (§3.6): it must be able to fail; no main assertion only inside an `if` |
-| Running tests | `[R-SCOPE]`: only what the task touches (isolated test/spec); full regression only on the operator's explicit request |
-| A request lists tests to write | `[R-TRIAGE]`: triage (what, where, which data) approved by the operator before writing any test |
+| Before writing or mocking a test | `[R-REAL]`: measure the real system for selectors, shape and timing; the **expected result** comes from the requirement or the operator. No source → ask, or label the test "characterization". Measured ≠ required → `[R-FINDING]` |
+| Choosing a selector | `[R-SEL]` (§3.5): the project's declared hierarchy; never a static wait. A locator changed after a failure points to the **same** element and purpose, confirmed on the real screen; self-healing tools obey `[R-TESTGUARD]` |
+| Writing an assertion | `[R-AFP]` (§3.6): assert the effect the user cares about, not only the message. Before sign-off, see the main assertion **fail** once, revert, quote the failure. An absence check first proves the right screen; no main assertion only inside an `if` |
+| A test fails and then passes with no change | `[R-FLAKY]`: it is flaky, not passed: report it and find the cause (often the product). Never add a retry, wait or timeout as the fix; repeat only to measure |
+| Running tests | `[R-SCOPE]`: only what the task touches (isolated test/spec); full regression only on the operator's explicit request. A change to a shared page object, step or fixture also runs its dependents, or lists them as not run |
+| A request lists tests to write | `[R-TRIAGE]`: triage (what, where, which data) approved by the operator before writing any test; each one states the risk it covers, with negative and boundary cases and no duplicates |
 | Own isolation mark without the operator's "ok" | `[R-LOCK]`: the session is locked: no other test is written or run until that one is validated or released |
 | A throwaway diagnostic is needed | `[R-SCRATCH]`: a `zz-*` file outside the canonical suite or a script in the scratch folder, deleted before the turn ends |
-| A test would depend on a specific record | `[R-TIMELESS]`: create the data in the test or discover it at run time; never a fixed record that may change |
-| A test needs a name, user or value | `[R-DATA]`: from the shared data modules or the environment file, never a literal in a step or spec |
+| A test needs data or state | `[R-TIMELESS]`: it creates or discovers its data, passes alone and in any order, and resets shared state (account, device, network) **before** it starts; `[R-DATA]`: names, users and values come from the shared modules or the environment file, never a literal |
 | Running against a build of the product | `[R-ARTIFACT]`: only an identified build (versioned artifact, CI build, deployed version), named in the result |
-| A test finds a product defect | `[R-FINDING]`: record it at once with evidence (`[R-REPORT]`) and open a request to the owning repository (`[R-REQOUT]`); never bend the test to the bug or skip it to go green (`[R-CAUSE]`) |
+| A test finds a product defect | `[R-FINDING]`: record it at once with evidence (`[R-REPORT]`) and open a request to the owning repository (`[R-REQOUT]`); never bend the test to the bug or skip it to go green (`[R-CAUSE]`). A known defect keeps asserting the **required** behavior, as an expected failure linked to the record |
 | Planning coverage | `[R-COVERAGE]`: every feature in the inventory maps to a test or to an explicit, dated gap |
-| Citing a test in a reply, report or doc | `[R-TEST-ID]`: `<file> › <suite> › <title> [project]` |
-| Closing a turn that touched tests | `[R-WHO]`: list each test touched (`[R-TEST-ID]`), the active isolation marks and any leftover file or process |
+| Citing a test, and closing a turn that touched tests | `[R-TEST-ID]`: `<file> › <suite> › <title> [project]`; `[R-WHO]`: list each test touched, the active isolation marks and any leftover file or process |
 <!-- /QA -->
 
 <!-- DEV -->
 ### 0.3 DEV profile — always check `[R-CHECK-DEV]`
 | When | Check |
 |---|---|
-| Implementing a feature or a fix | `[R-TDD]`: failing test first, then the smallest code that passes, then refactor; a fix carries the test that reproduces the bug |
-| Before declaring done or proposing a commit | `[R-GATES]`: {{DEV_GATES}} green; a red gate is reported, never hidden |
+| Implementing a feature or a fix | `[R-TDD]`: a fix carries a test **seen failing** before it; a feature has tests for its acceptance criteria and one error path; an authorization change also tests the **denied** path. Run the tests that cover the touched code, not only the new one |
+| Writing or changing error handling | `[R-ERRPATH]`: never swallow an error or return a default, mock or placeholder in its place unless the contract says so; a changed handler has a test of its error path |
+| Before declaring done or proposing a commit | `[R-GATES]`: {{DEV_GATES}} green **on the final diff**, reported as `[R-RESULT]`; CI runs the same commands; a red gate is reported, never hidden |
 | Changing a contract others consume (API, schema, event, public interface, automation id) | `[R-CONTRACT]`: record it in `PROJECT_CONTEXT.md` and notify the consumers (their queue, `[R-QUEUE]`) in the same turn; a breaking change only with the operator's approval |
 | Touching auth, data access, config or secrets | `[R-SEC]`: no secret or key in the repository (git-ignored files only); the client is untrusted, validate at the boundary |
-| Creating or renaming a UI element an automation suite uses | `[R-TESTID]`: stable automation id, listed in the inventory in the same commit |
-| Creating a module, route or component | `[R-ARCH]` (§3.7): read the layer's lessons first; `[R-PLAN]` for an architecture change |
+| Creating or renaming a UI element an automation suite uses *(delete if no UI)* | `[R-TESTID]`: stable automation id, listed in the inventory in the same commit |
 | Validating a flow against data | `[R-REALENV]`: the real development environment, never a mock or assumption; a mock only when the environment is confirmed unreachable |
-| Applying to a remote environment | `[R-ENV]`: the shared development environment only after local gates are green; production only on the operator's explicit request |
+| Applying to a remote environment | `[R-ENV]`: the shared development environment only after local gates are green; production only on the operator's explicit request. An applied migration is never edited: the fix is a new one |
 | Any change to what ships (code, resource, text, build file) | `[R-VERSION]`: bump the version in the same change, by the project's scheme |
-| Creating or changing a UI element | `[R-UISTD]`: reuse the design-system components and tokens; never a one-off style |
-| Before deploying or installing where QA runs (shared device, environment) | `[R-QACHECK]`: check that the test suite is not running there; if it is, wait or ask |
+| Creating or changing a UI element *(delete if no UI)* | `[R-UISTD]`: reuse the design-system components and tokens; never a one-off style |
+| Before deploying or installing where QA runs (shared device, environment) *(delete if QA shares none)* | `[R-QACHECK]`: check that the test suite is not running there; if it is, wait or ask |
 | A delivered change needs live validation | `[R-HANDOFF]`: in the same turn, publish an identified build and open a test request in the QA repository's queue (`[R-REQOUT]`), stating what the build did **not** validate |
 <!-- /DEV -->
 
@@ -148,9 +152,9 @@ Operational discipline checklist, valid for **every** turn.
 - Never add or remove marks that belong to another session or to the operator.
 
 ### 1.8 Canonical count `[R-COUNT]`
-- Canonical count = static {{COUNT_UNIT}} blocks in the code (e.g. `it()`, `test()`, `Scenario`). Never `describe`/`context`, and never runtime counts (loops, `Examples` rows, browser/device matrix).
+- Canonical count = one per test case: each {{COUNT_UNIT}} (e.g. `it()`, `test()`, `Scenario`) and each `Examples` row or parametrized case. Never `describe`/`context`, never the browser/device matrix or repetitions.
 - Executions (per browser, device or mode) may be reported, always labeled as executions, next to the canonical count.
-- The same number appears in `PROJECT_CONTEXT.md` §1, `ROADMAP.md` §1 and the README; recount by Grep whenever a test is created, changed or removed (`[R-SYNC]`).
+- The same number appears in `PROJECT_CONTEXT.md` §1, `ROADMAP.md` §1 and the README; recount (Grep, or the runner's list mode when there are parametrized cases) whenever a test is created, changed or removed (`[R-SYNC]`).
 
 ---
 
@@ -232,7 +236,9 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 ### 3.3 Mocks and intercepts `[R-MOCK]`
 | Rule | Why / symptom |
 |---|---|
-| (no lessons recorded yet) | |
+| Never mock the behavior under test | the test proves the mock, not the product |
+| A mock reproduces a measured response; an unknown route fails loudly, never an invented default | an invented answer hides a contract change |
+| The result names the mode (mocked or real) | a mocked pass is not a pass against the real system |
 
 ### 3.4 Minimum schema per route (mocks and fixtures) `[R-SCHEMA]`
 | Route / context | Required — pitfall |
@@ -240,7 +246,7 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 | (no records yet) | |
 
 ### 3.5 Selectors and synchronization `[R-SEL]`
-- Hierarchy: (1) `data-testid`; (2) scoped accessible text; (3) stable partial attribute/class. Tree-coupled selectors are forbidden.
+- Hierarchy (declare the project's own; default): (1) `data-testid`; (2) role or scoped accessible text; (3) stable partial attribute/class. Tree-coupled selectors are forbidden.
 - Static `wait(time)` is forbidden.
 
 ### 3.6 Anti-false-positive `[R-AFP]`

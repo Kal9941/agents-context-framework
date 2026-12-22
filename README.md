@@ -1,12 +1,12 @@
 # 🤖 Agents Context Framework (ACF) — Persistent Memory & Governance for AI Coding Agents
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/agents-context-framework/ci.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml)
-![Templates](https://img.shields.io/badge/Templates-v2.5.0-blueviolet?style=for-the-badge)
+![Templates](https://img.shields.io/badge/Templates-v2.6.0-blueviolet?style=for-the-badge)
 ![Node.js](https://img.shields.io/badge/Linter-Node%2018%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 [![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2090%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-> **9 projects · 2,599 tests** governed (1,187 public and green in CI, 1,412 in private employer suites) · Markdown templates, a memory linter and 4 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 44% to 90% smaller, measured.
+> **10 projects · 2,864 tests** governed (1,452 public and green in CI, 1,412 in private employer suites) · Markdown templates, a memory linter and 4 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 44% to 90% smaller, measured.
 
 ---
 
@@ -18,10 +18,11 @@
 | **Rules that stay citable** | Stable anchors (`[R-*]` rules, `[F-*]` flows) instead of item numbers | Citations survive sections being added or reordered |
 | **Decisions that stick** | Append-only `LOGS.md`, read by Grep before creating or restoring anything | Removed tests and superseded patterns are not reintroduced by a later session |
 | **Diagnostic discipline** | `[R-DIAG]` circuit breaker: 2 attempts on the same cause, 3 fixes on the same target | The agent stops and asks instead of retrying blindly |
-| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog, request-queue drift (acknowledged requests not archived, results left without `Ack`, stale queue summary), `ROADMAP.md` renumbered without a map, missing skill folders, drift (`[R-FRESH]`: stale status, version, session rows) | Covered by 38 tests (plus 5 for the queue watcher and 4 for the project checker); runs in CI on every push and pull request |
+| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog, request-queue drift (acknowledged requests not archived, results left without `Ack`, stale queue summary), `ROADMAP.md` renumbered without a map, missing skill folders, drift (`[R-FRESH]`: stale status, version, session rows) | Covered by 38 tests (plus 5 for the queue watcher, 5 for the project checker, 8 for the guards and 1 for this README); runs in CI on every push and pull request |
+| **Guards** | `ask-destructive.js` (hook: the agent asks before commands that lose work or data) and `check-tests.js` (CI: lists existing tests changed, deleted or skipped) | Two rules written instructions alone do not hold: `[R-DESTRUCT]` and `[R-TESTGUARD]` |
 | **Session lifecycle** | `init-project-context` → work → `update-context` → `pre-commit` | Each session starts from the same rules and ends with memory, backlog and history in sync |
 | **Multi-repository work** | Request queues in each `ROADMAP.md` + the `request-monitor` skill (shell watcher, `Ack` before archiving) | App, backend and test-suite sessions exchange requests without the operator relaying them |
-| **Adoption** | Web, API, mobile and desktop test suites, plus product code (Android app, database) on the DEV profile | **2,599 tests** across 9 projects, 1,187 of them public ([list](#-production-implementations)) |
+| **Adoption** | Web, API, mobile and desktop test suites, plus product code (Android app, database, API) on the DEV profile | **2,864 tests** across 10 projects, 1,452 of them public ([list](#-production-implementations)) |
 
 ---
 
@@ -29,6 +30,7 @@
 
 * **[templates/AGENTS.md](templates/AGENTS.md):** Operating rules with circuit breaker rules, anti-false positive protocols (`[R-AFP]`), and Arrange-Act-Assert enforcement.
 * **[templates/lint-agents.js](templates/lint-agents.js):** Line-based governance script that verifies memory integrity on CI/pre-commit (enforcing Hot Zone size limits, delimiter existence, line lengths, unique section numbering, and filled-in placeholders).
+* **[templates/guards/](templates/guards/):** Optional mechanical backing for two rules: a Claude Code hook that asks before destructive commands and a check that lists changes to existing tests.
 * **[templates/PROJECT_CONTEXT.md](templates/PROJECT_CONTEXT.md):** Canonical system context schema with domain capability matrices and route contract indices.
 * **[templates/ROADMAP.md](templates/ROADMAP.md):** Session coordination pattern designed for multi-agent and multi-threaded development workflows.
 * **[templates/skills/](templates/skills/):** The three session skills (`init-project-context`, `update-context`, `pre-commit`) and the optional `request-monitor` for projects split across repositories ([`watch-queues.sh`](templates/skills/request-monitor/watch-queues.sh)).
@@ -100,6 +102,93 @@ The Hot Zone grows slowly, while the cold zone (lessons, inventory, history) kee
 | **`PROJECT_CONTEXT.md`** | **What exists.** System architecture, environment contracts, and canonical test inventories (`L:`). | **Single source of truth**: Every test scenario is mapped 1:1 with its exact source code line number. |
 | **`ROADMAP.md`** | **What to do.** Prioritized backlog (P0, P1, P2), active tasks, and session safety checkpoints. | **Deterministic checkpoints**: Each session registers its uncommitted changes (§4), preventing collisions across parallel agents; file locks are optional, per project. |
 | **`LOGS.md`** | **What happened.** Dated audit log of validations, deliveries, and intentional deletions. | **Immutable record**: Consulted via Grep by issue/PR number; prevents re-implementing decommissioned code. |
+
+### 📜 The rules, one by one
+
+A summary of the always-check lists in [`templates/AGENTS.md`](templates/AGENTS.md), which has the full wording. Every project gets the first group, plus its profile: **QA** for test suites, **DEV** for code that ships.
+
+<details>
+<summary><b>Every project (§0): 30 rules</b></summary>
+
+| Rule | What it asks | What it prevents |
+| :--- | :--- | :--- |
+| `[R-START]` | Every session starts by loading the project memory. | Work begins without knowing the rules in force. |
+| `[R-SKILL]` | Project specifics live in one section the generic skills read. | Skills hard-coded for one repository. |
+| `[R-SKILL-MANUAL]` | `update-context` and `pre-commit` run only when the operator asks. | Closing steps nobody requested. |
+| `[R-ASK]` | Decisions go through the question tool, with a recommended option. | A question lost in the middle of a reply. |
+| `[R-READ]` | Read an issue with all its comments and linked PRs. | Missing a decision made in a comment. |
+| `[R-ISSUE]` | The issue number comes from the operator, never inferred. | Work logged on the wrong issue. |
+| `[R-EVID]` | Log, error or real code before writing code. | Guessing. |
+| `[R-CRIT]` | Assess the operator's suggestion before implementing it. | Agreeing by default. |
+| `[R-PLAN]` | Architecture changes need an approved plan. | A redesign discovered in the diff. |
+| `[R-ONLY]` | Isolation and temporary skip marks are never committed. | CI running one test and showing green. |
+| `[R-COUNT]` | One canonical number: one per test case, never per browser or device. | Inflated or conflicting counts. |
+| `[R-RESULT]` | A run is reported as command + passed / failed / skipped / flaky / not run. | "All green" when nothing ran. |
+| `[R-TESTGUARD]` | An existing test changes only for a stated reason. Backed by [`check-tests.js`](templates/guards/check-tests.js). | Tests bent until they pass. |
+| `[R-DESTRUCT]` | Destructive operations need an OK for that exact target. Backed by [`ask-destructive.js`](templates/guards/ask-destructive.js). | Lost work or data. |
+| `[R-REUSE]` | Search for an existing function, page object or step before creating one. | Duplicated code. |
+| `[R-DEPS]` | Confirm a new dependency in the official registry, pin it, name it. | Invented, malicious or needless packages. |
+| `[R-DIAG]` | 2 attempts on the same cause or 3 fixes on the same target, then stop and ask. | Endless blind retries. |
+| `[R-CAUSE]` | Separate a real bug from a test or environment error. | "Fixing" the wrong side. |
+| `[R-REPORT]` | A failure is reported with category, evidence, ranked causes, action and impact. | "It seems that…". |
+| `[R-QUEUE]` | Requests between repositories have a status, an `Ack` and an archive. | Requests that stay open forever. |
+| `[R-REQOUT]` | Need something from another repository? Open a request there. | Local workarounds. |
+| `[R-BACKLOG]` | A delivered or obsolete item leaves the backlog in the same turn. | A roadmap that lists finished work. |
+| `[R-FRESH]` | No fact outlives its source. Enforced by the linter. | Stale status, versions and session rows. |
+| `[R-CHECKLIST]` | Status is answered from the files, never from the conversation. | Outdated answers. |
+| `[R-SYNC]` | Documentation changes in the same turn as the code. | Docs that drift. |
+| `[R-TOUCHED]` | Every turn ends with the list of what changed. | Silent edits. |
+| `[R-COMMENT]` | One language for code, comments and docs. | Mixed languages. |
+| `[R-COMMIT]` | Conventional Commits, with the project's attribution policy. | Unreadable history. |
+| `[R-COMMITOK]` | Commit and push only with express approval. | Unreviewed commits. |
+| `[R-PRIVATE]` | No secret, personal data or dump is tracked or staged. | Leaks. |
+
+</details>
+
+<details>
+<summary><b>QA profile (§0.2): 15 rules</b></summary>
+
+| Rule | What it asks | What it prevents |
+| :--- | :--- | :--- |
+| `[R-REAL]` | The real system gives selectors, shape and timing; the expected result comes from the requirement. | Tests that protect a bug. |
+| `[R-SEL]` | Follow the declared selector hierarchy; a replaced locator must be the same element. | Brittle tests, and "healed" ones clicking the wrong button. |
+| `[R-AFP]` | Check the effect the user cares about, and see the assertion fail once. | Tests that cannot fail. |
+| `[R-FLAKY]` | A pass on retry is flaky, not passed; find the cause. | Retries hiding product defects. |
+| `[R-SCOPE]` | Run only what the task touches, plus the dependents of a shared file. | Hours of needless regression, or silent breakage. |
+| `[R-TRIAGE]` | Tests to write are approved first, each with the risk it covers. | Volume without value. |
+| `[R-LOCK]` | One test awaiting validation blocks the next. | A pile of unvalidated tests. |
+| `[R-SCRATCH]` | Throwaway diagnostics stay out of the suite and are deleted. | Debug files in the repository. |
+| `[R-TIMELESS]` | A test creates its data, runs in any order and resets shared state first. | Order dependence and expired records. |
+| `[R-DATA]` | Names, users and values come from shared modules. | Literals scattered through the steps. |
+| `[R-ARTIFACT]` | Test only an identified build. | Results nobody can trace to a version. |
+| `[R-FINDING]` | A defect is recorded with evidence; its test keeps asserting the required behavior. | Defects normalized by a green test. |
+| `[R-COVERAGE]` | Every feature has a test or a dated gap. | Unknown holes. |
+| `[R-TEST-ID]` | Cite a test as file › suite › title. | Ambiguous references. |
+| `[R-WHO]` | List the tests touched, active marks and leftovers. | Residue left behind. |
+
+</details>
+
+<details>
+<summary><b>DEV profile (§0.3): 12 rules</b></summary>
+
+| Rule | What it asks | What it prevents |
+| :--- | :--- | :--- |
+| `[R-TDD]` | A fix carries a test seen failing first; a feature covers its criteria, an error path and the denied path. | Regressions and ritual testing. |
+| `[R-ERRPATH]` | Never swallow an error or return a silent default. | Failures that look like success. |
+| `[R-GATES]` | Checks are green on the final diff, the same ones CI runs. | "Done" without proof. |
+| `[R-CONTRACT]` | A contract change is recorded and announced to its consumers. | Broken integrations. |
+| `[R-SEC]` | No secrets in the repository; the client is untrusted. | Leaks and missing validation. |
+| `[R-TESTID]` | UI elements used by automation keep a stable id. | Suites broken by a rename. |
+| `[R-REALENV]` | Validate flows in the real development environment. | Works only against the mock. |
+| `[R-ENV]` | Shared environment after local gates; production only on request; applied migrations are never edited. | Accidental production changes. |
+| `[R-VERSION]` | Whatever ships bumps the version. | Two builds with the same number. |
+| `[R-UISTD]` | Reuse the design-system components. | One-off styles. |
+| `[R-QACHECK]` | Do not deploy over a running test session. | False failures. |
+| `[R-HANDOFF]` | A change that needs live validation goes with a build and a test request. | Changes nobody tests. |
+
+</details>
+
+The sources behind the v2.6.0 rules (studies, vendor documentation, user reports) are linked in the [CHANGELOG](CHANGELOG.md).
 
 ### 🧩 Session skills
 
@@ -175,30 +264,35 @@ graph LR
 
 [`test/watch-queues.test.js`](test/watch-queues.test.js): 5 tests pin the queue watcher (filter by prefix and status, multi-word statuses, pt-BR queues, `acked` blocks, malformed spec).
 
-[`test/check-projects.test.js`](test/check-projects.test.js): 4 tests pin the project checker (current copies, outdated copies, linter location, lint problems).
+[`test/check-projects.test.js`](test/check-projects.test.js): 5 tests pin the project checker (current copies, outdated copies, optional guards, linter location, lint problems).
+
+[`test/guards.test.js`](test/guards.test.js): 8 tests pin the guards (destructive and everyday commands, changed, deleted, skipped and renamed tests, unknown base).
+
+[`test/readme.test.js`](test/readme.test.js): 1 test keeps [the rules section](#-the-rules-one-by-one) in step with the template.
 
 [`test/lint-agents.test.js`](test/lint-agents.test.js): 38 tests pin the linter's checks (marker, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings, `LOGS.md` dates/order/size, delivered items still in the backlog, request queues and their summary, `ROADMAP map`, skill paths, version header, status freshness, leftover session rows, required anchors, lint on CI). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
 
 ### 🌟 Production implementations
 
-ACF governs **2,599 automated tests across 9 projects** (web, API, mobile and desktop test suites, plus an Android app and its database on the DEV profile). **1,187** are in public repositories, each with green CI; **1,412** are in employer suites (🔒) described in case studies:
+ACF governs **2,864 automated tests across 10 projects** (web, API, mobile and desktop test suites, plus an Android app, its database and a REST API on the DEV profile). **1,452** are in public repositories, each with green CI; **1,412** are in employer suites (🔒) described in case studies:
 
 | Project | Tests | Stack & scope |
 | :--- | ---: | :--- |
 | **[cypress-enterprise-suite](https://github.com/Kal9941/qa-automation-case-studies#1--web-crm-platform--e2e-api-contracts--load)** 🔒 | 1,190 | Web E2E and API contract tests for a React SPA + REST API (Cypress, k6, Zod, Strategy Pattern mocks). |
-| **[db-save-the-stickman](https://github.com/Kal9941/db-save-the-stickman)** | 417 | *DEV profile.* Supabase/Postgres backend of an Android hangman game: RLS, game RPCs, daily word, rankings, streak, anti-farm and account deletion, covered by pgTAP and `node:test` (Supabase CLI, Postgres, pgTAP). |
-| **[app-save-the-stickman](https://github.com/Kal9941/app-save-the-stickman)** | 398 | *DEV profile.* Android hangman game: unit tests of the shared game logic and the app layer (Kotlin, Jetpack Compose, Supabase). |
+| **[db-save-the-stickman](https://github.com/Kal9941/db-save-the-stickman)** | 431 | *DEV profile.* Supabase/Postgres backend of an Android hangman game: RLS, game RPCs, daily word, rankings, streak, anti-farm and account deletion, covered by pgTAP and `node:test` (Supabase CLI, Postgres, pgTAP). |
+| **[app-save-the-stickman](https://github.com/Kal9941/app-save-the-stickman)** | 422 | *DEV profile.* Android hangman game: unit tests of the shared game logic and the app layer (Kotlin, Jetpack Compose, Supabase). |
 | **[mobile-appium-cucumber-suite](https://github.com/Kal9941/qa-automation-case-studies#2--native-android-app--jetpack-compose)** 🔒 | 198 | Android Compose scenarios against a real backend (Appium, UiAutomator2, WebdriverIO, Cucumber BDD). |
-| **[playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio)** | 159 | Web E2E, API, BDD and framework self-tests; 327 executions across Chromium, Firefox, WebKit and 2 emulated phones (Playwright, TypeScript, Zod contracts, failure classifier and trace). |
-| **[selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite)** | 87 | Web E2E, API and unit tests; 171 executions across Chrome, Firefox and Edge (Selenium 4, Java 21, Cucumber, REST Assured, JSON Schema, WebDriver BiDi). |
-| **[qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio)** | 70 | Web E2E and REST API in BDD, plus a legacy `it()` mirror (Cypress, Cucumber, POM, Faker.js, k6). |
-| **[appium-save-the-stickman](https://github.com/Kal9941/appium-save-the-stickman)** | 56 | Android E2E of the hangman game against the real `dev` database, no mocks (Appium 3, WebdriverIO, Cucumber, UiAutomator2). |
+| **[pytest-wallet-api-suite](https://github.com/Kal9941/pytest-wallet-api-suite)** | 181 | *DEV profile.* Wallet and transfers REST API and its suite: unit, integration, API, property and fuzz tests; 268 executions with parametrized cases (FastAPI, PostgreSQL, pytest, Testcontainers, Schemathesis). |
+| **[playwright-e2e-portfolio](https://github.com/Kal9941/playwright-e2e-portfolio)** | 168 | Web E2E, API, BDD and framework self-tests; 336 executions across Chromium, Firefox, WebKit and 2 emulated phones (Playwright, TypeScript, Zod contracts, failure classifier and trace). |
+| **[selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite)** | 109 | Web E2E, API and unit tests; 193 executions across Chrome, Firefox and Edge (Selenium 4, Java 21, Cucumber, REST Assured, JSON Schema, WebDriver BiDi). |
+| **[qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio)** | 78 | Web E2E and REST API in BDD, plus a legacy `it()` mirror (Cypress, Cucumber, POM, Faker.js, k6). |
+| **[appium-save-the-stickman](https://github.com/Kal9941/appium-save-the-stickman)** | 63 | Android E2E of the hangman game against the real `dev` database, no mocks (Appium 3, WebdriverIO, Cucumber, UiAutomator2). |
 | **[desktop-appium-delphi-suite](https://github.com/Kal9941/qa-automation-case-studies#3--legacy-windows-erp--win32--delphi-vcl)** 🔒 | 24 | Legacy Win32/Delphi VCL desktop automation, including formula calculation checks (Appium, Windows Driver, WebdriverIO, Cucumber BDD). |
-| *Public, CI on every repository* | *1,187* | 268 UI end-to-end (web + Android), 29 API contract, 500 unit, 390 database assertions (pgTAP) |
+| *Public, CI on every repository* | *1,452* | 288 UI end-to-end (web + Android), 163 API, 576 unit, 21 integration, 404 database assertions (pgTAP) |
 | *Private, employer (🔒)* | *1,412* | described in the [case studies](https://github.com/Kal9941/qa-automation-case-studies) |
-| **Total** | **2,599** | |
+| **Total** | **2,864** | |
 
-Counts are the canonical static counts recorded in each project's `.agents/PROJECT_CONTEXT.md` §1; browser and device executions are higher. 🔒 = built for an employer: the repository is private and the link opens its [case study](https://github.com/Kal9941/qa-automation-case-studies). The three Save the Stickman repositories are the reference implementation of the [multi-repository request queues](#-multi-repository-request-queues-optional): app, database and test suite exchange requests through `request-monitor`.
+Counts are the canonical counts recorded in each project's `.agents/PROJECT_CONTEXT.md` §1 (public ones on 2026-12-21); browser and device executions are higher. 🔒 = built for an employer: the repository is private and the link opens its [case study](https://github.com/Kal9941/qa-automation-case-studies). The three Save the Stickman repositories are the reference implementation of the [multi-repository request queues](#-multi-repository-request-queues-optional): app, database and test suite exchange requests through `request-monitor`.
 
 ---
 
@@ -235,7 +329,26 @@ The linter validates:
 - No leftover `{{PLACEHOLDER}}` values.
 - No drift (`[R-FRESH]`): version header, `ROADMAP.md` older than `LOGS.md`, session rows already committed, missing anchors, no CI step running the lint.
 
-### 4. Track the template version
+### 4. Install the guards (optional, recommended)
+- **Destructive commands** (`[R-DESTRUCT]`), Claude Code, in `.claude/settings.json`. The agent stops and asks before `git reset --hard`, force-push, `rm -r`, `DROP TABLE` and similar:
+  ```json
+  {
+    "hooks": {
+      "PreToolUse": [
+        {
+          "matcher": "Bash|PowerShell",
+          "hooks": [
+            { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.agents/guards/ask-destructive.js"] }
+          ]
+        }
+      ]
+    }
+  }
+  ```
+  It matches known patterns and is not a sandbox: keep production credentials away from the agent and backups tested.
+- **Existing tests** (`[R-TESTGUARD]`), any CI, on pull requests with full history (`fetch-depth: 0`): `node .agents/guards/check-tests.js origin/<target branch>`. It warns; add `--strict` to fail.
+
+### 5. Track the template version
 `AGENTS.md` records the template version it came from (`ACF template: vX.Y.Z`). Before upgrading a project, read the entries above that version in [CHANGELOG.md](CHANGELOG.md); major versions list their breaking changes and upgrade path. The linter fails while the header and its own version differ.
 
 With several projects next to each other, `npm run check:projects` in this repository lists the ones whose linter, skills or memory are behind (read-only; `-- <folder>` for another folder).
@@ -244,7 +357,7 @@ With several projects next to each other, `npm run check:projects` in this repos
 
 ## 🔄 CI/CD
 
-[`ci.yml`](.github/workflows/ci.yml) runs on every push and pull request: `npm run docs:lint` (templates in `--template` mode) and `npm test` (linter self-tests), on Node 22.
+[`ci.yml`](.github/workflows/ci.yml) runs on every push and pull request: `npm run docs:lint` (templates in `--template` mode) and `npm test` (linter, watcher, checker and guard tests), on Node 22. Pull requests also run `check-tests.js`, which lists the existing tests they change (warning only).
 
 ---
 

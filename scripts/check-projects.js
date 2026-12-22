@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Checks every ACF project in a folder against this framework checkout: the linter and the skills are copies of the
- * current templates, and the current linter passes on the project. Read-only. Exit 1 when any project has a problem.
+ * Checks every ACF project in a folder against this framework checkout: the linter, the skills and the guards (optional)
+ * are copies of the current templates, and the current linter passes on the project. Read-only. Exit 1 when any project has a problem.
  *
  * Usage: `npm run check:projects [-- <folder>]` (default: the folder this repository is in).
  */
@@ -35,6 +35,10 @@ function problems(repo) {
     if (/^description: .*(reposit[óo]rio|sess[ãa]o)/m.test(read(path.join(dest, 'SKILL.md')))) continue; // pt-BR translation
     const differs = fs.readdirSync(src).some((f) => !fs.existsSync(path.join(dest, f)) || !same(path.join(src, f), path.join(dest, f)));
     if (differs) found.push(`skill ${skill} differs from the template`);
+  }
+  for (const guard of fs.readdirSync(path.join(TEMPLATES, 'guards'))) {
+    const dest = path.join(agents, 'guards', guard);
+    if (fs.existsSync(dest) && !same(path.join(TEMPLATES, 'guards', guard), dest)) found.push(`guard ${guard} differs from the template`);
   }
   const r = spawnSync(process.execPath, [LINT, agents], { encoding: 'utf8' });
   if (r.status !== 0) found.push(...r.stderr.split('\n').filter((l) => l.startsWith(' - ')).map((l) => l.slice(3)));

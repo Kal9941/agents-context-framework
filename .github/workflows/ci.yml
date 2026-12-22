@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # check-tests.js needs the merge base
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -20,3 +22,8 @@ jobs:
         run: npm run docs:lint
       - name: Lint tests
         run: npm test
+      - name: Existing tests changed (warning only)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node templates/guards/check-tests.js "$BASE"

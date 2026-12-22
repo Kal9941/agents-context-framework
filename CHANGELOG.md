@@ -4,6 +4,47 @@ All notable changes to the Agents Context Framework templates. Versions follow [
 
 Each project records the template version it came from in the header of `.agents/AGENTS.md` (`ACF template: vX.Y.Z`). To upgrade, read every entry above that version.
 
+## [2.6.0] — 2026-12-21
+
+Rules for failures seen repeatedly in coding agents, from published studies, vendor documentation and developer forums (Hacker News, GitHub issues). Context files cost tokens and [do not raise the success rate by themselves](https://arxiv.org/html/2602.11988), so each rule targets one visible failure, and two of them come with a script, because users report agents ignoring them when they are only written down.
+
+### Added
+- `AGENTS.md` §0, every project:
+  - `[R-TESTGUARD]`: an existing test changes only for a stated reason, never to go green. On [ImpossibleBench](https://arxiv.org/html/2510.20270v1) agents given impossible tasks often edited the tests.
+  - `[R-DESTRUCT]`: destructive operations need the operator's OK for that exact target, in any environment ([one report of lost work](https://github.com/anthropics/claude-code/issues/34327)).
+  - `[R-REUSE]`: search before creating; a replacement removes what it replaces ([duplication trend](https://www.gitclear.com/write_only_mode_ai_research), vendor data).
+  - `[R-DEPS]`: confirm, pin and name every new dependency ([invented packages](https://arxiv.org/html/2406.10279v1)).
+  - `[R-RESULT]`: a run is reported as command + passed / failed / skipped / flaky / not run; zero tests executed is not a pass.
+- `AGENTS.md` §0.2 QA: `[R-FLAKY]`: a pass on retry is flaky, not passed. In [Chromium](https://arxiv.org/html/2302.10594) more than a third of regression faults were triggered by tests that were flaky at some point.
+- `AGENTS.md` §0.3 DEV: `[R-ERRPATH]`: no swallowed errors or silent defaults; a changed handler has a test of its error path ([study](https://arxiv.org/abs/2612.02421)).
+- `guards/ask-destructive.js`: Claude Code hook that makes the agent ask before commands that lose work or data.
+- `guards/check-tests.js`: lists existing tests changed, deleted or skipped; warning by default, `--strict` to fail. `pre-commit` runs it when present.
+- `check:projects` reports an outdated guard; a missing one is fine.
+- README: section explaining every rule, kept in step with the template by a test.
+- 10 tests (57 in all).
+
+### Changed
+- `[R-TDD]` asks for the outcome (test seen failing for a fix, acceptance criteria, error and denied paths, tests of the touched code) instead of the ritual. In a [small study](https://arxiv.org/html/2603.17973v2) a TDD-only prompt raised regressions, and naming the related tests lowered them. 'Then refactor' left: it contradicted `[R-DELTA]`.
+- `[R-GATES]`: green on the final diff, reported as `[R-RESULT]`; CI runs the same commands.
+- `[R-REAL]`: the real system gives selectors, shape and timing; the expected result comes from the requirement. In [three Python projects](https://arxiv.org/abs/2610.11835) 8% to 17% of LLM-generated regression tests enforced an injected fault and 2.4% to 4.8% revealed it.
+- `[R-AFP]`: the main assertion is seen failing once before sign-off, and checks the effect, not only the message.
+- `[R-TIMELESS]`: also independent of order, with shared state reset before the test ([Python study](https://arxiv.org/pdf/2101.09077): 59% of flaky tests were order-dependent). `[R-DATA]` moved into its row.
+- `[R-SEL]`: a healed locator must be the same element; the hierarchy is the project's own. `[R-SCOPE]`: a change to a shared file also runs its dependents. `[R-TRIAGE]`: each test states its risk. `[R-FINDING]`: a known defect asserts the required behavior as an expected failure. `[R-MOCK]` (§3.3) starts with three rules.
+- `[R-COUNT]`: one per test case, `Examples` rows and parametrized cases included (it was static blocks only, which most projects had already overridden).
+- `[R-ENV]`: an applied migration is never edited.
+- `[R-TESTID]`, `[R-UISTD]`, `[R-QACHECK]`: marked *(delete if …)* for projects with no UI or no environment shared with QA.
+
+### Removed
+- The `[R-ONLY]` row of §0.2 (already in §0 and §1.6); `[R-TEST-ID]` and `[R-WHO]` share one row.
+- The `[R-ARCH]` row of §0.3: the Reading map already has that trigger and `[R-PLAN]` is in §0. §3.7 stays.
+
+### Upgrading from 2.5.x
+- Copy `lint-agents.js`, `skills/` and `guards/`; set the header to v2.6.0.
+- Merge the five new §0 rows (both profiles) and the changes of your profile (§0.2 QA, §0.3 DEV).
+- `[R-COUNT]`: if the project counted static blocks only and has `Examples` or parametrized cases, recount. Skip a rule the project already has under another anchor.
+- Delete the *(delete if …)* rows that do not apply.
+- Optional: install the guards (README, Getting Started, step 4).
+
 ## [2.5.0] — 2026-12-21
 
 Found when auditing the 7 projects changed in two days: three headers still said v2.3.0 with the 2.4.0 linter in place, three projects had stayed behind unnoticed, two `ROADMAP.md` headers were 4 and 7 days older than their `LOGS.md`, two backlog items waited for test results that had already arrived, a session row outlived its commit and three repositories never ran the lint on CI. The 2.4.0 lint passed on almost all of it.
