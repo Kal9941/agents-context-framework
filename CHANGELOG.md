@@ -4,6 +4,32 @@ All notable changes to the Agents Context Framework templates. Versions follow [
 
 Each project records the template version it came from in the header of `.agents/AGENTS.md` (`ACF template: vX.Y.Z`). To upgrade, read every entry above that version.
 
+## [2.5.0] — 2026-12-21
+
+Found when auditing the 7 projects changed in two days: three headers still said v2.3.0 with the 2.4.0 linter in place, three projects had stayed behind unnoticed, two `ROADMAP.md` headers were 4 and 7 days older than their `LOGS.md`, two backlog items waited for test results that had already arrived, a session row outlived its commit and three repositories never ran the lint on CI. The 2.4.0 lint passed on almost all of it.
+
+### Added
+- `AGENTS.md` §0 `[R-FRESH]`: no fact outlives its source; §0.1: how to upgrade a project.
+- `lint-agents.js` fails when:
+  - the ACF version in the `AGENTS.md` header is missing or is not the linter's own (`ACF_VERSION`);
+  - the `ROADMAP.md` `Updated` date is older than the newest `LOGS.md` entry;
+  - a `ROADMAP.md` §4 session row lists only files with nothing left to commit (needs git; not checked when `CI` is set);
+  - the `ROADMAP.md` hot part waits for (`waits for`, `aguarda`, `espera`) a request that is closed or in no queue any more;
+  - `AGENTS.md` lacks an anchor the session skills cite (`R-DOC`, `R-SYNC`, `R-DIAG`, `R-ONLY`, `R-COUNT`, `R-SKILL`);
+  - the repository has GitHub workflows and none runs the docs lint.
+- `npm run check:projects [-- <folder>]`: read-only check of every project next to the framework: linter and skill copies, and the current linter's result.
+- 15 tests (47 in all).
+
+### Changed
+- `pre-commit`: the session row leaves in the commit that carries its files. Deleting it afterwards left the row in the repository until the next commit.
+- `lint-agents.js`: the queue summary of a request in **another** repository must match only its outcome (closed, blocked). Requiring the exact status turned this repository red whenever the other one moved a request from `open` to `in triage`.
+- `update-context`: new step 2b checks the status and the backlog against `LOGS.md`.
+
+### Upgrading from 2.4.x
+- Copy `lint-agents.js` and `skills/` again, add the `[R-FRESH]` row to `AGENTS.md` §0 and set the header to v2.5.0.
+- Run the lint and fix what it lists. A project whose rule has another name adds the ACF anchor next to it (e.g. `[R-WIP]` (= `[R-ONLY]`)).
+- Add a CI step: `node .agents/lint-agents.js` (Node only, no install).
+
 ## [2.4.0] — 2026-12-20
 
 Found on the three `jogo-forca` repositories: 7 closed and acknowledged requests left in a queue for up to 6 days, 3 test results never acknowledged, a hot queue summary that still said "open" for requests already passed, `ROADMAP.md` sections the generic skills cite by the wrong number, and a skill path that did not exist. The rules were written down; nothing enforced them.

@@ -232,3 +232,126 @@ test('the template note that mentions the ROADMAP map does not count as a map', 
   assert.strictEqual(r.code, 1);
   assert.match(r.out, /declare a `\*\*ROADMAP map:\*\*` line/);
 });
+
+// --- Drift between docs, tools and code (v2.5.0) ---
+
+const VERSION = require('../package.json').version;
+const localEnv = { ...process.env };
+delete localEnv.CI;
+const git = (cwd, ...a) => {
+  const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.autocrlf=false', ...a], { cwd, encoding: 'utf8' });
+  assert.strictEqual(r.status, 0, r.stderr);
+};
+/** Lints as a developer machine does (no CI variable), or with `env` on top. */
+function lintLocal(dir, env = {}) {
+  const r = spawnSync(process.execPath, [LINT, dir], { encoding: 'utf8', env: { ...localEnv, ...env } });
+  return { code: r.status, out: r.stdout + r.stderr };
+}
+const updated = (date) => (t) => t.replace('**Updated:** X', `**Updated:** ${date}`);
+const sessionRow = (files) => (t) => t.replace('| | | | |', `| s1 | 2026-12-21 | ${files} | something |`);
+/** Turns the fixture into a git repository with everything committed, plus `src/a.js`. */
+function commitAll(dir) {
+  const root = path.dirname(dir);
+  fs.mkdirSync(path.join(root, 'src'));
+  fs.writeFileSync(path.join(root, 'src', 'a.js'), '1\n');
+  git(root, 'init', '-q');
+  git(root, 'add', '-A');
+  git(root, 'commit', '-qm', 'x');
+  return root;
+}
+
+test('package.json, the linter and the AGENTS.md template carry the same version', () => {
+  const r = lint(TEMPLATES, '--template');
+  assert.strictEqual(r.code, 0, r.out);
+  assert.match(fs.readFileSync(LINT, 'utf8'), new RegExp(`ACF_VERSION = '${VERSION.replace(/\./g, '\\.')}'`));
+});
+
+test('AGENTS.md header with another ACF version is flagged (English and pt-BR header)', () => {
+  for (const label of ['ACF template:', 'Template ACF:']) {
+    const r = lint(project({ 'AGENTS.md': (t) => t.replace(/\*\*ACF template:\*\* v[\d.]+/, `**${label}** v2.3.0`) }));
+    assert.strictEqual(r.code, 1);
+    assert.match(r.out, /AGENTS\.md:3 — the header says ACF v2\.3\.0, but this linter is v/);
+  }
+});
+
+test('AGENTS.md without an ACF version in the header is flagged', () => {
+  const r = lint(project({ 'AGENTS.md': (t) => t.replace(/\*\*ACF template:\*\* v[\d.]+/, '') }));
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /AGENTS\.md — no `\*\*ACF template:\*\* vX\.Y\.Z` in the header/);
+});
+
+test('ROADMAP.md header older than the newest LOGS.md entry is flagged', () => {
+  const logs = addToLogs(1, '- 2026-12-21 (s) · a · — · ok');
+  const r = lint(project({ 'ROADMAP.md': updated('2026-12-17'), 'LOGS.md': logs }));
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /ROADMAP\.md:3 — updated 2026-12-17, but LOGS\.md has an entry of 2026-12-21/);
+  const ok = lint(project({ 'ROADMAP.md': updated('2026-12-21'), 'LOGS.md': logs }));
+  assert.strictEqual(ok.code, 0, ok.out);
+});
+
+test('session row whose files are all committed is flagged', () => {
+  const dir = project({ 'ROADMAP.md': sessionRow('`src/a.js`') });
+  commitAll(dir);
+  const r = lintLocal(dir);
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /ROADMAP\.md:\d+ — session row `s1` lists files with nothing left to commit/);
+});
+
+test('session row with a file still uncommitted passes (path, folder and bare name)', () => {
+  for (const files of ['`src/a.js`', '`src/`', '`a.js`, `src/other.js`']) {
+    const dir = project({ 'ROADMAP.md': sessionRow(files) });
+    fs.writeFileSync(path.join(commitAll(dir), 'src', 'a.js'), '2\n');
+    const r = lintLocal(dir);
+    assert.strictEqual(r.code, 0, files + r.out);
+  }
+});
+
+test('session rows are not checked on CI (the checkout is always clean)', () => {
+  const dir = project({ 'ROADMAP.md': sessionRow('`src/a.js`') });
+  commitAll(dir);
+  const r = lintLocal(dir, { CI: 'true' });
+  assert.strictEqual(r.code, 0, r.out);
+});
+
+test('backlog text that waits for a request already closed or archived is flagged', () => {
+  const row = (t) => t.replace('| (no items) | | | |', '| P1-02 | Ranking | built, waits for `T-021` | §5 |\n| P1-03 | Level | waits for `T-022` | §5 |\n| P1-04 | Card | waits for `T-023` | §5 |');
+  const dir = project({ 'ROADMAP.md': row });
+  const rel = sibling(dir, 'suite', block('T-022', 'passed on 2026-12-18', '2026-12-18'), block('T-023', 'in triage'));
+  fs.appendFileSync(path.join(dir, 'AGENTS.md'), `\n- Specs: "results|${rel}|T|passed,failed"\n`);
+  const r = lint(dir);
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /ROADMAP\.md:\d+ — waits for `T-021`, which is in no queue any more/);
+  assert.match(r.out, /ROADMAP\.md:\d+ — waits for `T-022`, which is already closed \(passed\)/);
+  assert.doesNotMatch(r.out, /T-023/);
+});
+
+test('summary of a request in another repository may lag between pending statuses, not on the outcome', () => {
+  const summary = (t) => t.replace('## 1. Status\n', '## 1. Status\n- **Queues:** `T-001` open · `T-002` open · `T-003` open\n');
+  const dir = project({ 'ROADMAP.md': summary });
+  const rel = sibling(dir, 'suite', block('T-001', 'in triage'), block('T-002', 'blocked: no APK'), block('T-003', 'passed on 2026-12-18', '2026-12-18'));
+  fs.appendFileSync(path.join(dir, 'AGENTS.md'), `\n- Specs: "results|${rel}|T|passed,failed,blocked"\n`);
+  const r = lint(dir);
+  assert.strictEqual(r.code, 1);
+  assert.doesNotMatch(r.out, /T-001/);
+  assert.match(r.out, /`T-002` is open, but its block .* says blocked/);
+  assert.match(r.out, /`T-003` is open, but its block .* says passed/);
+});
+
+test('an anchor the skills depend on missing from AGENTS.md is flagged', () => {
+  const r = lint(project({ 'AGENTS.md': (t) => t.replace(/R-COUNT/g, 'R-OTHER') }));
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /AGENTS\.md — rule `\[R-COUNT\]` is missing/);
+});
+
+test('GitHub workflows that never run the docs lint are flagged', () => {
+  const dir = project();
+  const wf = path.join(dir, '..', '.github', 'workflows');
+  fs.mkdirSync(wf, { recursive: true });
+  fs.writeFileSync(path.join(wf, 'ci.yml'), 'steps:\n  - run: npm test\n');
+  const r = lint(dir);
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /\.github\/workflows — no workflow runs the docs lint/);
+  fs.writeFileSync(path.join(wf, 'docs.yaml'), 'steps:\n  - run: node .agents/lint-agents.js\n');
+  const ok = lint(dir);
+  assert.strictEqual(ok.code, 0, ok.out);
+});
