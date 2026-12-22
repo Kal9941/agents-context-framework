@@ -23,7 +23,7 @@
 ---
 
 ## 4. Uncommitted Changes per Session (multi-session coordination, `AGENTS.md` `[R-MULTI]`)
-> When a file is done in the turn, register it here (BEFORE releasing the lock, if the project uses locks — `AGENTS.md` `[R-SKILL]`). Before preparing a commit, read this table and the active locks, if any. Once the commit is out, delete the rows it covers.
+> When a file is done in the turn, register it here (BEFORE releasing the lock, if the project uses locks — `AGENTS.md` `[R-SKILL]`). Before preparing a commit, read this table and the active locks, if any. Delete a row in the same commit that carries its files; the docs lint fails on a row with nothing left to commit (`[R-FRESH]`).
 
 | Session | When (ISO) | Files | Summary |
 |---|---|---|---|
@@ -44,5 +44,5 @@
 
 ## 6. Request queues (optional — only when the project exchanges requests with other repositories, `AGENTS.md` `[R-QUEUE]`)
 > One `### <prefix>-NNN` queue per direction (e.g. `F-NNN` from the app, `S-NNN` from the suite). Only **open** requests live here (`open`, `in triage`, `in progress`, `blocked`): read them with `Grep "Status:\*\* (open|in triage|in progress|blocked)"`, never the whole section. A closed request stays until the requester adds `- **Ack:** YYYY-MM-DD` to it (its watcher must see the closing status); then the owner of this file moves it to `LOGS.md` §1 as 1 line.
-> The watcher reports an acknowledged block as `acked`, and the docs lint fails while it stays here. §1 of this file lists only open or unacknowledged requests, with the status each block has.
+> The watcher reports an acknowledged block as `acked`, and the docs lint fails while it stays here. §1 of this file lists only open or unacknowledged requests, with the status each block has (for a queue in another repository, only the outcome must match: closed or blocked).
 > Entry: `- **ID:** \`X-NNN\`` · `- **Date / origin:**` · `- **Request:**` (sub-items for long text, lines ≤ 600 characters) · `- **Status:**` · `- **Ack:**` (by the requester).
