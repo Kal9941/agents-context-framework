@@ -4,6 +4,25 @@ All notable changes to the Agents Context Framework templates. Versions follow [
 
 Each project records the template version it came from in the header of `.agents/AGENTS.md` (`ACF template: vX.Y.Z`). To upgrade, read every entry above that version.
 
+## [2.8.0] — 2026-12-22
+
+Found when committing one change to 7 projects: some committed straight to the main branch, some opened a PR the agent merged, some a PR the operator merged, on `master` or `main`. The template left the whole policy to each project.
+
+### Added
+- `AGENTS.md` §6.3 `**Merge policy:**`: `auto-on-green`, `manual` or the operator's own rule. `init-project-context` asks once, on the first start of the project, and records the answer; `pre-commit` follows it. With `auto-on-green`, a PR with no CI check still waits for the operator.
+- `guards/check-commits.js`: fails on a commit or PR title that is not a Conventional Commit and on an AI attribution.
+- `lint-agents.js` fails when `AGENTS.md` has no `**Merge policy:**` line (pt-BR: `**Política de merge:**`).
+- 5 tests (70 in all).
+
+### Changed
+- `AGENTS.md` §6.3 has a default branch policy instead of the `{{BRANCH_POLICY}}` placeholder: `main` changes only through a PR, a large feature gets its own feature branch, everything else a short one; squash merge, branch deleted.
+- `[R-COMMITOK]`: the approval of a commit covers push, PR and merge, unless the merge policy is `manual`.
+
+### Upgrading from 2.7.x
+- Copy `lint-agents.js`, `skills/` and `guards/`; set the header to v2.8.0.
+- Replace the branch policy of §6.3 with the template's lines, or keep the project's own, and add the `**Merge policy:**` line (`init-project-context` asks for it).
+- Optional: run `check-commits.js` on pull requests (README, Getting Started, step 4), and in the GitHub settings allow only squash merges, with the PR title as the commit title.
+
 ## [2.7.0] — 2026-12-22
 
 The `ask-destructive.js` hook stopped the agent too often. Replaying the shell commands of the local session history through it showed that most prompts were for temporary folders, a local database reset or text that only mentioned a command. On the commands of the two busiest days, prompts fell from 50 to 16. Reading the queue rules side by side also turned up three contradictions.
