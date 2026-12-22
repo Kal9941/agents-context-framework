@@ -212,3 +212,39 @@ test('check-tests reports an unknown base instead of passing', () => {
   assert.strictEqual(res.code, 2);
   assert.match(res.out, /base "no-such-ref" not found/);
 });
+
+/** Branch `feat` with one commit per message on top of `main`; runs check-commits against main. */
+function commits(messages, env = {}, ...flags) {
+  const r = repo();
+  r.git('switch', '-qc', 'feat');
+  for (const m of messages) r.git('commit', '-q', '--allow-empty', '-m', m);
+  const res = spawnSync(process.execPath, [path.join(GUARDS, 'check-commits.js'), 'main', ...flags], { cwd: r.dir, encoding: 'utf8', env: { ...process.env, PR_TITLE: '', PR_BODY: '', ...env } });
+  return { code: res.status, out: res.stdout + res.stderr };
+}
+
+test('check-commits accepts Conventional Commits', () => {
+  const r = commits(['feat(api): add transfers', 'fix!: drop the old field', 'docs(agents): adopt ACF v2.8.0\n\n- body', 'Revert "feat: x"'], { PR_TITLE: 'feat: transfers' });
+  assert.strictEqual(r.code, 0, r.out);
+});
+
+test('check-commits fails on a header that is not conventional, in a commit or in the PR title', () => {
+  const r = commits(['update stuff', 'Feat: capital type', 'feat: ok'], { PR_TITLE: 'My changes' });
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /"update stuff"/);
+  assert.match(r.out, /"Feat: capital type"/);
+  assert.match(r.out, /PR title.*"My changes"/);
+  assert.doesNotMatch(r.out, /"feat: ok"/);
+});
+
+test('check-commits fails on an AI attribution, unless the project allows it', () => {
+  const messages = ['feat: a\n\nCo-Authored-By: Claude <noreply@anthropic.com>', 'docs: b\n\nClaude-Session: https://claude.ai/code/x', 'docs: explain how Claude reads the files'];
+  const r = commits(messages, { PR_BODY: 'text\n\nGenerated with [Claude Code](https://claude.com)' });
+  assert.strictEqual(r.code, 1);
+  assert.strictEqual(r.out.match(/AI attribution/g).length, 3, r.out);
+  assert.strictEqual(commits(messages, {}, '--allow-attribution').code, 0);
+});
+
+test('check-commits reports an unknown base instead of passing', () => {
+  const res = spawnSync(process.execPath, [path.join(GUARDS, 'check-commits.js'), 'no-such-ref'], { cwd: repo().dir, encoding: 'utf8' });
+  assert.strictEqual(res.status, 2);
+});

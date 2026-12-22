@@ -197,6 +197,15 @@ test('the templates give one filter for the open requests, blocked included', ()
   assert.strictEqual(filter('ROADMAP.md'), filter('AGENTS.md'));
 });
 
+test('a project without a merge policy is flagged; the pt-BR name is accepted', () => {
+  const without = (t) => t.replace(/^- \*\*Merge policy:\*\*.*\n/m, '');
+  assert.match(lint(project({ 'AGENTS.md': without })).out, /AGENTS\.md — no `\*\*Merge policy:\*\*` line/);
+  const empty = lint(project({ 'AGENTS.md': (t) => t.replace(/^- \*\*Merge policy:\*\*.*$/m, '- **Merge policy:**') }));
+  assert.match(empty.out, /no `\*\*Merge policy:\*\*` line/);
+  const pt = lint(project({ 'AGENTS.md': (t) => without(t) + '\n- **Política de merge:** `manual`\n' }));
+  assert.strictEqual(pt.code, 0, pt.out);
+});
+
 test('a closed result of a request this repository opened needs its Ack', () => {
   const dir = project();
   const rel = sibling(dir, 'suite', block('T-001', 'passed on 2026-12-18'), block('T-002', 'passed partially: 1, 2', '2026-12-18'),

@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · {{PROJECT}}
 
-> **Updated:** {{DATE}} · **ACF template:** v2.7.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** {{DATE}} · **ACF template:** v2.8.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 
@@ -53,7 +53,7 @@ Operational discipline checklist, valid for **every** turn.
 | Operator asks for status or a checklist | `[R-CHECKLIST]`: re-read `ROADMAP.md` (and the queues) on disk, never answer from conversation memory |
 | Closing the turn | `[R-SYNC]`: docs synced in the same turn; summary of what was touched (`[R-TOUCHED]`) |
 | Writing a comment, commit or doc | `[R-COMMENT]`: {{LANGUAGE}}; `[R-COMMIT]`: Conventional Commits, {{COMMIT_ATTRIBUTION}} |
-| Any `git commit` or push | `[R-COMMITOK]`: only with the operator's express approval for that commit; branch/push policy in §6.3 |
+| Any `git commit` or push | `[R-COMMITOK]`: only with the operator's express approval for that commit; branch, PR and merge follow the policy in §6.3 (the approval covers the whole path, merge included, unless the policy is `manual`) |
 | Before every commit | `[R-PRIVATE]`: no secret, local config, personal data or dump tracked or staged (run the project's privacy check if it has one, §6.3) |
 
 ### 0.1 Maintaining this knowledge base `[R-DOC]`
@@ -63,7 +63,7 @@ Operational discipline checklist, valid for **every** turn.
 - **Short lines:** the agent reads line by line. `{{LINT_CMD}}` (`.agents/lint-agents.js`, called by the `pre-commit` skill) fails on a line over the ceiling, hot part (marker + `[HOT]`) over the per-file ceiling, missing marker, duplicated section numbering, an unfilled `{{...}}` placeholder, queue drift (`[R-QUEUE]`), a `ROADMAP.md` renumbered without a `**ROADMAP map:**` line, a skill folder quoted here that does not exist, or drift (`[R-FRESH]`). It runs locally before each commit **and** in a CI workflow.
 - **Profiles:** §0 holds the rules of every project; the `<!-- QA -->` blocks (§0.2, §3.3–§3.6) are for test suites, the `<!-- DEV -->` blocks (§0.3, §3.7) for code that ships (app, API, database). A project that is both keeps both; otherwise delete the blocks that do not apply, along with their Map rows. Inside a block, delete the rows marked *(delete if …)* when the condition holds; put them back when it changes.
 - **`LOGS.md`:** §1 = one dated line per event (validation, sign-off, closed request, fix or rule change outside the backlog); §2 = only delivered backlog items, ≤ 3 lines each; §3 = undated or pre-ACF history. Newest first; the lint checks dates, order, size and that a delivered item left the backlog table.
-- **Guards:** `guards/ask-destructive.js` (`[R-DESTRUCT]`, Claude Code hook) and `guards/check-tests.js` (`[R-TESTGUARD]`, CI and `pre-commit`) back two rules that prose alone does not hold; how to install is in each file's header.
+- **Guards:** `guards/ask-destructive.js` (`[R-DESTRUCT]`, Claude Code hook) and `guards/check-tests.js` (`[R-TESTGUARD]`, CI and `pre-commit`) and `guards/check-commits.js` (`[R-COMMIT]`, CI) back three rules that prose alone does not hold; how to install is in each file's header.
 - **Upgrading ACF:** read the `CHANGELOG.md` entries above this file's version, copy `lint-agents.js`, `skills/` and `guards/`, then change the version in this header, all in the same commit. In the framework repository, `npm run check:projects` lists every project that is behind.
 - Generic tool names (Grep, Read, Bash, `node`), never those of a specific IDE.
 
@@ -207,7 +207,10 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 
 ### 6.3 `pre-commit` (cold: read by the skill itself)
 - Environment flags required at commit time: {{COMMIT_FLAGS}}.
-- Branch/PR policy: {{BRANCH_POLICY}}.
+- **Branches:** the main branch is `main` and changes only through a pull request. A large feature (several items or sessions) gets one feature branch that collects the work; everything else is a short branch and its PR at once. Names: `<type>/<short-name>`.
+- **Merge policy:** {{MERGE_POLICY}}
+  - Values: `auto-on-green` (the agent merges when CI is green; a PR with no CI check waits for the operator) · `manual` (the operator always merges) · the operator's own rule, in one sentence. Asked once, by `init-project-context`.
+- **Merge:** squash, with the PR title as the commit title, and the branch is deleted. Never merge a red PR, one in conflict or one with a pending review or question.
 - Message: Conventional Commits, {{LANGUAGE}}, {{COMMIT_ATTRIBUTION}}; single quotes inside the message.
 - Blocking checks: `{{LINT_CMD}}` green; {{EXTRA_CHECKS}}.
 
