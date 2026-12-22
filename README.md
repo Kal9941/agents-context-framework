@@ -1,7 +1,7 @@
 # 🤖 Agents Context Framework (ACF) — Persistent Memory & Governance for AI Coding Agents
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/agents-context-framework/ci.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml)
-![Templates](https://img.shields.io/badge/Templates-v2.6.0-blueviolet?style=for-the-badge)
+![Templates](https://img.shields.io/badge/Templates-v2.7.0-blueviolet?style=for-the-badge)
 ![Node.js](https://img.shields.io/badge/Linter-Node%2018%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 [![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2090%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
@@ -18,7 +18,7 @@
 | **Rules that stay citable** | Stable anchors (`[R-*]` rules, `[F-*]` flows) instead of item numbers | Citations survive sections being added or reordered |
 | **Decisions that stick** | Append-only `LOGS.md`, read by Grep before creating or restoring anything | Removed tests and superseded patterns are not reintroduced by a later session |
 | **Diagnostic discipline** | `[R-DIAG]` circuit breaker: 2 attempts on the same cause, 3 fixes on the same target | The agent stops and asks instead of retrying blindly |
-| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog, request-queue drift (acknowledged requests not archived, results left without `Ack`, stale queue summary), `ROADMAP.md` renumbered without a map, missing skill folders, drift (`[R-FRESH]`: stale status, version, session rows) | Covered by 38 tests (plus 5 for the queue watcher, 5 for the project checker, 8 for the guards and 1 for this README); runs in CI on every push and pull request |
+| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog, request-queue drift (acknowledged requests not archived, results left without `Ack`, stale queue summary), `ROADMAP.md` renumbered without a map, missing skill folders, drift (`[R-FRESH]`: stale status, version, session rows) | Covered by 40 tests (plus 6 for the queue watcher, 5 for the project checker, 13 for the guards and 1 for this README); runs in CI on every push and pull request |
 | **Guards** | `ask-destructive.js` (hook: the agent asks before commands that lose work or data) and `check-tests.js` (CI: lists existing tests changed, deleted or skipped) | Two rules written instructions alone do not hold: `[R-DESTRUCT]` and `[R-TESTGUARD]` |
 | **Session lifecycle** | `init-project-context` → work → `update-context` → `pre-commit` | Each session starts from the same rules and ends with memory, backlog and history in sync |
 | **Multi-repository work** | Request queues in each `ROADMAP.md` + the `request-monitor` skill (shell watcher, `Ack` before archiving) | App, backend and test-suite sessions exchange requests without the operator relaying them |
@@ -125,7 +125,7 @@ A summary of the always-check lists in [`templates/AGENTS.md`](templates/AGENTS.
 | `[R-COUNT]` | One canonical number: one per test case, never per browser or device. | Inflated or conflicting counts. |
 | `[R-RESULT]` | A run is reported as command + passed / failed / skipped / flaky / not run. | "All green" when nothing ran. |
 | `[R-TESTGUARD]` | An existing test changes only for a stated reason. Backed by [`check-tests.js`](templates/guards/check-tests.js). | Tests bent until they pass. |
-| `[R-DESTRUCT]` | Destructive operations need an OK for that exact target. Backed by [`ask-destructive.js`](templates/guards/ask-destructive.js). | Lost work or data. |
+| `[R-DESTRUCT]` | Destructive operations need an OK for that exact target, unless nothing is lost (temporary folders, build output, a local database rebuilt from migrations). Backed by [`ask-destructive.js`](templates/guards/ask-destructive.js). | Lost work or data. |
 | `[R-REUSE]` | Search for an existing function, page object or step before creating one. | Duplicated code. |
 | `[R-DEPS]` | Confirm a new dependency in the official registry, pin it, name it. | Invented, malicious or needless packages. |
 | `[R-DIAG]` | 2 attempts on the same cause or 3 fixes on the same target, then stop and ask. | Endless blind retries. |
@@ -239,9 +239,9 @@ graph LR
 
 **How it works**
 1. A repository that needs something from another one opens a block in the **receiver's** queue at once (`[R-REQOUT]`): `- **ID:**`, `- **Date / origin:**`, `- **Request:**`, `- **Status:** open`. A DEV change that needs live validation ships an identified build together with a test request (`[R-HANDOFF]`).
-2. Each repository's `request-monitor` polls the queues every few seconds with [`watch-queues.sh`](templates/skills/request-monitor/watch-queues.sh). It reports new `open` requests to the receiver and new closing statuses (`done`, `refused`, `passed`, `failed`, `blocked`) to the requester. The script reads only the `ID`/`Status` lines, so the watch costs no tokens until something changes.
+2. Each repository's `request-monitor` polls the queues every few seconds with [`watch-queues.sh`](templates/skills/request-monitor/watch-queues.sh). It reports new `open` requests to the receiver and new results (`done`, `refused`, `passed`, `failed`, or `blocked`, which is still pending) to the requester. The script reads only the `ID`/`Status` lines, so the watch costs no tokens until something changes.
 3. The receiver triages: it handles the request on its own when no operator decision is needed, and otherwise asks and records the question in the block. Then it closes the request with the result and what was **not** validated.
-4. The requester acts on the result and writes `- **Ack:** YYYY-MM-DD` in the block. Only then does the owner archive the request as one line in `LOGS.md` §1. Archiving earlier would hide the closing status from the requester's watcher.
+4. The requester acts on the closing result and writes `- **Ack:** YYYY-MM-DD` in the block (without the date it does not count, and a `blocked` request gets none). Only then does the owner archive the request as one line in `LOGS.md` §1. Archiving earlier would hide the closing status from the requester's watcher.
 5. Every session reads the queues by `Grep` on the open statuses (`[R-QUEUE]`), never the whole section. Closed history lives in `LOGS.md`, so the startup context stays small as the projects age.
 6. **Enforced, not just documented:** the watcher reports an acknowledged block as `acked`, so the owner's monitor archives it at once and the requester stops seeing it. `lint-agents.js` fails the owner's commit while an acknowledged request is still in its queue, fails the requester's commit while one of its results (read through the `Specs:` line of `AGENTS.md` §6.4, when the sibling repository is checked out next to it) has no `Ack`, and fails when the queue summary in the hot part disagrees with the blocks.
 
@@ -262,15 +262,15 @@ graph LR
 
 ### Linter self-tests
 
-[`test/watch-queues.test.js`](test/watch-queues.test.js): 5 tests pin the queue watcher (filter by prefix and status, multi-word statuses, pt-BR queues, `acked` blocks, malformed spec).
+[`test/watch-queues.test.js`](test/watch-queues.test.js): 6 tests pin the queue watcher (filter by prefix and status, multi-word statuses, pt-BR queues, `acked` blocks, undated `Ack`, malformed spec).
 
 [`test/check-projects.test.js`](test/check-projects.test.js): 5 tests pin the project checker (current copies, outdated copies, optional guards, linter location, lint problems).
 
-[`test/guards.test.js`](test/guards.test.js): 8 tests pin the guards (destructive and everyday commands, changed, deleted, skipped and renamed tests, unknown base).
+[`test/guards.test.js`](test/guards.test.js): 13 tests pin the guards (destructive and everyday commands, temporary folders, text that only mentions a command, local and remote databases, changed, deleted, skipped and renamed tests, unknown base).
 
 [`test/readme.test.js`](test/readme.test.js): 1 test keeps [the rules section](#-the-rules-one-by-one) in step with the template.
 
-[`test/lint-agents.test.js`](test/lint-agents.test.js): 38 tests pin the linter's checks (marker, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings, `LOGS.md` dates/order/size, delivered items still in the backlog, request queues and their summary, `ROADMAP map`, skill paths, version header, status freshness, leftover session rows, required anchors, lint on CI). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
+[`test/lint-agents.test.js`](test/lint-agents.test.js): 40 tests pin the linter's checks (marker, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings, `LOGS.md` dates/order/size, delivered items still in the backlog, request queues and their summary, `ROADMAP map`, skill paths, version header, status freshness, leftover session rows, required anchors, lint on CI). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
 
 ### 🌟 Production implementations
 
@@ -330,7 +330,7 @@ The linter validates:
 - No drift (`[R-FRESH]`): version header, `ROADMAP.md` older than `LOGS.md`, session rows already committed, missing anchors, no CI step running the lint.
 
 ### 4. Install the guards (optional, recommended)
-- **Destructive commands** (`[R-DESTRUCT]`), Claude Code, in `.claude/settings.json`. The agent stops and asks before `git reset --hard`, force-push, `rm -r`, `DROP TABLE` and similar:
+- **Destructive commands** (`[R-DESTRUCT]`), Claude Code, in `.claude/settings.json`. The agent stops and asks before `git reset --hard`, force-push, `rm -r`, `DROP TABLE` and similar, but not for temporary folders, build output, a local `supabase db reset` or text that only mentions a command:
   ```json
   {
     "hooks": {

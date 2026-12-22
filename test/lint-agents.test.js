@@ -183,6 +183,20 @@ test('Ack on a request that is not closed is flagged', () => {
   assert.match(r.out, /`F-001` has an Ack but is not closed \(in-triage\)/);
 });
 
+test('an Ack without a date does not count as an acknowledgement', () => {
+  const dir = project({ 'ROADMAP.md': queue(block('F-001', 'open', ' '), block('F-002', 'done on 2026-12-18', '(by the requester)')) });
+  assert.strictEqual(lint(dir).code, 0, lint(dir).out);
+  const rel = sibling(dir, 'suite', block('T-001', 'passed on 2026-12-18', ' '));
+  fs.appendFileSync(path.join(dir, 'AGENTS.md'), `\n- Specs: "results|${rel}|T|passed,failed"\n`);
+  assert.match(lint(dir).out, /`T-001` \(opened by this repository\) is closed \(passed\) with no Ack/);
+});
+
+test('the templates give one filter for the open requests, blocked included', () => {
+  const filter = (f) => fs.readFileSync(path.join(TEMPLATES, f), 'utf8').replace(/\\\|/g, '|').match(/Status:\\\*\\\* (\([^)]*\))/)[1];
+  assert.strictEqual(filter('AGENTS.md'), '(open|in triage|in progress|blocked)');
+  assert.strictEqual(filter('ROADMAP.md'), filter('AGENTS.md'));
+});
+
 test('a closed result of a request this repository opened needs its Ack', () => {
   const dir = project();
   const rel = sibling(dir, 'suite', block('T-001', 'passed on 2026-12-18'), block('T-002', 'passed partially: 1, 2', '2026-12-18'),
