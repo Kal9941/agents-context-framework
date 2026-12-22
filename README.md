@@ -74,6 +74,31 @@ graph TD
 * **Hot Zone (Above `<!-- end-hot -->`):** Ingested automatically at session boot. Contains only immutable operational checklists, stable anchor rules (`[R-*]`), active backlog items, and master lookup tables. A cold section whose heading ends with `[HOT]` (e.g. the inventory index) is also loaded at boot.
 * **Cold Zone (Below the marker):** In-depth documentation, line-by-line test inventories (`L:`), and historical changelogs. The agent only reads specific cold subsections on-demand using targeted searches (`Grep`) guided by the **Reading Map**.
 
+### How a cold section is opened
+
+At the top of `AGENTS.md` and `PROJECT_CONTEXT.md`, in the hot zone, the **Reading Map** lists the cold sections. Its "Read when" column is the trigger: **no trigger, no read**. Three rows of the [`AGENTS.md` template](templates/AGENTS.md):
+
+| Section (cold) | What it answers | Read when |
+| :--- | :--- | :--- |
+| §2.3 Failure signatures | what each recurring message/symptom means | `[F-FAIL]`, with the failure log at hand |
+| §3.3 `[R-MOCK]` | lessons on mocks, intercepts, timing | before writing or changing any mock; `[F-FAIL]` on assertion/timeout |
+| §7 `[R-README]` | public README standard | before editing `README.md`; a test count, tool version or CI change |
+
+For a task that changes a mock, the agent:
+
+1. finds the trigger in the Map: §3.3;
+2. locates the heading with `Grep '^### 3.3'`;
+3. reads from that line to the next heading, and nothing else.
+
+| Policy | Rule |
+| :--- | :--- |
+| **Always opened** | The contract of a route or interface (`PROJECT_CONTEXT.md` §8), before writing against it. The topic's sections, before creating or changing a test or feature, plus a `Grep` in `LOGS.md` for something removed on purpose (`[F-CREATE]`). The sections the Map ties to a symptom, before proposing a fix (`[F-FAIL]`). |
+| **Never read at startup** | Cold sections without `[HOT]`, `LOGS.md`, line-by-line inventories and whole request queues. |
+| **Opened by search, not by the Map** | A backlog item by its ID (`Grep "#### P1-01"` in `ROADMAP.md`), history by issue or PR number in `LOGS.md`, open requests by status. |
+| **Where a new lesson goes** | Into the cold section of its topic, never into the hot zone. A topic with no section gets the section **and** its row in the Map. |
+
+**What is enforced:** the linter fails on a missing marker or Map, repeated section numbers, lines too long for `Grep` and a hot zone over its ceiling. It cannot tell whether the agent opened a section when it should have: that depends on the agent following the Map, so write each trigger as a concrete moment ("before changing any mock"), not as a topic.
+
 ### 📏 Measured on the production projects
 
 Sizes of `.agents/` (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`) measured on 2026-12-22 with the same rule as `lint-agents.js` (hot = above the marker + `[HOT]` sections); tokens estimated at ~4 bytes per token.
