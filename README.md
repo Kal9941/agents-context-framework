@@ -3,10 +3,10 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/agents-context-framework/ci.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml)
 ![Templates](https://img.shields.io/badge/Templates-v2.8.0-blueviolet?style=for-the-badge)
 ![Node.js](https://img.shields.io/badge/Linter-Node%2018%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-[![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2090%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
+[![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2091%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-> **10 projects · 2,864 tests** governed (1,452 public and green in CI, 1,412 in private employer suites) · Markdown templates, a memory linter and 4 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 44% to 90% smaller, measured.
+> **10 projects · 2,864 tests** governed (1,452 public and green in CI, 1,412 in private employer suites) · Markdown templates, a memory linter and 4 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 55% to 91% smaller, measured.
 
 ---
 
@@ -14,7 +14,7 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Startup context** | Only the hot zone (above `<!-- end-hot -->`) is loaded at boot; cold sections are opened by Grep through the Reading Map | 44% to 90% smaller than loading the whole memory: ~6k–28k tokens instead of up to ~308k ([measured](#-measured-on-the-production-projects)) |
+| **Startup context** | Only the hot zone (above `<!-- end-hot -->`) is loaded at boot; cold sections are opened by Grep through the Reading Map | 55% to 91% smaller than loading the whole memory: ~7k–29k tokens instead of up to ~323k ([measured](#-measured-on-the-production-projects)) |
 | **Rules that stay citable** | Stable anchors (`[R-*]` rules, `[F-*]` flows) instead of item numbers | Citations survive sections being added or reordered |
 | **Decisions that stick** | Append-only `LOGS.md`, read by Grep before creating or restoring anything | Removed tests and superseded patterns are not reintroduced by a later session |
 | **Diagnostic discipline** | `[R-DIAG]` circuit breaker: 2 attempts on the same cause, 3 fixes on the same target | The agent stops and asks instead of retrying blindly |
@@ -54,7 +54,7 @@ Every master document within the `.agents/` directory is partitioned using the e
 
 ```mermaid
 graph TD
-    subgraph "Session Startup (Hot Context: ~6k-28k tokens)"
+    subgraph "Session Startup (Hot Context: ~7k-29k tokens)"
         H1[AGENTS.md<br/>Operational Checklist & Stable R-* Rules]
         H2[PROJECT_CONTEXT.md<br/>Stack, Contracts & Canonical Indexes]
         H3[ROADMAP.md<br/>Active Backlog & Execution Checkpoints]
@@ -76,21 +76,22 @@ graph TD
 
 ### 📏 Measured on the production projects
 
-Sizes of `.agents/` (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`) as reported by `lint-agents.js` on 2026-12-10 (the three Save the Stickman repositories on 2026-12-14); tokens estimated at ~4 bytes per token.
+Sizes of `.agents/` (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`) measured on 2026-12-22 with the same rule as `lint-agents.js` (hot = above the marker + `[HOT]` sections); tokens estimated at ~4 bytes per token.
 
 | Project | Whole memory | Hot Zone loaded at startup | Saving |
 | :--- | ---: | ---: | ---: |
-| cypress-enterprise-suite | 1,232 KB (~308k tokens) | 115 KB (~28k tokens) | 90% |
-| desktop-appium-delphi-suite | 286 KB (~71k tokens) | 43 KB (~10k tokens) | 84% |
-| mobile-appium-cucumber-suite | 230 KB (~57k tokens) | 46 KB (~11k tokens) | 80% |
-| playwright-e2e-suite | 53 KB (~13k tokens) | 26 KB (~6k tokens) | 50% |
-| cypress-bdd-suite | 50 KB (~12k tokens) | 28 KB (~7k tokens) | 44% |
-| selenium-java-cucumber-suite | 49 KB (~12k tokens) | 27 KB (~6k tokens) | 44% |
-| app-save-the-stickman *(DEV)* | 116 KB (~29k tokens) | 36 KB (~9k tokens) | 68% |
-| appium-save-the-stickman | 81 KB (~20k tokens) | 32 KB (~8k tokens) | 60% |
-| db-save-the-stickman *(DEV)* | 52 KB (~13k tokens) | 21 KB (~5k tokens) | 59% |
+| cypress-enterprise-suite | 1,262 KB (~323k tokens) | 114 KB (~29k tokens) | 91% |
+| desktop-appium-delphi-suite | 298 KB (~76k tokens) | 43 KB (~11k tokens) | 86% |
+| mobile-appium-cucumber-suite | 240 KB (~61k tokens) | 46 KB (~12k tokens) | 81% |
+| app-save-the-stickman *(DEV)* | 167 KB (~43k tokens) | 40 KB (~10k tokens) | 76% |
+| playwright-e2e-suite | 106 KB (~27k tokens) | 42 KB (~11k tokens) | 61% |
+| appium-save-the-stickman | 104 KB (~27k tokens) | 37 KB (~9k tokens) | 65% |
+| db-save-the-stickman *(DEV)* | 85 KB (~22k tokens) | 27 KB (~7k tokens) | 69% |
+| cypress-bdd-suite | 81 KB (~21k tokens) | 37 KB (~9k tokens) | 55% |
+| selenium-java-cucumber-suite | 75 KB (~19k tokens) | 33 KB (~8k tokens) | 56% |
+| pytest-wallet-api-suite *(DEV)* | 70 KB (~18k tokens) | 27 KB (~7k tokens) | 62% |
 
-The Hot Zone grows slowly, while the cold zone (lessons, inventory, history) keeps growing with the project, so the saving increases as the memory matures.
+The Hot Zone grows more slowly than the cold zone (lessons, inventory, history), so the saving increases as the memory matures: it went up in all nine projects measured before (2026-12-10 and 2026-12-14), for example from 44% to 55% in `cypress-bdd-suite` and from 59% to 69% in `db-save-the-stickman`.
 
 > **Legacy note:** projects created with the earlier pt-BR templates use `<!-- fim-quente -->`, `[QUENTE]` and "## Mapa de leitura". The linter and the skills accept both spellings, so existing projects keep working without migration.
 
