@@ -18,7 +18,7 @@
 | **Rules that stay citable** | Stable anchors (`[R-*]` rules, `[F-*]` flows) instead of item numbers | Citations survive sections being added or reordered |
 | **Decisions that stick** | Append-only `LOGS.md`, read by Grep before creating or restoring anything | Removed tests and superseded patterns are not reintroduced by a later session |
 | **Diagnostic discipline** | `[R-DIAG]` circuit breaker: 2 attempts on the same cause, 3 fixes on the same target | The agent stops and asks instead of retrying blindly |
-| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog, request-queue drift (acknowledged requests not archived, results left without `Ack`, stale queue summary), `ROADMAP.md` renumbered without a map, missing skill folders, drift (`[R-FRESH]`: stale status, version, session rows) | Covered by 41 tests (plus 6 for the queue watcher, 5 for the project checker, 17 for the guards and 1 for this README); runs in CI on every push and pull request |
+| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog, request-queue drift (acknowledged requests not archived, results left without `Ack`, stale queue summary), `ROADMAP.md` renumbered without a map, missing skill folders, drift (`[R-FRESH]`: stale status, version, session rows) | Covered by 41 tests (plus 6 for the queue watcher, 5 for the project checker, 17 for the guards, 2 for the changelog and 1 for this README); runs in CI on every push and pull request |
 | **Guards** | `ask-destructive.js` (hook: the agent asks before commands that lose work or data), `check-tests.js` (CI: lists existing tests changed, deleted or skipped) and `check-commits.js` (CI: commit messages and PR title) | Three rules written instructions alone do not hold: `[R-DESTRUCT]`, `[R-TESTGUARD]` and `[R-COMMIT]` |
 | **Session lifecycle** | `init-project-context` → work → `update-context` → `pre-commit` | Each session starts from the same rules and ends with memory, backlog and history in sync |
 | **Multi-repository work** | Request queues in each `ROADMAP.md` + the `request-monitor` skill (shell watcher, `Ack` before archiving) | App, backend and test-suite sessions exchange requests without the operator relaying them |
@@ -267,6 +267,8 @@ graph LR
 [`test/check-projects.test.js`](test/check-projects.test.js): 5 tests pin the project checker (current copies, outdated copies, optional guards, linter location, lint problems).
 
 [`test/guards.test.js`](test/guards.test.js): 17 tests pin the guards (commit messages, destructive and everyday commands, temporary folders, text that only mentions a command, local and remote databases, changed, deleted, skipped and renamed tests, unknown base).
+
+[`test/changelog.test.js`](test/changelog.test.js): 2 tests keep the history of the agent rules complete (every version has its section, every rule of the template is recorded).
 
 [`test/readme.test.js`](test/readme.test.js): 1 test keeps [the rules section](#-the-rules-one-by-one) in step with the template.
 

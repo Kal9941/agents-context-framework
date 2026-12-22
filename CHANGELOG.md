@@ -4,6 +4,16 @@ All notable changes to the Agents Context Framework templates. Versions follow [
 
 Each project records the template version it came from in the header of `.agents/AGENTS.md` (`ACF template: vX.Y.Z`). To upgrade, read every entry above that version.
 
+## For the agent that maintains ACF
+
+`### Agent rules` in each entry is the history of your own instructions: what an agent was told to do in that version, and why it changed.
+
+- Before you add, change or remove a rule, `Grep` its anchor here. Do not bring back what a version removed, or undo a change, without a reason that answers the one recorded.
+- When a rule changes, write one line under `### Agent rules` of the version in progress: the anchor, what the agent must do now, and why. No rule changed → say so in one line. `npm test` fails when a version has no such section or a rule of the template is in none of them.
+- A published entry is corrected only when it is wrong, never rewritten to match a newer rule.
+- A version changes four places together: `package.json`, `ACF_VERSION` in `lint-agents.js`, the header of `templates/AGENTS.md` and the README badge.
+- After the merge of a new version, in the same turn: tag `vX.Y.Z` on the merge commit and publish the GitHub release `vX.Y.Z — <what changed>`, with the text of its entry as the body. Every version has one release.
+
 ## [2.8.0] — 2026-12-22
 
 Found when committing one change to 7 projects: some committed straight to the main branch, some opened a PR the agent merged, some a PR the operator merged, on `master` or `main`. The template left the whole policy to each project.
@@ -17,6 +27,11 @@ Found when committing one change to 7 projects: some committed straight to the m
 ### Changed
 - `AGENTS.md` §6.3 has a default branch policy instead of the `{{BRANCH_POLICY}}` placeholder: `main` changes only through a PR, a large feature gets its own feature branch, everything else a short one; squash merge, branch deleted.
 - `[R-COMMITOK]`: the approval of a commit covers push, PR and merge, unless the merge policy is `manual`.
+
+### Agent rules
+- Changed `[R-COMMITOK]`: the operator's approval of a commit now covers push, PR and merge, unless the merge policy is `manual`. Why: each repository merged in a different way.
+- Changed `[R-SKILL]` §6.3: change `main` only through a PR; merge by the `**Merge policy:**` line; when the line is missing, ask the operator once and record the answer.
+- Changed `[R-COMMIT]`: now backed by `guards/check-commits.js`.
 
 ### Upgrading from 2.7.x
 - Copy `lint-agents.js`, `skills/` and `guards/`; set the header to v2.8.0.
@@ -40,6 +55,10 @@ The `ask-destructive.js` hook stopped the agent too often. Replaying the shell c
 - `request-monitor` told the requester to acknowledge a `blocked` request, which the lint rejects and the watcher reported as ready to archive. A `blocked` request is pending: no `Ack` until it closes, and the watcher keeps reporting it as `blocked`.
 - `watch-queues.sh` and `lint-agents.js` took an empty `- **Ack:**` line for an acknowledgement; it needs the date.
 - 8 tests (65 in all).
+
+### Agent rules
+- Changed `[R-DESTRUCT]`: do not ask when nothing is lost (temporary folders, build output, throwaways of the session, a local database rebuilt from migrations). Why: most prompts were for things nobody would miss.
+- Changed `[R-QUEUE]`: read `in progress` and `blocked` as open too; never write an `Ack` on a `blocked` request, and always date the `Ack`.
 
 ### Upgrading from 2.6.x
 - Copy `lint-agents.js`, `skills/` and `guards/`; set the header to v2.7.0.
@@ -80,6 +99,11 @@ Rules for failures seen repeatedly in coding agents, from published studies, ven
 - The `[R-ONLY]` row of §0.2 (already in §0 and §1.6); `[R-TEST-ID]` and `[R-WHO]` share one row.
 - The `[R-ARCH]` row of §0.3: the Reading map already has that trigger and `[R-PLAN]` is in §0. §3.7 stays.
 
+### Agent rules
+- New, every project: `[R-RESULT]`, `[R-TESTGUARD]`, `[R-DESTRUCT]`, `[R-REUSE]`, `[R-DEPS]`. New, QA: `[R-FLAKY]`. New, DEV: `[R-ERRPATH]`. What each one asks and why is under Added.
+- Changed: `[R-TDD]`, `[R-GATES]`, `[R-REAL]`, `[R-AFP]`, `[R-TIMELESS]`, `[R-SEL]`, `[R-SCOPE]`, `[R-TRIAGE]`, `[R-FINDING]`, `[R-MOCK]`, `[R-COUNT]`, `[R-ENV]` (see Changed).
+- Removed: the duplicate `[R-ONLY]` row of §0.2 and the `[R-ARCH]` row of §0.3. Both rules remain, in §1.6 and §3.7: do not add the rows back.
+
 ### Upgrading from 2.5.x
 - Copy `lint-agents.js`, `skills/` and `guards/`; set the header to v2.6.0.
 - Merge the five new §0 rows (both profiles) and the changes of your profile (§0.2 QA, §0.3 DEV).
@@ -108,6 +132,10 @@ Found when auditing the 7 projects changed in two days: three headers still said
 - `lint-agents.js`: the queue summary of a request in **another** repository must match only its outcome (closed, blocked). Requiring the exact status turned this repository red whenever the other one moved a request from `open` to `in triage`.
 - `update-context`: new step 2b checks the status and the backlog against `LOGS.md`.
 
+### Agent rules
+- New `[R-FRESH]`: no fact outlives its source; status, version header and session rows change in the same turn as what they describe. Why: documents that looked right were days old.
+- Changed `pre-commit`: delete the session row in the commit that carries its files, not after it.
+
 ### Upgrading from 2.4.x
 - Copy `lint-agents.js` and `skills/` again, add the `[R-FRESH]` row to `AGENTS.md` §0 and set the header to v2.5.0.
 - Run the lint and fix what it lists. A project whose rule has another name adds the ACF anchor next to it (e.g. `[R-WIP]` (= `[R-ONLY]`)).
@@ -132,6 +160,10 @@ Found on the three `jogo-forca` repositories: 7 closed and acknowledged requests
 - `request-monitor`: archives `acked` requests on its own and keeps the queue summary in step with the blocks.
 - `update-context`: new step 2a settles the queues (`watch-queues.sh --once`: archive, acknowledge, rewrite the summary) before the lint; all three session skills follow the `ROADMAP map`.
 
+### Agent rules
+- Changed `[R-QUEUE]`: the lint now blocks on it; archive an acknowledged request at once and keep the queue summary equal to the blocks. Why: the rule was written down and ignored for days.
+- Changed `[R-SKILL]`: a `ROADMAP.md` numbered differently needs a `**ROADMAP map:**` line; use its numbers.
+
 ### Upgrading from 2.3.x
 - Copy `lint-agents.js` and `skills/` again. Run the lint: it lists every queue item to archive or acknowledge.
 - Add `acked` to the incoming spec of §6.4 and write the `Specs:` line if the project has none.
@@ -141,6 +173,9 @@ Found on the three `jogo-forca` repositories: 7 closed and acknowledged requests
 
 ### Added
 - `request-monitor` reads pt-BR queues: `- **Situação:**` and Portuguese statuses (`em triagem`, `concluído em`, `recusado`, `passou parcialmente`, `bloqueado`…) are reported as the English ones; the skill has the equivalence table. 1 test (works under the `C`, `C.UTF-8` and `pt_BR.UTF-8` locales).
+
+### Agent rules
+- No rule changed. `request-monitor` reads queues in Portuguese; keep writing in the language of the project's memory.
 
 ## [2.3.0] — 2026-12-14
 
@@ -152,6 +187,12 @@ Found on the three `jogo-forca` repositories: 7 closed and acknowledged requests
 - `request-monitor` skill (legacy pt-BR name `monitor-pedidos`) with `watch-queues.sh`: watches cross-repository request queues, handles what needs no operator decision, writes the `Ack`, renews until stopped. 3 tests.
 - `AGENTS.md` §6.4 `request-monitor` (cold) with the queue table. New placeholders: `{{QUEUE_IN_FROM}}`, `{{QUEUE_IN_PREFIXES}}`, `{{QUEUE_OUT_TO}}`, `{{QUEUE_OUT_FILE}}`, `{{QUEUE_OUT_PREFIXES}}`, `{{QUEUE_AUTO}}`, `{{QUEUE_ASK}}`.
 - README: "Multi-repository request queues" section (how it works, when to use it, why).
+
+### Agent rules
+- New, every project: `[R-START]`, `[R-SKILL-MANUAL]`, `[R-ASK]`, `[R-READ]`, `[R-REQOUT]`, `[R-BACKLOG]`, `[R-CHECKLIST]`, `[R-COMMITOK]`, `[R-PRIVATE]`.
+- New, QA: `[R-TRIAGE]`, `[R-LOCK]`, `[R-SCRATCH]`, `[R-TIMELESS]`, `[R-DATA]`, `[R-ARTIFACT]`, `[R-FINDING]`, `[R-COVERAGE]`, `[R-TEST-ID]`, `[R-WHO]`.
+- New, DEV: `[R-REALENV]`, `[R-ENV]`, `[R-VERSION]`, `[R-UISTD]`, `[R-QACHECK]`, `[R-HANDOFF]`.
+- Why: they were already enforced, project by project, in six production projects.
 
 ### Upgrading from 2.2.x
 - Merge the new §0 rows into the project's §0/§0.2/§0.3 (skip the ones the project already has under another anchor).
@@ -170,6 +211,11 @@ Found on the three `jogo-forca` repositories: 7 closed and acknowledged requests
 - Lint line ceiling: 600 characters in `ROADMAP.md` and `LOGS.md` (Grep returns whole lines), 1000 in the other files.
 - `[R-ONLY]` row in §0 keeps only "never commit an isolation mark"; the sign-off flow moved to the QA profile.
 
+### Agent rules
+- New `[R-QUEUE]`: read only the open requests, acknowledge the results of your own, archive only after the `Ack`.
+- New profile checklists `[R-CHECK-QA]` and `[R-CHECK-DEV]`, with `[R-REAL]` and `[R-SCOPE]` (QA) and `[R-TDD]`, `[R-GATES]`, `[R-CONTRACT]`, `[R-SEC]`, `[R-TESTID]` (DEV).
+- Changed `[R-ONLY]`: §0 keeps only "never commit an isolation mark"; the sign-off flow is QA only.
+
 ### Upgrading from 2.1.x
 - Add §0.2 and/or §0.3 (keep the profile that applies; merge with rows the project already has), the `[R-QUEUE]` row and the `[R-SYNC]`/`[R-DOC]` lines; move §6.2/§6.3 below the marker and add their Map row.
 - Copy the new `lint-agents.js` and the skills. Run the lint: fix undated or misordered `LOGS.md` entries (undated history → §3), split §2 entries over 3 lines, remove delivered items from the backlog table and split lines over 600 characters in `ROADMAP.md`/`LOGS.md`.
@@ -179,6 +225,10 @@ Found on the three `jogo-forca` repositories: 7 closed and acknowledged requests
 
 ### Added
 - `AGENTS.md` §7 `[R-README]`: public README standard (title, badge order, summary line, fixed section order, Executive Summary columns, tone, author block, license line, privacy, sync triggers), with a Reading-map row and a pointer from `[R-SYNC]`. New placeholders: `{{OWNER}}`, `{{README_LANGUAGE}}`, `{{README_AUTHOR}}`.
+
+### Agent rules
+- New `[R-README]` (§7): one standard for the public README; follow it before editing `README.md`.
+- Changed `[R-SYNC]`: a count change also updates the README.
 
 ### Upgrading from 2.0.x
 - Optional: copy §7 into the project's `AGENTS.md` (cold part), add its Reading-map row and fill the three placeholders. Nothing else changes.
@@ -208,9 +258,17 @@ Found on the three `jogo-forca` repositories: 7 closed and acknowledged requests
 - File locks are optional, defined per project in `[R-SKILL]`; `ROADMAP.md` §4 is the default coordination.
 - README: token figures replaced with values measured on the production projects; unmeasured claims removed.
 
+### Agent rules
+- New `[R-ONLY]` (isolation and skip lifecycle) and `[R-COUNT]` (one canonical count).
+- Renamed, same meaning: `[R-PLAN]`, `[R-CAUSE]`, `[R-COMMENT]`, `[R-TOUCHED]`, `[R-ARCH]`, `[F-CREATE]`, `[F-FAIL]` (old names under Breaking changes). Accept `[R-COMENT]` in legacy projects.
+
 ## [1.0.0] — 2026-12-10
 
 ### Added
 - Initial pt-BR templates (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`), the hot/cold pattern, the docs lint and the `inicia-contexto-projeto`, `atualiza-context` and `pre-commit` skills.
 - History file renamed from `HISTORICO.md` to `LOGS.md`.
 - First commit on 2026-11-06; tag `v1.0.0` marks the last pt-BR state (commit `7354ff4`).
+
+### Agent rules
+- First rules (the names translated in 2.0.0 are given in English): `[R-CHECK]`, `[R-DOC]`, `[R-GOV]`, `[R-EVID]`, `[R-CRIT]`, `[R-PLAN]`, `[R-DELTA]`, `[R-CAUSE]`, `[R-ISSUE]`, `[R-COMMIT]`, `[R-COMMENT]`, `[R-INCR]`, `[R-TOUCHED]`, `[R-DIAG]`, `[R-RUN]`, `[R-MULTI]`, `[R-SYNC]`, `[R-REPORT]`, `[R-SKILL]`, `[R-TOOLS]`, `[R-ERR]`.
+- Writing standards and system knowledge: `[R-POM]`, `[R-MOCK]`, `[R-SCHEMA]`, `[R-SEL]`, `[R-AFP]`, `[R-ARCH]`, `[R-UI]`, `[R-DOM]`. Flows: `[F-CREATE]`, `[F-FAIL]`.
