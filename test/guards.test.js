@@ -248,3 +248,57 @@ test('check-commits reports an unknown base instead of passing', () => {
   const res = spawnSync(process.execPath, [path.join(GUARDS, 'check-commits.js'), 'no-such-ref'], { cwd: repo().dir, encoding: 'utf8' });
   assert.strictEqual(res.status, 2);
 });
+
+// ---------- v2.9.0: forms that got past the hook, and prompts that were not needed ----------
+
+test('ask-destructive reads quoted option values, line continuations and a single &', () => {
+  for (const c of [
+    'git -C "C:/My Projects/x" reset --hard',
+    "git -C '/a b/x' push --force",
+    'git --git-dir="/a b/.git" reset --hard',
+    'git.exe reset --hard',
+    'git push \\\n  --force origin main',
+    'git reset \\\r\n  --hard',
+    'rm \\\n -rf src',
+    'git stash & rm -rf src',
+  ]) assert.strictEqual(decision(c), 'ask', c);
+  assert.strictEqual(decision('git push `\n --force origin main', 'PowerShell'), 'ask');
+  for (const c of ['npm test > out.log 2>&1', 'git -C "/a b" commit -m "never git reset --hard"', 'npm run dev & npm test']) {
+    assert.strictEqual(decision(c), null, c);
+  }
+});
+
+test('a comment ending in a backslash does not hide the next command', () => {
+  assert.strictEqual(decision('# clean \\\nrm -rf src'), 'ask');
+});
+
+test('ask-destructive knows the other spellings of the operations it covers', () => {
+  for (const c of [
+    'git push origin :feat/x',
+    'git checkout -f main',
+    'git switch -f main',
+    'git switch --discard-changes main',
+    'git branch --delete --force x',
+    'git branch -d -f x',
+    'git worktree remove --force ../wt',
+    'cmd /c rd /s /q src',
+    'find src -delete',
+    'mysql -e "DELETE FROM \\`users\\`"',
+  ]) assert.strictEqual(decision(c), 'ask', c);
+  for (const c of ['ri src -Recurse', 'del src -Recurse -Force', 'rd src -r', 'rmdir src -Recurse', 'rm -rf src']) {
+    assert.strictEqual(decision(c, 'PowerShell'), 'ask', c);
+  }
+  for (const c of ['git push origin HEAD:main', 'git switch main', 'git branch --delete x', 'git worktree remove ../wt',
+    'find . -name "*.tmp" -delete', 'find node_modules -delete', 'find logs -type d -empty -delete', 'rmdir empty']) assert.strictEqual(decision(c), null, c);
+});
+
+test('a PowerShell delete of one file is not a recursive delete', () => {
+  for (const c of ['Remove-Item notes.txt -Force', 'rm notes.txt -Force', 'Remove-Item notes.txt -Confirm:$false', 'del notes.txt']) {
+    assert.strictEqual(decision(c, 'PowerShell'), null, c);
+  }
+});
+
+test('check-commits does not take a person for an AI', () => {
+  const r = commits(['feat: a\n\nCo-Authored-By: Claudemir Souza <c@example.com>']);
+  assert.strictEqual(r.code, 0, r.out);
+});

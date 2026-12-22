@@ -32,6 +32,10 @@ function problems(repo) {
       if (skill !== 'request-monitor' && !legacy) found.push(`skill ${skill} is missing`);
       continue;
     }
+    if (!fs.existsSync(path.join(dest, 'SKILL.md'))) {
+      found.push(`skill ${skill} differs from the template (no SKILL.md)`);
+      continue;
+    }
     if (/^description: .*(reposit[óo]rio|sess[ãa]o)/m.test(read(path.join(dest, 'SKILL.md')))) continue; // pt-BR translation
     const differs = fs.readdirSync(src).some((f) => !fs.existsSync(path.join(dest, f)) || !same(path.join(src, f), path.join(dest, f)));
     if (differs) found.push(`skill ${skill} differs from the template`);
@@ -41,7 +45,10 @@ function problems(repo) {
     if (fs.existsSync(dest) && !same(path.join(TEMPLATES, 'guards', guard), dest)) found.push(`guard ${guard} differs from the template`);
   }
   const r = spawnSync(process.execPath, [LINT, agents], { encoding: 'utf8' });
-  if (r.status !== 0) found.push(...r.stderr.split('\n').filter((l) => l.startsWith(' - ')).map((l) => l.slice(3)));
+  if (r.status !== 0) {
+    const reported = r.stderr.split('\n').filter((l) => l.startsWith(' - ')).map((l) => l.slice(3));
+    found.push(...(reported.length ? reported : [`linter crashed: ${(r.stderr.match(/^\w*Error.*$/m) || ['no message'])[0]}`]));
+  }
   return found;
 }
 
@@ -49,7 +56,7 @@ const without = [];
 let failed = 0;
 for (const name of fs.readdirSync(base).sort()) {
   const repo = path.join(base, name);
-  if (!fs.statSync(repo).isDirectory() || path.resolve(repo) === path.resolve(FRAMEWORK)) continue;
+  if (!fs.statSync(repo, { throwIfNoEntry: false })?.isDirectory() || path.resolve(repo) === path.resolve(FRAMEWORK)) continue;
   if (!fs.existsSync(path.join(repo, '.agents', 'AGENTS.md'))) {
     without.push(name);
     continue;

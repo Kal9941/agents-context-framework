@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { spawnSync } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -78,4 +78,29 @@ test('only a dated Ack on a closed request is reported as acked', { skip: !hasBa
   const r = once(`q|${f}|B|open,done,blocked,passed-partially,acked`);
   assert.strictEqual(r.code, 0, r.out);
   assert.deepStrictEqual(r.out.split('\n').sort(), ['q B-001:open', 'q B-002:done', 'q B-003:blocked', 'q B-004:acked']);
+});
+
+test('words after the status, and hyphens in it, do not hide or change it', { skip: !hasBash && 'bash not available' }, () => {
+  const f = roadmap([['T-001', 'passed on build 4.2.1'], ['T-002', 'done in PR #12'], ['T-003', 'open since 2026-12-12'], ['T-004', 'concluído no PR 3'],
+    ['T-005', 'in-triage'], ['T-006', 'passed-partially (2 of 3)'], ['T-007', 'Done with caveats\n- **Ack:** 2026-12-12'], ['T-008', 'em andamento desde ontem']]);
+  const r = once(`r|${f}|T|open,in-triage,in-progress,done,passed,passed-partially,acked`);
+  assert.deepStrictEqual(r.out.split('\n').sort(), ['r T-001:passed', 'r T-002:done', 'r T-003:open', 'r T-004:done', 'r T-005:in-triage',
+    'r T-006:passed-partially', 'r T-007:acked', 'r T-008:in-progress']);
+});
+
+test('a status that comes back after the queue had no match is reported again', { skip: !hasBash && 'bash not available' }, async () => {
+  const f = roadmap([['T-001', 'blocked']]);
+  const write = (status) => fs.writeFileSync(f, `- **ID:** \`T-001\`\n- **Status:** ${status}\n`);
+  const p = spawn('bash', [SCRIPT, '--interval', '0.3', `r|${f}|T|blocked`]);
+  let out = '';
+  p.stdout.on('data', (d) => { out += d; });
+  const until = async (re) => { for (let i = 0; i < 100 && !re.test(out); i++) await new Promise((ok) => setTimeout(ok, 100)); };
+  try {
+    await until(/WATCH ACTIVE/);
+    write('in progress');
+    await new Promise((ok) => setTimeout(ok, 2500));
+    write('blocked');
+    await until(/NEW/);
+  } finally { p.kill(); }
+  assert.match(out, /NEW: r T-001:blocked/);
 });

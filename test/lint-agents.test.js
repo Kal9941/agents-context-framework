@@ -71,7 +71,7 @@ test('legacy pt-BR marker, tag and map heading are accepted', () => {
   const legacy = (t) =>
     t
       .replace(/^<!-- end-hot -->$/m, '<!-- fim-quente -->')
-      .replace(/\[HOT\]$/gm, '[QUENTE]')
+      .replace(/\[HOT\](`?)$/gm, '[QUENTE]$1')
       .replace(/^## Reading map/m, '## Mapa de leitura');
   const r = lint(project({ 'AGENTS.md': legacy, 'PROJECT_CONTEXT.md': legacy, 'ROADMAP.md': legacy }));
   assert.strictEqual(r.code, 0, r.out);
@@ -377,4 +377,139 @@ test('GitHub workflows that never run the docs lint are flagged', () => {
   fs.writeFileSync(path.join(wf, 'docs.yaml'), 'steps:\n  - run: node .agents/lint-agents.js\n');
   const ok = lint(dir);
   assert.strictEqual(ok.code, 0, ok.out);
+});
+
+// ---------- Reading map × cold sections ----------
+
+const coldSection = (heading, body = '- A lesson.') => (t) => `${t.trimEnd()}\n\n${heading}\n${body}\n`;
+const mapRow = (cell) => (t) => t.replace(/^(\| Section \(cold\).*\n\|[-|]+\|\n)/m, `$1| ${cell} | what | when |\n`);
+
+test('a cold section with no row in the Reading map is flagged, in both files with a map', () => {
+  for (const f of ['AGENTS.md', 'PROJECT_CONTEXT.md']) {
+    const r = lint(project({ [f]: coldSection('## 21. Emulator pitfalls') }));
+    assert.strictEqual(r.code, 1, f);
+    assert.match(r.out, new RegExp(`${f.replace('.', '\\.')}:\\d+ — cold section §21 has no row in the Reading map`));
+  }
+});
+
+test('a Map row covers its section, its subsections, a range and an open end', () => {
+  for (const [cell, heading] of [
+    ['§21 Pitfalls', '## 21. Pitfalls'], ['§21 Pitfalls', '### 21.3 Emulator'], ['§21.x `[R-X]`', '### 21.3 Emulator'],
+    ['§21 / §22.1 Pitfalls', '### 22.1 Emulator'], ['§21.1–§21.4 Pitfalls', '### 21.3 Emulator'], ['§21.2+ Pitfalls', '### 21.3 Emulator'],
+  ]) {
+    const r = lint(project({ 'AGENTS.md': (t) => coldSection(heading)(mapRow(cell)(t)) }));
+    assert.doesNotMatch(r.out, /has no row in the Reading map/, `${cell} → ${heading}`);
+  }
+});
+
+test('a Map row does not cover a sibling, a parent, or the same number of another file', () => {
+  for (const [cell, heading] of [
+    ['§21.1 Pitfalls', '### 21.10 Emulator'], ['§21.1 Pitfalls', '## 21. Pitfalls'], ['§2 Pitfalls', '## 21. Pitfalls'],
+    ['`ROADMAP.md` §21', '## 21. Pitfalls'], ['§21.2+ Pitfalls', '### 21.1 Emulator'],
+  ]) {
+    const r = lint(project({ 'AGENTS.md': (t) => coldSection(heading)(mapRow(cell)(t)) }));
+    assert.match(r.out, /has no row in the Reading map/, `${cell} → ${heading}`);
+  }
+});
+
+test('a title-only parent, a [HOT] section and a heading inside a code fence need no Map row', () => {
+  for (const [heading, body] of [
+    ['## 21. Pitfalls', '\n### 21.1 Emulator\n- A lesson.'], ['## 21. Index [HOT]', '- Row.'], ['```md\n## 21. Sample', 'text\n```'],
+  ]) {
+    const r = lint(project({ 'AGENTS.md': (t) => coldSection(heading, body)(mapRow('§21.1 Emulator')(t)) }));
+    assert.doesNotMatch(r.out, /has no row in the Reading map/, heading);
+  }
+});
+
+test('the legacy pt-BR map is checked too', () => {
+  const r = lint(project({ 'AGENTS.md': (t) => coldSection('## 21. Armadilhas')(t.replace(/^## Reading map/m, '## Mapa de leitura')) }));
+  assert.match(r.out, /cold section §21 has no row/);
+});
+
+test('a Map row for a section that does not exist is flagged', () => {
+  const r = lint(project({ 'AGENTS.md': mapRow('§21 Pitfalls') }));
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /AGENTS\.md:\d+ — the Reading map points to §21, which does not exist/);
+});
+
+test('a parent section with its own lessons needs a Map row even when its subsections have one', () => {
+  const r = lint(project({ 'AGENTS.md': (t) => coldSection('## 21. Pitfalls', '- A lesson.\n\n### 21.1 Emulator\n- Another.')(mapRow('§21.1 Emulator')(t)) }));
+  assert.match(r.out, /cold section §21 has no row/);
+});
+
+test('a [HOT] tag in backticks, as the template writes it, counts toward the hot ceiling', () => {
+  for (const tag of ['`[HOT]`', '`[QUENTE]`']) {
+    const big = `- ${'x'.repeat(900)}\n`.repeat(40);
+    const r = lint(project({ 'PROJECT_CONTEXT.md': (t) => t.replace('### 10.0 Index `[HOT]`\n', `### 10.0 Index ${tag}\n${big}`) }));
+    assert.strictEqual(r.code, 1, tag);
+    assert.match(r.out, /PROJECT_CONTEXT\.md — hot part .* \(ceiling 30 KB\)/);
+  }
+});
+
+// ---------- v2.9.0: audit findings ----------
+
+test('a missing core file is flagged', () => {
+  for (const f of DOCS) {
+    const dir = project();
+    fs.rmSync(path.join(dir, f));
+    const r = lint(dir);
+    assert.strictEqual(r.code, 1, f);
+    assert.match(r.out, new RegExp(`${f.replace('.', '\\.')} — file missing`));
+  }
+});
+
+test('headings and comments inside code fences are text', () => {
+  const fence = '```bash\n# 1. install\n### 3.3 sample\n<!-- end-hot -->\n```\n';
+  const ok = lint(project({ 'AGENTS.md': (t) => `${t}\n${fence}\n${fence}` }));
+  assert.strictEqual(ok.code, 0, ok.out);
+  const big = `\n### 10.9 Big index [HOT]\n\`\`\`bash\n# run\n\`\`\`\n${'| row |\n'.repeat(5000)}`;
+  const r = lint(project({ 'PROJECT_CONTEXT.md': (t) => t + big }));
+  assert.match(r.out, /PROJECT_CONTEXT\.md — hot part .* \(ceiling 30 KB\)/);
+});
+
+test('a queue status with hyphens or extra words is read; an unknown one is flagged', () => {
+  const ok = lint(project({ 'ROADMAP.md': queue(block('F-001', 'in-triage'), block('F-002', 'done in PR #12'), block('F-003', 'passed-partially (2 of 3)')) }));
+  assert.strictEqual(ok.code, 0, ok.out);
+  const r = lint(project({ 'ROADMAP.md': queue(block('F-001', 'opn')) }));
+  assert.match(r.out, /`F-001` has no known status/);
+});
+
+test('the queue summary is compared however the status is punctuated', () => {
+  const summary = (text) => (t) => queue(block('B-001', 'open'))(t).replace(/^<!-- end-hot -->$/m, `- **Queues:** ${text}\n\n<!-- end-hot -->`);
+  for (const text of ['`B-001`: done', '`B-001` (done)', '`B-001` — done', '**`B-001`** done']) {
+    assert.match(lint(project({ 'ROADMAP.md': summary(text) })).out, /the summary says `B-001` is done, but its block/, text);
+  }
+  const ok = lint(project({ 'ROADMAP.md': summary('`B-001` (open)') }));
+  assert.strictEqual(ok.code, 0, ok.out);
+});
+
+test('a summary left behind by the last archived request is flagged', () => {
+  const r = lint(project({
+    'AGENTS.md': specs('incoming|.agents/ROADMAP.md|B|open,in-triage,acked'),
+    'ROADMAP.md': (t) => t.replace(/^<!-- end-hot -->$/m, '- **Queues:** `B-001` open\n- waits for `B-002`\n\n<!-- end-hot -->'),
+  }));
+  assert.match(r.out, /`B-001` is open, but it is in no queue any more/);
+  assert.match(r.out, /waits for `B-002`, which is in no queue any more/);
+});
+
+test('a session row whose files are dirty in another worktree, or written with backslashes, passes', () => {
+  const dir = project({ 'ROADMAP.md': sessionRow('`src\\a.js`') });
+  const root = commitAll(dir);
+  fs.writeFileSync(path.join(root, 'src', 'a.js'), '2\n');
+  const here = lintLocal(dir);
+  assert.strictEqual(here.code, 0, here.out);
+  const linked = path.join(root, '..', 'linked');
+  assert.strictEqual(spawnSync('git', ['worktree', 'add', '-q', '--detach', linked], { cwd: root }).status, 0);
+  const there = lintLocal(path.join(linked, '.agents'));
+  assert.doesNotMatch(there.out, /session row/);
+});
+
+test('a bold ID in the backlog table counts as its row; a lock folder may be absent', () => {
+  const r = lint(project({
+    'AGENTS.md': (t) => `${t}\n- Locks live in \`.agents/locks/\`.\n`,
+    'ROADMAP.md': (t) => t.replace('| (no items) | | | |', '| **P1-02** | Ranking | text | §5 |'),
+    'LOGS.md': addToLogs(2, '- 2026-12-14 P1-02 ranking delivered'),
+  }));
+  assert.match(r.out, /P1-02 is delivered in LOGS\.md/);
+  assert.doesNotMatch(r.out, /locks/);
 });

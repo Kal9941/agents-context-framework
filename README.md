@@ -1,12 +1,12 @@
 # 🤖 Agents Context Framework (ACF) — Persistent Memory & Governance for AI Coding Agents
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/agents-context-framework/ci.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml)
-![Templates](https://img.shields.io/badge/Templates-v2.8.0-blueviolet?style=for-the-badge)
+![Templates](https://img.shields.io/badge/Templates-v2.9.0-blueviolet?style=for-the-badge)
 ![Node.js](https://img.shields.io/badge/Linter-Node%2018%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-[![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2091%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
+[![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2087%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-> **10 projects · 2,864 tests** governed (1,452 public and green in CI, 1,412 in private employer suites) · Markdown templates, a memory linter and 4 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 55% to 91% smaller, measured.
+> **10 projects · 2,864 tests** governed (1,452 public and green in CI, 1,412 in private employer suites) · Markdown templates, a memory linter and 4 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 53% to 87% smaller, measured.
 
 ---
 
@@ -14,9 +14,9 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Startup context** | Only the hot zone (above `<!-- end-hot -->`) is loaded at boot; cold sections are opened by Grep through the Reading Map | 55% to 91% smaller than loading the whole memory: ~7k–29k tokens instead of up to ~323k ([measured](#-measured-on-the-production-projects)) |
+| **Startup context** | Only the hot zone (above `<!-- end-hot -->`) is loaded at boot; cold sections are opened by Grep through the Reading Map | 53% to 87% smaller than loading the whole memory: ~8k–43k tokens instead of up to ~323k ([measured](#-measured-on-the-production-projects)) |
 | **Rules that stay citable** | Stable anchors (`[R-*]` rules, `[F-*]` flows) instead of item numbers | Citations survive sections being added or reordered |
-| **Decisions that stick** | Append-only `LOGS.md`, read by Grep before creating or restoring anything | Removed tests and superseded patterns are not reintroduced by a later session |
+| **Decisions that stick** | Dated `LOGS.md`, read by Grep before creating or restoring anything | Removed tests and superseded patterns are not reintroduced by a later session |
 | **Diagnostic discipline** | `[R-DIAG]` circuit breaker: 2 attempts on the same cause, 3 fixes on the same target | The agent stops and asks instead of retrying blindly |
 | **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog, request-queue drift (acknowledged requests not archived, results left without `Ack`, stale queue summary), `ROADMAP.md` renumbered without a map, missing skill folders, drift (`[R-FRESH]`: stale status, version, session rows) | Covered by 41 tests (plus 6 for the queue watcher, 5 for the project checker, 17 for the guards, 2 for the changelog and 1 for this README); runs in CI on every push and pull request |
 | **Guards** | `ask-destructive.js` (hook: the agent asks before commands that lose work or data), `check-tests.js` (CI: lists existing tests changed, deleted or skipped) and `check-commits.js` (CI: commit messages and PR title) | Three rules written instructions alone do not hold: `[R-DESTRUCT]`, `[R-TESTGUARD]` and `[R-COMMIT]` |
@@ -28,7 +28,7 @@
 
 ## 🔍 Code Tour
 
-* **[templates/AGENTS.md](templates/AGENTS.md):** Operating rules with circuit breaker rules, anti-false positive protocols (`[R-AFP]`), and Arrange-Act-Assert enforcement.
+* **[templates/AGENTS.md](templates/AGENTS.md):** Operating rules with circuit breaker rules, anti-false positive protocols (`[R-AFP]`) and the canonical flows.
 * **[templates/lint-agents.js](templates/lint-agents.js):** Line-based governance script that verifies memory integrity on CI/pre-commit (enforcing Hot Zone size limits, delimiter existence, line lengths, unique section numbering, and filled-in placeholders).
 * **[templates/guards/](templates/guards/):** Optional mechanical backing for three rules: a Claude Code hook that asks before destructive commands, a check that lists changes to existing tests and a check of the commit messages.
 * **[templates/PROJECT_CONTEXT.md](templates/PROJECT_CONTEXT.md):** Canonical system context schema with domain capability matrices and route contract indices.
@@ -54,7 +54,7 @@ Every master document within the `.agents/` directory is partitioned using the e
 
 ```mermaid
 graph TD
-    subgraph "Session Startup (Hot Context: ~7k-29k tokens)"
+    subgraph "Session Startup (Hot Context: ~8k-43k tokens)"
         H1[AGENTS.md<br/>Operational Checklist & Stable R-* Rules]
         H2[PROJECT_CONTEXT.md<br/>Stack, Contracts & Canonical Indexes]
         H3[ROADMAP.md<br/>Active Backlog & Execution Checkpoints]
@@ -87,7 +87,7 @@ At the top of `AGENTS.md` and `PROJECT_CONTEXT.md`, in the hot zone, the **Readi
 For a task that changes a mock, the agent:
 
 1. finds the trigger in the Map: §3.3;
-2. locates the heading with `Grep '^### 3.3'`;
+2. locates the heading with `Grep '^#+ 3.3'`;
 3. reads from that line to the next heading, and nothing else.
 
 | Policy | Rule |
@@ -97,7 +97,7 @@ For a task that changes a mock, the agent:
 | **Opened by search, not by the Map** | A backlog item by its ID (`Grep "#### P1-01"` in `ROADMAP.md`), history by issue or PR number in `LOGS.md`, open requests by status. |
 | **Where a new lesson goes** | Into the cold section of its topic, never into the hot zone. A topic with no section gets the section **and** its row in the Map. |
 
-**What is enforced:** the linter fails on a missing marker or Map, repeated section numbers, lines too long for `Grep` and a hot zone over its ceiling. It cannot tell whether the agent opened a section when it should have: that depends on the agent following the Map, so write each trigger as a concrete moment ("before changing any mock"), not as a topic.
+**What is enforced:** the linter fails on a missing marker or Map, a numbered cold section with no row in the Map, a row that points to no section, repeated section numbers, lines too long for `Grep` and a hot zone over its ceiling. It cannot tell whether the agent opened a section when it should have: that depends on the agent following the Map, so write each trigger as a concrete moment ("before changing any mock"), not as a topic.
 
 ### 📏 Measured on the production projects
 
@@ -105,18 +105,20 @@ Sizes of `.agents/` (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`)
 
 | Project | Whole memory | Hot Zone loaded at startup | Saving |
 | :--- | ---: | ---: | ---: |
-| cypress-enterprise-suite | 1,262 KB (~323k tokens) | 114 KB (~29k tokens) | 91% |
-| desktop-appium-delphi-suite | 298 KB (~76k tokens) | 43 KB (~11k tokens) | 86% |
-| mobile-appium-cucumber-suite | 240 KB (~61k tokens) | 46 KB (~12k tokens) | 81% |
-| app-save-the-stickman *(DEV)* | 167 KB (~43k tokens) | 40 KB (~10k tokens) | 76% |
-| playwright-e2e-suite | 106 KB (~27k tokens) | 42 KB (~11k tokens) | 61% |
-| appium-save-the-stickman | 104 KB (~27k tokens) | 37 KB (~9k tokens) | 65% |
-| db-save-the-stickman *(DEV)* | 85 KB (~22k tokens) | 27 KB (~7k tokens) | 69% |
-| cypress-bdd-suite | 81 KB (~21k tokens) | 37 KB (~9k tokens) | 55% |
-| selenium-java-cucumber-suite | 75 KB (~19k tokens) | 33 KB (~8k tokens) | 56% |
-| pytest-wallet-api-suite *(DEV)* | 70 KB (~18k tokens) | 27 KB (~7k tokens) | 62% |
+| cypress-enterprise-suite | 1,262 KB (~323k tokens) | 169 KB (~43k tokens) | 87% |
+| desktop-appium-delphi-suite | 298 KB (~76k tokens) | 49 KB (~13k tokens) | 84% |
+| mobile-appium-cucumber-suite | 240 KB (~61k tokens) | 47 KB (~12k tokens) | 80% |
+| app-save-the-stickman *(DEV)* | 167 KB (~43k tokens) | 42 KB (~11k tokens) | 75% |
+| playwright-e2e-suite | 106 KB (~27k tokens) | 44 KB (~11k tokens) | 58% |
+| appium-save-the-stickman | 104 KB (~27k tokens) | 39 KB (~10k tokens) | 63% |
+| db-save-the-stickman *(DEV)* | 85 KB (~22k tokens) | 33 KB (~8k tokens) | 61% |
+| cypress-bdd-suite | 81 KB (~21k tokens) | 38 KB (~10k tokens) | 53% |
+| selenium-java-cucumber-suite | 76 KB (~19k tokens) | 33 KB (~9k tokens) | 56% |
+| pytest-wallet-api-suite *(DEV)* | 70 KB (~18k tokens) | 30 KB (~8k tokens) | 57% |
 
-The Hot Zone grows more slowly than the cold zone (lessons, inventory, history), so the saving increases as the memory matures: it went up in all nine projects measured before (2026-12-10 and 2026-12-14), for example from 44% to 55% in `cypress-bdd-suite` and from 59% to 69% in `db-save-the-stickman`.
+The largest memories save the most: the cold zone (lessons, inventory, history) grows with the project, while the Hot Zone has a ceiling.
+
+Until v2.8.0 the linter, and the numbers published here, missed `[HOT]` sections whose tag is in backticks, so earlier figures (up to 91%) were too good.
 
 > **Legacy note:** projects created with the earlier pt-BR templates use `<!-- fim-quente -->`, `[QUENTE]` and "## Mapa de leitura". The linter and the skills accept both spellings, so existing projects keep working without migration.
 
@@ -127,7 +129,7 @@ The Hot Zone grows more slowly than the cold zone (lessons, inventory, history),
 | **`AGENTS.md`** | **How to work.** Operational rules, diagnostic budgets, locator hierarchies, and error taxonomy. | **Stable anchors (`[R-*]`)**: Rules use permanent identifier tags, preventing broken citations when sections expand. |
 | **`PROJECT_CONTEXT.md`** | **What exists.** System architecture, environment contracts, and canonical test inventories (`L:`). | **Single source of truth**: Every test scenario is mapped 1:1 with its exact source code line number. |
 | **`ROADMAP.md`** | **What to do.** Prioritized backlog (P0, P1, P2), active tasks, and session safety checkpoints. | **Deterministic checkpoints**: Each session registers its uncommitted changes (§4), preventing collisions across parallel agents; file locks are optional, per project. |
-| **`LOGS.md`** | **What happened.** Dated audit log of validations, deliveries, and intentional deletions. | **Immutable record**: Consulted via Grep by issue/PR number; prevents re-implementing decommissioned code. |
+| **`LOGS.md`** | **What happened.** Dated audit log of validations, deliveries, and intentional deletions. | **Permanent record**: Consulted via Grep by issue/PR number; prevents re-implementing decommissioned code. |
 
 ### 📜 The rules, one by one
 
@@ -288,17 +290,17 @@ graph LR
 
 ### Linter self-tests
 
-[`test/watch-queues.test.js`](test/watch-queues.test.js): 6 tests pin the queue watcher (filter by prefix and status, multi-word statuses, pt-BR queues, `acked` blocks, undated `Ack`, malformed spec).
+[`test/watch-queues.test.js`](test/watch-queues.test.js): 8 tests pin the queue watcher (filter by prefix and status, multi-word statuses, pt-BR queues, `acked` blocks, undated `Ack`, malformed spec).
 
-[`test/check-projects.test.js`](test/check-projects.test.js): 5 tests pin the project checker (current copies, outdated copies, optional guards, linter location, lint problems).
+[`test/check-projects.test.js`](test/check-projects.test.js): 7 tests pin the project checker (current copies, outdated copies, optional guards, linter location, lint problems).
 
-[`test/guards.test.js`](test/guards.test.js): 17 tests pin the guards (commit messages, destructive and everyday commands, temporary folders, text that only mentions a command, local and remote databases, changed, deleted, skipped and renamed tests, unknown base).
+[`test/guards.test.js`](test/guards.test.js): 22 tests pin the guards (commit messages, destructive and everyday commands, temporary folders, text that only mentions a command, local and remote databases, changed, deleted, skipped and renamed tests, unknown base).
 
 [`test/changelog.test.js`](test/changelog.test.js): 2 tests keep the history of the agent rules complete (every version has its section, every rule of the template is recorded).
 
 [`test/readme.test.js`](test/readme.test.js): 1 test keeps [the rules section](#-the-rules-one-by-one) in step with the template.
 
-[`test/lint-agents.test.js`](test/lint-agents.test.js): 41 tests pin the linter's checks (marker, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings, `LOGS.md` dates/order/size, delivered items still in the backlog, request queues and their summary, `ROADMAP map`, skill paths, version header, status freshness, leftover session rows, required anchors, lint on CI). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
+[`test/lint-agents.test.js`](test/lint-agents.test.js): 56 tests pin the linter's checks (missing files, marker, Reading Map × cold sections, code fences, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings, `LOGS.md` dates/order/size, delivered items still in the backlog, request queues and their summary, `ROADMAP map`, skill paths, version header, status freshness, leftover session rows, required anchors, lint on CI). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
 
 ### 🌟 Production implementations
 
@@ -350,7 +352,8 @@ Add the governance script to your `package.json` to enforce memory rules on pre-
 ```
 
 The linter validates:
-- Presence and uniqueness of the `<!-- end-hot -->` marker.
+- The four files exist, each with one `<!-- end-hot -->` marker (except `LOGS.md`).
+- Every numbered cold section of `AGENTS.md` and `PROJECT_CONTEXT.md` has a row in the Reading Map, and every row points to a section that exists.
 - Hot Zone size ceilings per file, counting `[HOT]` sections below the marker (preventing context bloating).
 - Maximum single-line character length, 1,000 by default (preventing streaming truncation).
 - Unique section numbering (so `Grep '^### 3.3'` always lands on one section).
@@ -395,7 +398,7 @@ With several projects next to each other, `npm run check:projects` in this repos
 
 ## 🔄 CI/CD
 
-[`ci.yml`](.github/workflows/ci.yml) runs on every push and pull request: `npm run docs:lint` (templates in `--template` mode) and `npm test` (linter, watcher, checker and guard tests), on Node 22. Pull requests also run `check-commits.js` (commit messages and PR title) and `check-tests.js`, which lists the existing tests they change (warning only).
+[`ci.yml`](.github/workflows/ci.yml) runs on every push to `main` and every pull request: `npm run docs:lint` (templates in `--template` mode) and `npm test` (linter, watcher, checker and guard tests), on Node 22. Pull requests also run `check-commits.js` (commit messages and PR title) and `check-tests.js`, which lists the existing tests they change (warning only).
 
 ---
 
