@@ -46,6 +46,17 @@ test('outdated linter and skill copies are reported, CRLF differences are not', 
   assert.doesNotMatch(r.out, /pre-commit/);
 });
 
+test('an outdated guard is reported, a missing one is not (optional)', () => {
+  const { base, agents } = workspace();
+  fs.rmSync(path.join(agents, 'guards', 'check-tests.js'));
+  assert.strictEqual(check(base).code, 0);
+  fs.appendFileSync(path.join(agents, 'guards', 'ask-destructive.js'), '\n// old\n');
+  const r = check(base);
+  assert.strictEqual(r.code, 1);
+  assert.match(r.out, /guard ask-destructive\.js differs from the template/);
+  assert.doesNotMatch(r.out, /check-tests/);
+});
+
 test('a linter in scripts/ is found; a missing one is reported', () => {
   const { base, agents } = workspace();
   const old = path.join(agents, 'lint-agents.js');
