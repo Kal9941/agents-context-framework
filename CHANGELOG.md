@@ -4,6 +4,29 @@ All notable changes to the Agents Context Framework templates. Versions follow [
 
 Each project records the template version it came from in the header of `.agents/AGENTS.md` (`ACF template: vX.Y.Z`). To upgrade, read every entry above that version.
 
+## [2.7.0] — 2026-12-22
+
+The `ask-destructive.js` hook stopped the agent too often. Replaying the shell commands of the local session history through it showed that most prompts were for temporary folders, a local database reset or text that only mentioned a command. On the commands of the two busiest days, prompts fell from 50 to 16. Reading the queue rules side by side also turned up three contradictions.
+
+### Changed
+- `guards/ask-destructive.js` no longer asks for:
+  - a recursive delete inside the system's temporary folder, variables set in the same command included (`S=…; rm -rf "$S/x"`), of a build folder or part of it, of `.superpowers/sdd` or of a `zz-*` throwaway;
+  - `supabase db reset` on the local database (`--linked` and `--db-url` still ask);
+  - text: commit messages, heredocs written to a file, `echo`/`grep` arguments, comments. Text piped to a shell or a database client is still checked.
+- `[R-DESTRUCT]`: no need to ask when nothing is lost.
+- `[R-QUEUE]`: the filter for open requests includes `in progress` and `blocked`, as in `ROADMAP.md` §6.
+
+### Fixed
+- `guards/ask-destructive.js` now asks for `bash -c "rm -rf …"`, `… | xargs rm -rf` and `git rm -f`, which got through; a multi-line `DELETE … WHERE` and a redirection after `rm -rf node_modules` no longer ask.
+- `request-monitor` told the requester to acknowledge a `blocked` request, which the lint rejects and the watcher reported as ready to archive. A `blocked` request is pending: no `Ack` until it closes, and the watcher keeps reporting it as `blocked`.
+- `watch-queues.sh` and `lint-agents.js` took an empty `- **Ack:**` line for an acknowledgement; it needs the date.
+- 8 tests (65 in all).
+
+### Upgrading from 2.6.x
+- Copy `lint-agents.js`, `skills/` and `guards/`; set the header to v2.7.0.
+- Merge the `[R-DESTRUCT]` and `[R-QUEUE]` rows of `AGENTS.md` §0.
+- An `Ack` with no date no longer counts: add the date. Remove an `Ack` from a `blocked` request.
+
 ## [2.6.0] — 2026-12-21
 
 Rules for failures seen repeatedly in coding agents, from published studies, vendor documentation and developer forums (Hacker News, GitHub issues). Context files cost tokens and [do not raise the success rate by themselves](https://arxiv.org/html/2602.11988), so each rule targets one visible failure, and two of them come with a script, because users report agents ignoring them when they are only written down.

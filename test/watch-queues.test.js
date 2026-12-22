@@ -71,3 +71,11 @@ test('an acknowledged block is reported as acked, never again as its closing sta
   assert.strictEqual(r.code, 0, r.out);
   assert.deepStrictEqual(r.out.split('\n').sort(), ['owner B-001:acked', 'owner B-003:acked', 'requester B-002:done']);
 });
+
+test('only a dated Ack on a closed request is reported as acked', { skip: !hasBash && 'bash not available' }, () => {
+  const f = roadmap([['B-001', 'open\n- **Ack:**'], ['B-002', 'done on 2026-12-18\n- **Ack:** (by the requester)'],
+    ['B-003', 'blocked: no APK\n- **Ack:** 2026-12-18'], ['B-004', 'passed partially: 1\n- **Ack:** 2026-12-18']]);
+  const r = once(`q|${f}|B|open,done,blocked,passed-partially,acked`);
+  assert.strictEqual(r.code, 0, r.out);
+  assert.deepStrictEqual(r.out.split('\n').sort(), ['q B-001:open', 'q B-002:done', 'q B-003:blocked', 'q B-004:acked']);
+});

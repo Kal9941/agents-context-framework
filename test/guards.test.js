@@ -8,8 +8,8 @@ const path = require('node:path');
 const GUARDS = path.join(__dirname, '..', 'templates', 'guards');
 
 /** Decision of the hook for a shell command: 'ask', or null when the call goes on as usual. */
-function decision(command, tool = 'Bash') {
-  const input = JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: { command } });
+function decision(command, tool = 'Bash', cwd = undefined) {
+  const input = JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: { command }, cwd });
   const r = spawnSync(process.execPath, [path.join(GUARDS, 'ask-destructive.js')], { input, encoding: 'utf8' });
   assert.strictEqual(r.status, 0, r.stderr);
   return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput.permissionDecision : null;
@@ -57,6 +57,88 @@ test('ask-destructive leaves everyday commands alone', () => {
     'docker compose down',
     'npm test',
   ]) assert.strictEqual(decision(c), null, c);
+});
+
+test('ask-destructive lets the agent delete temporary folders and throwaway files', () => {
+  const tmp = path.join(os.tmpdir(), 'acf-x').replace(/\\/g, '/');
+  for (const c of [
+    `rm -rf "${tmp}"`,
+    `rm -rf ${tmp}/* 2>/dev/null`,
+    'rm -rf /tmp/work',
+    `S="${tmp}"; mkdir -p "$S"; rm -rf "$S/ci" "\${S:?}"/*`,
+    'W=$(mktemp -d)\necho hi > "$W/a"\nrm -r "$W"',
+    'rm -rf "$TEMP/fx"',
+    `cd "${tmp}/a" && rm -rf ../ws`,
+    'rm -rf node_modules 2>&1',
+    'rm -rf target/allure-results .features-gen',
+    'rm -rf .superpowers/sdd/plan-1',
+    'rm -rf cypress/screenshots/zz-measure.cy.js',
+    'git rm -r -q --cached docs/words',
+  ]) assert.strictEqual(decision(c), null, c);
+  assert.strictEqual(decision('rm -rf ws', 'Bash', tmp), null);
+  assert.strictEqual(decision('Remove-Item -Recurse -Force "$env:TEMP\\fx" -ErrorAction SilentlyContinue', 'PowerShell'), null);
+  assert.strictEqual(decision(`$d = "${tmp}"\nRemove-Item $d -Recurse -Force`, 'PowerShell'), null);
+});
+
+test('ask-destructive still asks when a delete can reach outside the temporary folder', () => {
+  const tmp = path.join(os.tmpdir(), 'acf-x').replace(/\\/g, '/');
+  for (const c of [
+    'rm -rf /tmp',
+    'rm -rf /tmp/*',
+    'rm -rf /tmp/a/../../home',
+    'rm -rf /tmp/a/{b,../../../home}',
+    'rm -rf "$UNKNOWN"',
+    'rm -rf "$UNKNOWN/tmp/x"',
+    'D=/tmp/a; D=src; rm -rf "$D"',
+    'D=/tmp/a; for D in src lib; do rm -rf "$D"; done',
+    'D=$(pwd); rm -rf "$D"',
+    `(cd ${tmp}); rm -rf src`,
+    `cd ${tmp}; rm -rf src`,
+    `cd ${tmp} && cd - && rm -rf src`,
+    `cd ${tmp} && rm -rf ~/x`,
+    `rm -rf ${tmp} src`,
+    'bash -c "rm -rf src"',
+    'find . -name x | xargs rm -rf',
+    'git rm -rf src',
+    'rm -rf .superpowers/../src',
+  ]) assert.strictEqual(decision(c, 'Bash', '/work/repo'), 'ask', c);
+  assert.strictEqual(decision('Get-ChildItem src | Remove-Item -Recurse', 'PowerShell'), 'ask');
+});
+
+test('ask-destructive ignores text that only mentions a command', () => {
+  for (const c of [
+    "cat > README.md <<'EOF'\nasks before `git reset --hard` or rm -rf src\nEOF",
+    "git commit -m 'docs: explain git reset --hard && rm -rf src'",
+    'git commit -m "$(cat <<\'EOF\'\nfix: supabase db reset --linked; it\'s safer\n\nrm -rf src\nEOF\n)"',
+    'grep -rn "DROP TABLE users" migrations | head',
+    "echo 'git push --force'",
+    'gh pr create --title "x" --body "asks before git push --force"',
+    'python - <<\'EOF\'\n"""Truncate every table after each test."""\nEOF',
+  ]) assert.strictEqual(decision(c), null, c);
+  assert.strictEqual(decision("git commit -m @'\nit's git reset --hard\n'@", 'PowerShell'), null);
+});
+
+test('ask-destructive still asks when the text is run', () => {
+  for (const c of [
+    "echo 'rm -rf src' | bash",
+    'echo "$(git reset --hard)"',
+    "cat <<'EOF' | psql\nDROP TABLE users;\nEOF",
+    "psql <<'EOF'\nDROP TABLE users;\nEOF",
+    'cat <<EOF\n$(git reset --hard)\nEOF',
+    "cat > a.md <<'EOF'\ntext\nEOF\ngit reset --hard",
+    "git commit -m 'x' && git reset --hard",
+    "echo it\\'s && git reset --hard && echo it\\'s",
+  ]) assert.strictEqual(decision(c), 'ask', c);
+});
+
+test('ask-destructive tells a local database from a remote one, and reads multi-line SQL', () => {
+  assert.strictEqual(decision('npx supabase db reset < /dev/null 2>&1'), null);
+  assert.strictEqual(decision('supabase db reset --local'), null);
+  assert.strictEqual(decision('supabase db reset --db-url "$URL"'), 'ask');
+  assert.strictEqual(decision('npx prisma migrate reset'), 'ask');
+  assert.strictEqual(decision("psql <<'EOF'\ndelete from daily_words\n where day < now();\nEOF"), null);
+  assert.strictEqual(decision("psql <<'EOF'\ndelete from daily_words;\nselect 1 where true;\nEOF"), 'ask');
+  assert.strictEqual(decision('psql -c "truncate users, games cascade"'), 'ask');
 });
 
 test('ask-destructive ignores input that is not a shell command', () => {
