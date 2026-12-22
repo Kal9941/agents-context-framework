@@ -14,6 +14,33 @@ Each project records the template version it came from in the header of `.agents
 - A version changes four places together: `package.json`, `ACF_VERSION` in `lint-agents.js`, the header of `templates/AGENTS.md` and the README badge.
 - After the merge of a new version, in the same turn: tag `vX.Y.Z` on the merge commit and publish the GitHub release `vX.Y.Z — <what changed>`, with the text of its entry as the body. Every version has one release.
 
+## [2.9.0] — 2026-12-22
+
+A stable release: an audit of the linter, the guards, the skills and the texts, each defect reproduced before it was fixed. It started with cold sections that three projects had written and no session could find, because the Reading map did not list them.
+
+### Added
+- `lint-agents.js` fails when a numbered cold section of `AGENTS.md` or `PROJECT_CONTEXT.md` has no row in the Reading map, when a row points to a section that does not exist, when one of the four files is missing, and when a request has no known status.
+- `ask-destructive.js` also asks before: `git push origin :branch`, a forced `checkout`, `switch`, `branch --delete` or `worktree remove`, `find <folder> -delete` with no filter, and PowerShell's `ri`, `del`, `rd` and `rmdir` with `-Recurse`.
+- 24 tests (96 in all).
+
+### Fixed
+- `[HOT]` in backticks, as the template writes it, was not recognised: the §10.0 index never counted toward the hot ceiling, and the startup sizes in the README were too low. Measured again: 53% to 87% smaller, not 55% to 91%.
+- The template's own Reading map had no row for §3.4 `[R-SCHEMA]`, and told the agent to open sections with `Grep '^### <no.>'`, which finds nothing for §5 and §7.
+- `watch-queues.sh` lost statuses with words after them (`done in PR 12`), read `passed-partially` as `passed`, did not know `in-triage`, and did not report a status that came back after the queue had no match.
+- `lint-agents.js`: headings and markers in code fences counted as real; the queue summary was compared in one spelling only, and not at all once the queue was empty; a session row failed in another worktree or with backslashes; a bold ID in the backlog table was not read; "total" counted characters, not bytes.
+- `ask-destructive.js` missed git with a quoted path (`git -C "C:/My Projects/x" reset --hard`), commands split over lines and commands after a single `&`; it asked about any PowerShell delete with `-Force`.
+- `check-commits.js` took a co-author called Claudemir for an AI. `check-projects.js` showed ✅ when the linter crashed.
+- `pre-commit` listed the branch, push and PR commands but not the commit.
+
+### Agent rules
+- Changed `[R-DOC]`: every numbered cold section has its row in the Reading map; write or delete both together. Why: lessons with no row were never opened again.
+- Changed the Reading map instruction: open a section with `Grep '^#+ <no.>'`, not `'^### <no.>'`. Why: some sections are `##`.
+- Changed `pre-commit` §6: stage the delivery's files by name and commit before the push. Why: the commit was missing from the sequence.
+
+### Upgrading from 2.8.x
+- Copy `lint-agents.js`, `skills/` and `guards/`; set the header to v2.9.0 and change the `Grep` in the Reading map.
+- Run the lint and add the missing Map rows, each with a concrete "Read when". If the hot part is now over its ceiling because of a `[HOT]` index, move detail out of the index instead of raising the ceiling.
+
 ## [2.8.0] — 2026-12-22
 
 Found when committing one change to 7 projects: some committed straight to the main branch, some opened a PR the agent merged, some a PR the operator merged, on `master` or `main`. The template left the whole policy to each project.

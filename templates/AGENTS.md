@@ -1,11 +1,11 @@
 # AGENTS.md — Agent Operating Rules · {{PROJECT}}
 
-> **Updated:** {{DATE}} · **ACF template:** v2.8.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** {{DATE}} · **ACF template:** v2.9.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 
 ## Reading map (on demand)
-> **Hot** = everything above `<!-- end-hot -->`. **Cold** = sections below the marker, original numbering; open with `Grep '^### <no.>'` → `Read` from that line to the next heading. The "Read when" column is the trigger: no trigger, no read.
+> **Hot** = everything above `<!-- end-hot -->`. **Cold** = sections below the marker, original numbering; open with `Grep '^#+ <no.>'` (`##` or `###`) → `Read` from that line to the next heading. The "Read when" column is the trigger: no trigger, no read.
 
 | Section (cold) | What it answers | Read when |
 |---|---|---|
@@ -13,6 +13,7 @@
 | §1.7 `[R-TOOLS]` | inspection tools and project scripts | before choosing a selector/route/command in a new area |
 | §2.3 Failure signatures | what each recurring message/symptom means | `[F-FAIL]`, with the failure log at hand |
 | §3.3 `[R-MOCK]` <!-- QA --> | lessons on mocks, intercepts, timing | before writing or changing any mock; `[F-FAIL]` on assertion/timeout |
+| §3.4 `[R-SCHEMA]` <!-- QA --> | minimum schema of each route, for mocks and fixtures | before writing or changing a mock body or a fixture |
 | §3.5 `[R-SEL]` <!-- QA --> | selectors, visibility, DOM × network sync | before choosing a selector; "not found"/"not visible"/"detached" |
 | §3.6 `[R-AFP]` <!-- QA --> | assertions that pass without proving anything | when reviewing or writing an assertion |
 | §3.7 `[R-ARCH]` <!-- DEV --> | architecture patterns and implementation lessons per layer | before creating a module/route/component; when reviewing a PR |
@@ -58,7 +59,7 @@ Operational discipline checklist, valid for **every** turn.
 
 ### 0.1 Maintaining this knowledge base `[R-DOC]`
 - **Single source of truth = `.agents/`.** Other agent rule files (`CLAUDE.md`, `.cursorrules`…) are not project policy; on conflict, `.agents/` wins.
-- **Hot × cold:** each file has the `<!-- end-hot -->` marker. Above it, only what changes the next turn's action for any task; below it, lookup via Map/Grep, numbering preserved. A new lesson goes **into the cold section of its topic** (the Map points to it), never into the hot part. Backlog item = 1 row in the `ROADMAP.md` §2 table + body in §5. History goes to `LOGS.md`.
+- **Hot × cold:** each file has the `<!-- end-hot -->` marker. Above it, only what changes the next turn's action for any task; below it, lookup via Map/Grep, numbering preserved. A new lesson goes **into the cold section of its topic** (the Map points to it), never into the hot part. Every numbered cold section has its row in the Map, with a "Read when"; a new section and its row are written together, and deleting one deletes the other. Backlog item = 1 row in the `ROADMAP.md` §2 table + body in §5. History goes to `LOGS.md`.
 - New lesson = 1 line in the owning section (symptom → cause → rule), dated `YYYY-MM-DD`, with issue/PR. A superseded rule is rewritten in place; never stack "Update (date)" entries.
 - **Short lines:** the agent reads line by line. `{{LINT_CMD}}` (`.agents/lint-agents.js`, called by the `pre-commit` skill) fails on a line over the ceiling, hot part (marker + `[HOT]`) over the per-file ceiling, missing marker, duplicated section numbering, an unfilled `{{...}}` placeholder, queue drift (`[R-QUEUE]`), a `ROADMAP.md` renumbered without a `**ROADMAP map:**` line, a skill folder quoted here that does not exist, or drift (`[R-FRESH]`). It runs locally before each commit **and** in a CI workflow.
 - **Profiles:** §0 holds the rules of every project; the `<!-- QA -->` blocks (§0.2, §3.3–§3.6) are for test suites, the `<!-- DEV -->` blocks (§0.3, §3.7) for code that ships (app, API, database). A project that is both keeps both; otherwise delete the blocks that do not apply, along with their Map rows. Inside a block, delete the rows marked *(delete if …)* when the condition holds; put them back when it changes.

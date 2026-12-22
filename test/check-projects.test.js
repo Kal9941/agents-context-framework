@@ -76,3 +76,21 @@ test('problems found by the current linter are reported', () => {
   assert.strictEqual(r.code, 1);
   assert.match(r.out, /line with 601 characters/);
 });
+
+test('a linter that crashes on a project, or a skill without SKILL.md, is a problem, not a pass or a crash', () => {
+  const { base, agents } = workspace();
+  fs.mkdirSync(path.join(agents, 'folder.md'));
+  fs.rmSync(path.join(agents, 'skills', 'pre-commit', 'SKILL.md'));
+  const r = check(base);
+  assert.strictEqual(r.code, 1, r.out);
+  assert.match(r.out, /❌ good/);
+  assert.match(r.out, /linter crashed/);
+  assert.match(r.out, /skill pre-commit differs/);
+});
+
+test('a dangling link next to the projects is skipped', () => {
+  const { base } = workspace();
+  fs.symlinkSync(path.join(base, 'gone'), path.join(base, 'link'), 'junction');
+  const r = check(base);
+  assert.strictEqual(r.code, 0, r.out);
+});
