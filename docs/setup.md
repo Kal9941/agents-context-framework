@@ -7,7 +7,7 @@ From the folder of your project, with this repository cloned next to it:
 ```bash
 cp -r ../agents-context-framework/templates .agents
 ```
-Move `.agents/root/AGENTS.md` to the root of the project (`[ -e AGENTS.md ] || mv .agents/root/AGENTS.md .`): it only points to `.agents/`, for the tools that read a root `AGENTS.md` on their own. If the project already has one, or a `CLAUDE.md`, add those lines to it. Then delete `.agents/root/`.
+Copy `.agents/root/AGENTS.md` to the root of the project (`[ -e AGENTS.md ] || cp .agents/root/AGENTS.md .`): it only points to `.agents/`, for the tools that read a root `AGENTS.md` on their own. If the project already has one, or a `CLAUDE.md`, add those lines to it. Then delete `.agents/root/`.
 
 Then replace every `{{PLACEHOLDER}}` with your project's values (the linter fails while any remain). In `AGENTS.md`, pick the profile: keep the `<!-- QA -->` blocks (§0.2 `[R-CHECK-QA]` and §3.3–§3.6) for a test suite, the `<!-- DEV -->` blocks (§0.3 `[R-CHECK-DEV]` and §3.7) for code that ships, or both. §0 itself applies to every project.
 

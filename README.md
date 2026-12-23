@@ -105,7 +105,7 @@ Test suites for web, API, mobile and desktop, plus an Android app, its database 
 | *Private, employer (🔒)* | *1,412* | described in the [case studies](https://github.com/Kal9941/qa-automation-case-studies) |
 | **Total** | **3,091** | |
 
-Public counts are from 2026-12-23; private ones are the last recorded in each project. One per test case, except pgTAP, where each assertion counts; runs on several browsers or devices are not multiplied. 🔒 = built for an employer: the code is private and the link opens its [case study](https://github.com/Kal9941/qa-automation-case-studies).
+Public counts are from 2026-12-23; private ones are the last recorded in each project. One per test case, with two exceptions: in pgTAP each assertion counts, and in pytest-wallet-api-suite a parametrized test counts once; runs on several browsers or devices are not multiplied. 🔒 = built for an employer: the code is private and the link opens its [case study](https://github.com/Kal9941/qa-automation-case-studies).
 
 ## Getting Started
 
@@ -114,12 +114,14 @@ You need Node 18 or later. From the folder of your project:
 ```bash
 git clone --depth 1 https://github.com/Kal9941/agents-context-framework ../agents-context-framework
 cp -r ../agents-context-framework/templates .agents
-[ -e AGENTS.md ] || mv .agents/root/AGENTS.md .   # already have one, or a CLAUDE.md? add the lines of .agents/root/AGENTS.md to it
-mkdir -p .claude/skills && cp -r .agents/skills/* .claude/skills/   # Claude Code
+[ -e AGENTS.md ] || cp .agents/root/AGENTS.md .
+mkdir -p .claude/skills && cp -r .agents/skills/* .claude/skills/
 node .agents/lint-agents.js
 ```
 
-The first run fails on purpose: it lists about 50 lines with a `{{PLACEHOLDER}}` to fill in, which you can ask your agent to do. Then run `/init-project-context`, which asks for the merge policy, the last one, and run the linter again. The [setup guide](docs/setup.md) covers the choice of profile, CI, [the scripts (step 4)](docs/setup.md#4-install-the-guards-optional-recommended), the merge policy and upgrades.
+The fourth command installs the skills for Claude Code. If the project already had an `AGENTS.md` or a `CLAUDE.md`, add the lines of `.agents/root/AGENTS.md` to it.
+
+The first run of the linter fails on purpose: it lists about 50 lines with a `{{PLACEHOLDER}}` to fill in, which you can ask your agent to do. Then run `/init-project-context`, which asks for the merge policy, the last one, and run the linter again. The [setup guide](docs/setup.md) covers the choice of profile, CI, [the scripts (step 4)](docs/setup.md#4-install-the-guards-optional-recommended), the merge policy and upgrades.
 
 ## Author
 

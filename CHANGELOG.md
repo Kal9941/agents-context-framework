@@ -13,6 +13,7 @@ Each project records the template version it came from in the header of `.agents
 - A published entry is corrected only when it is wrong, never rewritten to match a newer rule.
 - A version changes four places together: `package.json`, `ACF_VERSION` in `lint-agents.js`, the header of `templates/AGENTS.md` and the README badge.
 - The README is the page of a product, read first by people who do not know ACF: it is the declared exception to the section order of `[R-README]`. The manual is in `docs/`. State what each number is compared with, and claim nothing that was not measured. `npm test` checks its test count, its links and the rules in `docs/rules.md`.
+- Before every commit in this repository, a reviewer checks the whole change: an agent that did not write it, with read-only access, told to try to prove it wrong (claims, commands, tests, links, lost content, private data). Fix what it finds, have the reviewer check every fix that changes a claim, a command or code, run `npm test` and `npm run docs:lint` again, and only then commit. This rule is for this repository only: it is not in the template, and the projects that use ACF do not inherit it.
 - After the merge of a new version, in the same turn: tag `vX.Y.Z` on the merge commit and publish the GitHub release `vX.Y.Z — <what changed>`, with the text of its entry as the body. Every version has one release.
 
 ## [2.11.0] — 2026-12-23
