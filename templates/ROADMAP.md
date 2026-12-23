@@ -3,7 +3,7 @@
 > **Updated:** {{DATE}} · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`), §6 request queues (optional; `Grep` the open statuses). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **0 {{INVENTORY_UNIT_PLURAL}}** — (count per file/group, numbers only; same source as `PROJECT_CONTEXT.md` §1)
+- **0 {{INVENTORY_UNIT_PLURAL}}** — (count per file/group, numbers only; same source as `PROJECT_CONTEXT.md` §1) <!-- R-COUNT -->
 - Active exceptions (disabled, pending validation, intentionally red): none.
 
 ---

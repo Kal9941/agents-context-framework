@@ -14,6 +14,31 @@ Each project records the template version it came from in the header of `.agents
 - A version changes four places together: `package.json`, `ACF_VERSION` in `lint-agents.js`, the header of `templates/AGENTS.md` and the README badge.
 - After the merge of a new version, in the same turn: tag `vX.Y.Z` on the merge commit and publish the GitHub release `vX.Y.Z — <what changed>`, with the text of its entry as the body. Every version has one release.
 
+## [2.10.0] — 2026-12-23
+
+Found when comparing the test counts of 7 projects: the places that state the count were defined, but nothing compared them. A database project said 447 in its README and 420 in its memory, because the tests of its tooling were left out of one of them.
+
+### Added
+- Count anchors: a line that states the test count ends with `<!-- R-COUNT -->` (invisible on GitHub), or `<!-- R-COUNT: <type> -->` for the count of one type. `Grep 'R-COUNT'` finds every line to update.
+- `lint-agents.js` fails when:
+  - the `PROJECT_CONTEXT.md` §1 table has no anchored Total row, or its rows (or its `Subtotal` rows) do not add up to it;
+  - `ROADMAP.md` §1 or the README does not state the total with its anchor, or repeats it without one (totals under 10 are not searched for);
+  - an anchored line in any markdown file of the repository says another number, or names a type that is not in the table. `LOGS.md`, `CHANGELOG.md`, `docs/superpowers/` and code blocks are not read.
+- 9 tests (105 in all).
+
+### Changed
+- The README said the linter had 41 tests in one place and 56 in another; both now give the real number.
+
+### Agent rules
+- Changed `[R-COUNT]`: the total covers every automated test of the repository, unit tests and tests of the project's own tools included, with one subtotal per type; every line that states a count carries its anchor, written in the same edit. Why: the scope was not defined, and a count repeated in a new place was forgotten.
+- Changed `[R-SYNC]` and `[R-README]`: after a count change, update every line `Grep 'R-COUNT'` finds, not a fixed list of places.
+- Changed `pre-commit` §3: a diff that adds or removes tests needs a recount. Why: the lint compares the documents with each other, not with the code, since counting needs each stack's runner.
+
+### Upgrading from 2.9.x
+- Copy `lint-agents.js` and `skills/`; set the header to v2.10.0; merge §1.8, the new `[R-COUNT]` row of §0 and the changed lines of §1.5, §6.2 and §7 of `AGENTS.md`.
+- Recount with the runner and make the §1 table of `PROJECT_CONTEXT.md` hold tests only: a row that is not a test (screens, migrations) moves to another table or out. Put `<!-- R-COUNT -->` in the last cell of the Total row.
+- `Grep` the current total **and the old ones** in every `.md` and anchor each line that states the count today. The lint finds an unanchored repetition only in the README and in §1 of the two files, and only when it has the current number.
+
 ## [2.9.0] — 2026-12-22
 
 A stable release: an audit of the linter, the guards, the skills and the texts, each defect reproduced before it was fixed. It started with cold sections that three projects had written and no session could find, because the Reading map did not list them.
