@@ -513,3 +513,108 @@ test('a bold ID in the backlog table counts as its row; a lock folder may be abs
   assert.match(r.out, /P1-02 is delivered in LOGS\.md/);
   assert.doesNotMatch(r.out, /locks/);
 });
+
+// --- Canonical count and its anchors (v2.10.0) ---
+
+const TOTAL_ROW = '| **Total** | **0** | | <!-- R-COUNT --> |';
+/** Counts table of PROJECT_CONTEXT.md §1: 30 unit + 12 e2e = 42, plus the optional edits. */
+const counts = (rows = '| unit | 30 | | |\n| e2e | 12 | | |', total = '| **Total** | **42** | | <!-- R-COUNT --> |') => (t) => {
+  assert.ok(t.includes(TOTAL_ROW), 'the template lost its anchored Total row');
+  return t.replace('| (fill in from the repository) | | | |', rows).replace(TOTAL_ROW, total);
+};
+const status = (line) => (t) => t.replace(/^- \*\*0 X\*\*.*$/m, line);
+const README_OK = '# X\n\n> **42 tests** (30 unit + 12 e2e) <!-- R-COUNT -->\n';
+/** Project with 42 tests stated in the three places, all anchored; `files` = other files of the repository. */
+function counted({ context = counts(), roadmap = status('- **42 tests** <!-- R-COUNT -->'), readme = README_OK, files = {}, edits = {} } = {}) {
+  const dir = project({ 'PROJECT_CONTEXT.md': context, 'ROADMAP.md': roadmap, ...edits });
+  const root = path.dirname(dir);
+  if (readme !== null) fs.writeFileSync(path.join(root, 'README.md'), readme);
+  for (const [f, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+    fs.writeFileSync(path.join(root, f), text);
+  }
+  return dir;
+}
+const passes = (dir) => {
+  const r = lint(dir);
+  assert.strictEqual(r.code, 0, r.out);
+};
+const fails = (dir, re) => {
+  const r = lint(dir);
+  assert.strictEqual(r.code, 1, r.out);
+  assert.match(r.out, re);
+};
+
+test('a count that agrees in the three places passes, whatever the column, language or line ending', () => {
+  passes(counted());
+  passes(counted({ readme: null }));
+  passes(counted({ readme: README_OK.replace(/\n/g, '\r\n') }));
+  passes(counted({ context: counts('| unit | a | b | 30 |\n| e2e | a | b | 12 |', '| **Total no repositório** | | | **42** <!-- R-COUNT --> |') }));
+  passes(counted({ context: counts('| unit | 1,000 | | |\n| e2e | 190 | | |', '| **Total** | **1,190** | | <!-- R-COUNT --> |'), roadmap: status('- **1190 testes** <!-- R-COUNT -->'), readme: '**1.190 tests** <!-- R-COUNT -->\n' }));
+});
+
+test('the counts table needs exactly one anchored total with a number', () => {
+  fails(counted({ context: counts(undefined, '| **Total** | **42** | | |') }), /PROJECT_CONTEXT\.md — §1 has no `Total` row with the `<!-- R-COUNT -->` anchor/);
+  fails(counted({ context: counts('| unit | 42 | | <!-- R-COUNT --> |') }), /PROJECT_CONTEXT\.md — §1 has 2 rows/);
+  fails(counted({ context: counts(undefined, '| **Total** | many | | <!-- R-COUNT --> |') }), /anchored total row has no number/);
+});
+
+test('the rows and the subtotals of the counts table add up to the total', () => {
+  fails(counted({ context: counts('| unit | 30 | | |\n| e2e | 11 | | |') }), /rows add up to 41, but the total says 42/);
+  passes(counted({ context: counts('| unit | 30 | | |\n| e2e | 12 | | |\n| migrations | 25 (2 private) | | |') }));
+  const files = '| a | 10 | | |\n| b | 20 | | |\n| c | 12 | | |\n| Subtotal unit | 30 | | |\n';
+  passes(counted({ context: counts(files + '| Subtotal e2e | 12 | | |') }));
+  fails(counted({ context: counts(files + '| Subtotal e2e | 11 | | |') }), /subtotals add up to 41, but the total says 42/);
+});
+
+test('ROADMAP.md §1 and the README must state the total with its anchor', () => {
+  fails(counted({ roadmap: status('- something else') }), /ROADMAP\.md — §1 does not state the test count with its `<!-- R-COUNT -->` anchor/);
+  fails(counted({ readme: '# X\n' }), /README\.md — does not state the test count/);
+  fails(counted({ readme: '# X\n\n`42 tests <!-- R-COUNT -->`\n' }), /README\.md — does not state the test count/);
+  fails(counted({ readme: '# X\n\n```md\n42 tests <!-- R-COUNT -->\n```\n' }), /README\.md — does not state the test count/);
+});
+
+test('an anchored line with another number is flagged, in any markdown file', () => {
+  fails(counted({ roadmap: status('- **41 tests** <!-- R-COUNT -->') }), /ROADMAP\.md:\d+ — the count is 42 .*this anchored line does not say it/);
+  fails(counted({ readme: '**41 tests** <!-- R-COUNT -->\n' }), /README\.md:1 — the count is 42/);
+  fails(counted({ readme: '**142 tests**, v42.1, 4,242 runs <!-- R-COUNT -->\n' }), /README\.md:1 — the count is 42/);
+  const dir = counted({ files: { 'docs/strategy.md': 'The 41 tests run daily. <!-- R-COUNT -->\n' } });
+  commitAll(dir);
+  fails(dir, /docs\/strategy\.md:1 — the count is 42/);
+});
+
+test('in a table row the number cell counts, not a number in the text', () => {
+  const table = (qty) => `${README_OK}\n| Suite | Tests | Notes |\n|---|---|---|\n| **Total** | **${qty}** | 42 tests with the legacy ones <!-- R-COUNT --> |\n`;
+  passes(counted({ readme: table(42) }));
+  fails(counted({ readme: table(30) }), /README\.md:7 — the count is 42/);
+});
+
+test('a keyed anchor follows the row of that type, badges included', () => {
+  const badge = (n) => `${README_OK}\n![unit](https://img.shields.io/badge/unit-${n}%20tests-green) <!-- R-COUNT: unit -->\n`;
+  passes(counted({ readme: badge(30) }));
+  fails(counted({ readme: badge(29) }), /README\.md:5 — the count of `unit` is 30/);
+  fails(counted({ readme: README_OK + '\n30 <!-- R-COUNT: smoke -->\n' }), /README\.md:5 — anchor `R-COUNT: smoke` matches no row/);
+  fails(counted({ readme: README_OK + '\n30 <!-- R-COUNT unit -->\n' }), /README\.md:5 — anchor `R-COUNT unit` matches no row/);
+  const files = '| a | 10 | | |\n| b | 20 | | |\n| c | 12 | | |\n| Subtotal unit | 30 | | |\n| Subtotal e2e | 12 | | |';
+  passes(counted({ context: counts(files), readme: badge(30) }));
+});
+
+test('the total repeated without an anchor is flagged', () => {
+  fails(counted({ readme: README_OK + '\nAll 42 tests run in CI.\n' }), /README\.md:5 — repeats the test count without an anchor/);
+  fails(counted({ readme: README_OK + '\n![x](https://img.shields.io/badge/suite-42%20tests-green)\n' }), /README\.md:5 — repeats/);
+  fails(counted({ readme: README_OK + '\n| Suite | Tests |\n|---|---|\n| **Total** | **42** |\n' }), /README\.md:7 — repeats/);
+  fails(counted({ roadmap: status('- **42 tests** <!-- R-COUNT -->\n- 42 `@Test`, all green') }), /ROADMAP\.md:\d+ — repeats/);
+  passes(counted({ readme: README_OK + '\nIssue 42 is closed; 30 tests are unit.\n\n```\n42 tests passed\n```\n' }));
+});
+
+test('history keeps the count of its day, and a project with no tests needs no anchor elsewhere', () => {
+  const dir = counted({
+    files: { 'CHANGELOG.md': '- 12 tests <!-- R-COUNT -->\n', 'docs/superpowers/specs/x.md': '12 tests <!-- R-COUNT -->\n' },
+    edits: { 'LOGS.md': (t) => t + '\n12 tests <!-- R-COUNT -->\n' },
+  });
+  commitAll(dir);
+  passes(dir);
+  const empty = project();
+  fs.writeFileSync(path.join(path.dirname(empty), 'README.md'), '# X\n');
+  passes(empty);
+});

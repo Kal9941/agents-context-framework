@@ -22,7 +22,9 @@
 | {{INVENTORY_COLUMN}} | Qty | Scope | Notes |
 |---|---|---|---|
 | (fill in from the repository) | | | |
-| **Total** | **0** | | |
+| **Total** | **0** | | <!-- R-COUNT --> |
+
+> Tests only, every type included. One row per type; with one row per file, add a `Subtotal <type>` row for each type. The Total row is the source of the count (`AGENTS.md` `[R-COUNT]`).
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 

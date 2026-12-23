@@ -1,7 +1,7 @@
 # 🤖 Agents Context Framework (ACF) — Persistent Memory & Governance for AI Coding Agents
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/agents-context-framework/ci.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml)
-![Templates](https://img.shields.io/badge/Templates-v2.9.0-blueviolet?style=for-the-badge)
+![Templates](https://img.shields.io/badge/Templates-v2.10.0-blueviolet?style=for-the-badge)
 ![Node.js](https://img.shields.io/badge/Linter-Node%2018%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 [![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2087%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
@@ -18,7 +18,7 @@
 | **Rules that stay citable** | Stable anchors (`[R-*]` rules, `[F-*]` flows) instead of item numbers | Citations survive sections being added or reordered |
 | **Decisions that stick** | Dated `LOGS.md`, read by Grep before creating or restoring anything | Removed tests and superseded patterns are not reintroduced by a later session |
 | **Diagnostic discipline** | `[R-DIAG]` circuit breaker: 2 attempts on the same cause, 3 fixes on the same target | The agent stops and asks instead of retrying blindly |
-| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog, request-queue drift (acknowledged requests not archived, results left without `Ack`, stale queue summary), `ROADMAP.md` renumbered without a map, missing skill folders, drift (`[R-FRESH]`: stale status, version, session rows) | Covered by 41 tests (plus 6 for the queue watcher, 5 for the project checker, 17 for the guards, 2 for the changelog and 1 for this README); runs in CI on every push and pull request |
+| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog, request-queue drift (acknowledged requests not archived, results left without `Ack`, stale queue summary), `ROADMAP.md` renumbered without a map, missing skill folders, drift (`[R-FRESH]`: stale status, version, session rows), test count that differs between documents (`[R-COUNT]`) | Covered by 65 tests (plus 8 for the queue watcher, 7 for the project checker, 22 for the guards, 2 for the changelog and 1 for this README); runs in CI on every push and pull request |
 | **Guards** | `ask-destructive.js` (hook: the agent asks before commands that lose work or data), `check-tests.js` (CI: lists existing tests changed, deleted or skipped) and `check-commits.js` (CI: commit messages and PR title) | Three rules written instructions alone do not hold: `[R-DESTRUCT]`, `[R-TESTGUARD]` and `[R-COMMIT]` |
 | **Session lifecycle** | `init-project-context` → work → `update-context` → `pre-commit` | Each session starts from the same rules and ends with memory, backlog and history in sync |
 | **Multi-repository work** | Request queues in each `ROADMAP.md` + the `request-monitor` skill (shell watcher, `Ack` before archiving) | App, backend and test-suite sessions exchange requests without the operator relaying them |
@@ -150,7 +150,7 @@ A summary of the always-check lists in [`templates/AGENTS.md`](templates/AGENTS.
 | `[R-CRIT]` | Assess the operator's suggestion before implementing it. | Agreeing by default. |
 | `[R-PLAN]` | Architecture changes need an approved plan. | A redesign discovered in the diff. |
 | `[R-ONLY]` | Isolation and temporary skip marks are never committed. | CI running one test and showing green. |
-| `[R-COUNT]` | One canonical number: one per test case, never per browser or device. | Inflated or conflicting counts. |
+| `[R-COUNT]` | One canonical number: one per test case of every type, never per browser or device. Each line that states it has an invisible `<!-- R-COUNT -->` anchor, and the lint compares them all. | Inflated or conflicting counts, and a copy of the number that nobody updates. |
 | `[R-RESULT]` | A run is reported as command + passed / failed / skipped / flaky / not run. | "All green" when nothing ran. |
 | `[R-TESTGUARD]` | An existing test changes only for a stated reason. Backed by [`check-tests.js`](templates/guards/check-tests.js). | Tests bent until they pass. |
 | `[R-DESTRUCT]` | Destructive operations need an OK for that exact target, unless nothing is lost (temporary folders, build output, a local database rebuilt from migrations). Backed by [`ask-destructive.js`](templates/guards/ask-destructive.js). | Lost work or data. |
@@ -300,7 +300,7 @@ graph LR
 
 [`test/readme.test.js`](test/readme.test.js): 1 test keeps [the rules section](#-the-rules-one-by-one) in step with the template.
 
-[`test/lint-agents.test.js`](test/lint-agents.test.js): 56 tests pin the linter's checks (missing files, marker, Reading Map × cold sections, code fences, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings, `LOGS.md` dates/order/size, delivered items still in the backlog, request queues and their summary, `ROADMAP map`, skill paths, version header, status freshness, leftover session rows, required anchors, lint on CI). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
+[`test/lint-agents.test.js`](test/lint-agents.test.js): 65 tests pin the linter's checks (missing files, marker, Reading Map × cold sections, code fences, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings, `LOGS.md` dates/order/size, delivered items still in the backlog, request queues and their summary, `ROADMAP map`, skill paths, version header, status freshness, leftover session rows, required anchors, lint on CI, test count and its anchors). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
 
 ### 🌟 Production implementations
 
@@ -359,6 +359,7 @@ The linter validates:
 - Unique section numbering (so `Grep '^### 3.3'` always lands on one section).
 - No leftover `{{PLACEHOLDER}}` values.
 - No drift (`[R-FRESH]`): version header, `ROADMAP.md` older than `LOGS.md`, session rows already committed, missing anchors, no CI step running the lint.
+- One test count (`[R-COUNT]`): the Total row of `PROJECT_CONTEXT.md` §1, `ROADMAP.md` §1, the README and every other line with a `<!-- R-COUNT -->` anchor say the same number.
 
 ### 4. Install the guards (optional, recommended)
 - **Destructive commands** (`[R-DESTRUCT]`), Claude Code, in `.claude/settings.json`. The agent stops and asks before `git reset --hard`, force-push, `rm -r`, `DROP TABLE` and similar, but not for temporary folders, build output, a local `supabase db reset` or text that only mentions a command:
