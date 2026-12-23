@@ -1,7 +1,7 @@
 {
   "name": "agents-context-framework",
   "version": "2.11.0",
-  "description": "Operational methodology and persistent context architecture for AI-assisted software engineering and QA",
+  "description": "Project memory for AI coding agents, with a linter that fails CI when the docs drift",
   "main": "templates/lint-agents.js",
   "scripts": {
     "docs:lint": "node templates/lint-agents.js templates --template",

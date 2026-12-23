@@ -12,6 +12,7 @@ Each project records the template version it came from in the header of `.agents
 - When a rule changes, write one line under `### Agent rules` of the version in progress: the anchor, what the agent must do now, and why. No rule changed → say so in one line. `npm test` fails when a version has no such section or a rule of the template is in none of them.
 - A published entry is corrected only when it is wrong, never rewritten to match a newer rule.
 - A version changes four places together: `package.json`, `ACF_VERSION` in `lint-agents.js`, the header of `templates/AGENTS.md` and the README badge.
+- The README is the page of a product, read first by people who do not know ACF: it is the declared exception to the section order of `[R-README]`. The manual is in `docs/`. State what each number is compared with, and claim nothing that was not measured. `npm test` checks its test count, its links and the rules in `docs/rules.md`.
 - After the merge of a new version, in the same turn: tag `vX.Y.Z` on the merge commit and publish the GitHub release `vX.Y.Z — <what changed>`, with the text of its entry as the body. Every version has one release.
 
 ## [2.11.0] — 2026-12-23
