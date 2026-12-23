@@ -1,7 +1,7 @@
 # 🤖 Agents Context Framework (ACF) — Persistent Memory & Governance for AI Coding Agents
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/agents-context-framework/ci.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml)
-![Templates](https://img.shields.io/badge/Templates-v2.10.0-blueviolet?style=for-the-badge)
+![Templates](https://img.shields.io/badge/Templates-v2.11.0-blueviolet?style=for-the-badge)
 ![Node.js](https://img.shields.io/badge/Linter-Node%2018%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 [![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2087%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
@@ -18,7 +18,7 @@
 | **Rules that stay citable** | Stable anchors (`[R-*]` rules, `[F-*]` flows) instead of item numbers | Citations survive sections being added or reordered |
 | **Decisions that stick** | Dated `LOGS.md`, read by Grep before creating or restoring anything | Removed tests and superseded patterns are not reintroduced by a later session |
 | **Diagnostic discipline** | `[R-DIAG]` circuit breaker: 2 attempts on the same cause, 3 fixes on the same target | The agent stops and asks instead of retrying blindly |
-| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog, request-queue drift (acknowledged requests not archived, results left without `Ack`, stale queue summary), `ROADMAP.md` renumbered without a map, missing skill folders, drift (`[R-FRESH]`: stale status, version, session rows), test count that differs between documents (`[R-COUNT]`) | Covered by 65 tests (plus 8 for the queue watcher, 7 for the project checker, 22 for the guards, 2 for the changelog and 1 for this README); runs in CI on every push and pull request |
+| **Memory linting** | `lint-agents.js`: hot-zone ceilings, marker, line length, unique numbering, leftover placeholders, `LOGS.md` format, delivered items left in the backlog, request-queue drift (acknowledged requests not archived, results left without `Ack`, stale queue summary), `ROADMAP.md` renumbered without a map, missing skill folders, drift (`[R-FRESH]`: stale status, version, session rows), test count that differs between documents (`[R-COUNT]`) | Covered by 70 tests (plus 8 for the queue watcher, 11 for the project checker and the sync, 28 for the guards, 2 for the changelog and 1 for this README); runs in CI on every push and pull request |
 | **Guards** | `ask-destructive.js` (hook: the agent asks before commands that lose work or data), `check-tests.js` (CI: lists existing tests changed, deleted or skipped) and `check-commits.js` (CI: commit messages and PR title) | Three rules written instructions alone do not hold: `[R-DESTRUCT]`, `[R-TESTGUARD]` and `[R-COMMIT]` |
 | **Session lifecycle** | `init-project-context` → work → `update-context` → `pre-commit` | Each session starts from the same rules and ends with memory, backlog and history in sync |
 | **Multi-repository work** | Request queues in each `ROADMAP.md` + the `request-monitor` skill (shell watcher, `Ack` before archiving) | App, backend and test-suite sessions exchange requests without the operator relaying them |
@@ -54,7 +54,7 @@ Every master document within the `.agents/` directory is partitioned using the e
 
 ```mermaid
 graph TD
-    subgraph "Session Startup (Hot Context: ~8k-43k tokens)"
+    subgraph "Session Startup (Hot Context: ~13k-75k tokens)"
         H1[AGENTS.md<br/>Operational Checklist & Stable R-* Rules]
         H2[PROJECT_CONTEXT.md<br/>Stack, Contracts & Canonical Indexes]
         H3[ROADMAP.md<br/>Active Backlog & Execution Checkpoints]
@@ -101,20 +101,20 @@ For a task that changes a mock, the agent:
 
 ### 📏 Measured on the production projects
 
-Sizes of `.agents/` (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`) measured on 2026-12-22 with the same rule as `lint-agents.js` (hot = above the marker + `[HOT]` sections); tokens estimated at ~4 bytes per token.
+Sizes of `.agents/` (`AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `LOGS.md`) measured on 2026-12-22 with the same rule as `lint-agents.js` (hot = above the marker + `[HOT]` sections); tokens estimated at 2.3 characters per token, the median of 106 reads of these files in Claude Code sessions (Markdown with identifiers and tables costs more than the usual 4).
 
 | Project | Whole memory | Hot Zone loaded at startup | Saving |
 | :--- | ---: | ---: | ---: |
-| cypress-enterprise-suite | 1,262 KB (~323k tokens) | 169 KB (~43k tokens) | 87% |
-| desktop-appium-delphi-suite | 298 KB (~76k tokens) | 49 KB (~13k tokens) | 84% |
-| mobile-appium-cucumber-suite | 240 KB (~61k tokens) | 47 KB (~12k tokens) | 80% |
-| app-save-the-stickman *(DEV)* | 167 KB (~43k tokens) | 42 KB (~11k tokens) | 75% |
-| playwright-e2e-suite | 106 KB (~27k tokens) | 44 KB (~11k tokens) | 58% |
-| appium-save-the-stickman | 104 KB (~27k tokens) | 39 KB (~10k tokens) | 63% |
-| db-save-the-stickman *(DEV)* | 85 KB (~22k tokens) | 33 KB (~8k tokens) | 61% |
-| cypress-bdd-suite | 81 KB (~21k tokens) | 38 KB (~10k tokens) | 53% |
-| selenium-java-cucumber-suite | 76 KB (~19k tokens) | 33 KB (~9k tokens) | 56% |
-| pytest-wallet-api-suite *(DEV)* | 70 KB (~18k tokens) | 30 KB (~8k tokens) | 57% |
+| cypress-enterprise-suite | 1,262 KB (~562k tokens) | 169 KB (~75k tokens) | 87% |
+| desktop-appium-delphi-suite | 298 KB (~133k tokens) | 49 KB (~22k tokens) | 84% |
+| mobile-appium-cucumber-suite | 240 KB (~107k tokens) | 47 KB (~21k tokens) | 80% |
+| app-save-the-stickman *(DEV)* | 167 KB (~74k tokens) | 42 KB (~19k tokens) | 75% |
+| playwright-e2e-suite | 106 KB (~47k tokens) | 44 KB (~20k tokens) | 58% |
+| appium-save-the-stickman | 104 KB (~46k tokens) | 39 KB (~17k tokens) | 63% |
+| db-save-the-stickman *(DEV)* | 85 KB (~38k tokens) | 33 KB (~15k tokens) | 61% |
+| cypress-bdd-suite | 81 KB (~36k tokens) | 38 KB (~17k tokens) | 53% |
+| selenium-java-cucumber-suite | 76 KB (~34k tokens) | 33 KB (~15k tokens) | 56% |
+| pytest-wallet-api-suite *(DEV)* | 70 KB (~31k tokens) | 30 KB (~13k tokens) | 57% |
 
 The largest memories save the most: the cold zone (lessons, inventory, history) grows with the project, while the Hot Zone has a ceiling.
 
@@ -294,13 +294,13 @@ graph LR
 
 [`test/check-projects.test.js`](test/check-projects.test.js): 7 tests pin the project checker (current copies, outdated copies, optional guards, linter location, lint problems).
 
-[`test/guards.test.js`](test/guards.test.js): 22 tests pin the guards (commit messages, destructive and everyday commands, temporary folders, text that only mentions a command, local and remote databases, changed, deleted, skipped and renamed tests, unknown base).
+[`test/guards.test.js`](test/guards.test.js): 28 tests pin the guards (context warning, commit messages, destructive and everyday commands, temporary folders, text that only mentions a command, local and remote databases, changed, deleted, skipped and renamed tests, unknown base).
 
 [`test/changelog.test.js`](test/changelog.test.js): 2 tests keep the history of the agent rules complete (every version has its section, every rule of the template is recorded).
 
 [`test/readme.test.js`](test/readme.test.js): 1 test keeps [the rules section](#-the-rules-one-by-one) in step with the template.
 
-[`test/lint-agents.test.js`](test/lint-agents.test.js): 65 tests pin the linter's checks (missing files, marker, Reading Map × cold sections, code fences, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings, `LOGS.md` dates/order/size, delivered items still in the backlog, request queues and their summary, `ROADMAP map`, skill paths, version header, status freshness, leftover session rows, required anchors, lint on CI, test count and its anchors). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
+[`test/lint-agents.test.js`](test/lint-agents.test.js): 70 tests pin the linter's checks (missing files, marker, Reading Map × cold sections, code fences, hot ceilings, `[HOT]` sections, line length, numbering, placeholders, legacy pt-BR spellings, `LOGS.md` dates/order/size, delivered items still in the backlog, request queues and their summary, `ROADMAP map`, skill paths, version header, status freshness, leftover session rows, required anchors, lint on CI, test count and its anchors, dates, empty triggers, guards nothing calls). `npm run docs:lint` checks the templates themselves in `--template` mode (placeholders allowed).
 
 ### 🌟 Production implementations
 
@@ -332,6 +332,8 @@ Counts are the canonical counts recorded in each project's `.agents/PROJECT_CONT
 ```bash
 cp -r templates/ .agents/
 ```
+Move `.agents/root/AGENTS.md` to the root of the project (`mv .agents/root/AGENTS.md . && rmdir .agents/root`): it only points to `.agents/`, for the tools that read a root `AGENTS.md` on their own. If the project already has one, or a `CLAUDE.md`, add those lines to it.
+
 Then replace every `{{PLACEHOLDER}}` with your project's values (the linter fails while any remain). In `AGENTS.md`, pick the profile: keep the `<!-- QA -->` blocks (§0.2 `[R-CHECK-QA]` and §3.3–§3.6) for a test suite, the `<!-- DEV -->` blocks (§0.3 `[R-CHECK-DEV]` and §3.7) for code that ships, or both. §0 itself applies to every project.
 
 ### 2. Register the skills with your agent
@@ -339,7 +341,7 @@ The session skills live in `.agents/skills/`, but each tool loads skills from it
 ```bash
 mkdir -p .claude/skills && cp -r .agents/skills/* .claude/skills/
 ```
-For other agents, point their rules/commands mechanism to the same `SKILL.md` files. Keep `.agents/skills/` as the source of truth and re-copy after editing.
+For other agents, point their rules/commands mechanism to the same `SKILL.md` files. Keep `.agents/skills/` as the source of truth and re-copy after editing. Skills installed for the user (`~/.claude/skills`) are updated with `npm run sync:projects -- --global --write`, in this repository.
 
 ### 3. Add the memory linter
 Add the governance script to your `package.json` to enforce memory rules on pre-commit or CI:
@@ -378,8 +380,14 @@ The linter validates:
   }
   ```
   It matches known patterns and is not a sandbox: keep production credentials away from the agent and backups tested.
+- **Long sessions**, Claude Code, in the same `hooks` object. The operator, not the model, gets a message when the context passes 200k tokens and at every 100k after that, because every answer reads all of it again:
+  ```json
+  "UserPromptSubmit": [
+    { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.agents/guards/warn-context.js"] } ] }
+  ]
+  ```
 - **Commit messages** (`[R-COMMIT]`), CI on pull requests with full history: `node .agents/guards/check-commits.js origin/<target branch>`, with `PR_TITLE` and `PR_BODY` in the environment ([example](.github/workflows/ci.yml)). It fails on a header that is not a Conventional Commit and on an AI attribution (`--allow-attribution` accepts it).
-- **Existing tests** (`[R-TESTGUARD]`), any CI, on pull requests with full history (`fetch-depth: 0`): `node .agents/guards/check-tests.js origin/<target branch>`. It warns; add `--strict` to fail.
+- **Existing tests** (`[R-TESTGUARD]`), any CI, on pull requests with full history (`fetch-depth: 0`): `node .agents/guards/check-tests.js origin/<target branch>`. It warns; add `--strict` to fail. The docs lint warns about a guard that is installed and never called.
 
 ### 5. Choose the merge policy
 The first `/init-project-context` in a project asks how pull requests are merged and records the answer in `AGENTS.md` §6.3; it never asks again. To change it later, edit the line.
@@ -393,7 +401,7 @@ The first `/init-project-context` in a project asks how pull requests are merged
 ### 6. Track the template version
 `AGENTS.md` records the template version it came from (`ACF template: vX.Y.Z`). Before upgrading a project, read the entries above that version in [CHANGELOG.md](CHANGELOG.md); major versions list their breaking changes and upgrade path. The linter fails while the header and its own version differ.
 
-With several projects next to each other, `npm run check:projects` in this repository lists the ones whose linter, skills or memory are behind (read-only; `-- <folder>` for another folder).
+With several projects next to each other, `npm run check:projects` in this repository lists the ones whose linter, skills or memory are behind (read-only; `-- <folder>` for another folder), and also the outdated skills in `~/.claude/skills` and the test counts another README publishes. `npm run sync:projects` shows which copies it would update and `-- --write` updates them; it never commits and never touches the memory files.
 
 ---
 

@@ -14,6 +14,32 @@ Each project records the template version it came from in the header of `.agents
 - A version changes four places together: `package.json`, `ACF_VERSION` in `lint-agents.js`, the header of `templates/AGENTS.md` and the README badge.
 - After the merge of a new version, in the same turn: tag `vX.Y.Z` on the merge commit and publish the GitHub release `vX.Y.Z — <what changed>`, with the text of its entry as the body. Every version has one release.
 
+## [2.11.0] — 2026-12-23
+
+No new rule: it makes what already exists work. An audit of 7 projects, 481 CI runs and 63 local sessions found `check-tests.js` copied to every project and called by none, outdated skills in the user's folder that nothing reported, and 58% of the token cost in requests with more than 200k tokens of context.
+
+### Added
+- `guards/warn-context.js`: Claude Code hook that tells the operator, and only the operator, when the session passes 200k tokens of context and at every 100k after that.
+- `root/AGENTS.md`: short pointer for the root of the project. Tools that read a root `AGENTS.md` on their own find `.agents/` even when nobody runs the startup skill. Subagents are told not to run it.
+- `npm run sync:projects`: updates the copies of the linter, the skills and the installed guards (`--write`; without it, only shows). `--global` does the same for `~/.claude/skills`. It never commits and never touches `.agents/*.md`.
+- `npm run check:projects` also reports outdated global skills and test counts published in another README that differ from the project's.
+- `lint-agents.js` fails on an impossible or future date, on a Reading map row with no "Read when" and on a docs lint that only a comment of the workflow mentions. It warns, without failing, about an installed guard that nothing calls and a common rule missing from the hot part.
+- 15 tests (120 in all).
+
+### Changed
+- `check-tests.js` also lists an isolation mark and a bare `return` added to an existing test, and changes in Kotlin source sets such as `commonTest`; it ignores changes in comments only.
+- `ask-destructive.js` also asks before: `git checkout <file>` without `--`, `rimraf`, `gh api -X DELETE`, `docker system prune --volumes`, `supabase projects delete`, `robocopy /MIR`, `rsync --delete`, `git update-ref -d` and `git reflog expire`. Replayed over 11,500 commands of the local history, it asks no more often than before.
+- README: tokens estimated at 2.3 characters each, measured, not 4. The amounts were about 1.75 times too low; the percentages do not change.
+
+### Agent rules
+- No rule changed. The root `AGENTS.md` only points to `.agents/`: never write a rule in it.
+
+### Upgrading from 2.10.x
+- In this repository: `npm run sync:projects -- --write` and `npm run sync:projects -- --global --write`; set the header of each project to v2.11.0.
+- Copy `root/AGENTS.md` to the root of the project. If it already has an `AGENTS.md` or `CLAUDE.md` there, add the lines to it instead.
+- Call `check-tests.js` on pull requests, as a warning, in the job that runs `check-commits.js` (it has the full history).
+- Copy `guards/warn-context.js` and add its hook (README, Getting Started, step 4).
+
 ## [2.10.0] — 2026-12-23
 
 Found when comparing the test counts of 7 projects: the places that state the count were defined, but nothing compared them. A database project said 447 in its README and 420 in its memory, because the tests of its tooling were left out of one of them.

@@ -302,3 +302,94 @@ test('check-commits does not take a person for an AI', () => {
   const r = commits(['feat: a\n\nCo-Authored-By: Claudemir Souza <c@example.com>']);
   assert.strictEqual(r.code, 0, r.out);
 });
+
+// --- v2.11.0: gaps found by the audit, and the context warning ---
+
+test('check-tests lists an isolation mark and a bare return added to an existing test', () => {
+  const project = repo();
+  project.write('tests/sum.test.js', "test('sum', () => {\n  return;\n  expect(sum(1, 2)).toBe(3);\n});\ntest.only('b', () => {});\n");
+  const r = project.check(['HEAD', '--strict']);
+  assert.strictEqual(r.code, 1, r.out);
+  assert.match(r.out, /1 isolation mark\(s\) added/);
+  assert.match(r.out, /1 bare return\(s\) added/);
+});
+
+test('check-tests sees Kotlin test source sets, and ignores a change in comments only', () => {
+  const r = repo();
+  r.write('shared/src/commonTest/kotlin/Fakes.kt', 'val a = 1\n');
+  r.write('tests/b.spec.js', "// old path\ntest('b', () => {});\n");
+  r.git('add', '.');
+  r.git('commit', '-qm', 'more');
+  r.write('tests/b.spec.js', "// new path\ntest('b', () => {});\n");
+  assert.match(r.check().out, /no existing test changed/);
+  r.write('shared/src/commonTest/kotlin/Fakes.kt', 'val a = 2\n');
+  assert.match(r.check().out, /commonTest\/kotlin\/Fakes\.kt — 1 existing line/);
+});
+
+test('ask-destructive asks before git checkout of a file that exists, with no `--`', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'acf-co-'));
+  fs.mkdirSync(path.join(dir, 'src'));
+  fs.writeFileSync(path.join(dir, 'src', 'app.js'), '1');
+  for (const c of ['git checkout src/app.js', 'git checkout main src/app.js', 'cd src && git checkout app.js']) assert.strictEqual(decision(c, 'Bash', dir), 'ask', c);
+  for (const c of ['git checkout main', 'git checkout feat/x', 'git checkout src/gone.js', 'git checkout -b src', 'git checkout --theirs src/app.js']) assert.strictEqual(decision(c, 'Bash', dir), null, c);
+});
+
+test('ask-destructive knows more commands that lose data, and leaves their harmless forms alone', () => {
+  for (const c of [
+    'npx rimraf src',
+    'rimraf dist src',
+    'gh api -X DELETE repos/o/r',
+    'gh api --method DELETE repos/o/r',
+    'docker system prune -af --volumes',
+    'supabase projects delete abc',
+    'robocopy a b /MIR',
+    'rsync -a --delete a/ b/',
+    'git update-ref -d refs/heads/x',
+    'git reflog expire --expire=now --all',
+  ]) assert.strictEqual(decision(c, 'Bash', 'C:/Projects/x'), 'ask', c);
+  for (const c of [
+    'npx rimraf dist coverage',
+    'npm i -D rimraf cross-env',
+    'gh api repos/o/r',
+    'docker system prune -f',
+    'robocopy a b /E',
+    'rsync -an --delete a/ b/',
+    'rsync -a a/ b/',
+    'git reflog',
+  ]) assert.strictEqual(decision(c, 'Bash', 'C:/Projects/x'), null, c);
+});
+
+let session = 0;
+/** Runs the hook on a transcript made of `entries`; returns the message shown to the operator, or null. */
+function contextWarning(entries, id = `acf-test-${process.pid}-${session++}`) {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'acf-ctx-')), 't.jsonl');
+  fs.writeFileSync(file, entries.map((e) => (typeof e === 'string' ? e : JSON.stringify(e))).join('\n') + '\n');
+  const r = spawnSync(process.execPath, [path.join(GUARDS, 'warn-context.js')], { input: JSON.stringify({ session_id: id, transcript_path: file }), encoding: 'utf8' });
+  assert.strictEqual(r.status, 0, r.stderr);
+  if (!r.stdout) return null;
+  const out = JSON.parse(r.stdout);
+  assert.deepStrictEqual(Object.keys(out), ['systemMessage'], 'only the operator sees it: no tokens for the model');
+  return out.systemMessage;
+}
+const reply = (tokens, more = {}) => ({ type: 'assistant', message: { usage: { input_tokens: 2, cache_read_input_tokens: tokens - 1002, cache_creation_input_tokens: 0, output_tokens: 1000 } }, ...more });
+
+test('warn-context warns from 200k tokens on, once per step', () => {
+  assert.strictEqual(contextWarning([reply(199000)]), null);
+  const id = `acf-test-${process.pid}-steps`;
+  assert.match(contextWarning([reply(210000)], id), /210k/);
+  assert.strictEqual(contextWarning([reply(290000)], id), null, 'same step');
+  assert.match(contextWarning([reply(305000)], id), /305k/);
+  assert.strictEqual(contextWarning([reply(50000)], id), null, 'after a compaction');
+  assert.match(contextWarning([reply(220000)], id), /220k/, 'grew again');
+});
+
+test('warn-context reads the last reply of the main session only, and never fails', () => {
+  assert.strictEqual(contextWarning([reply(50000), reply(400000, { isSidechain: true })]), null, 'subagent');
+  assert.strictEqual(contextWarning([reply(400000), { type: 'system', subtype: 'compact_boundary' }]), null, 'compacted, no reply yet');
+  assert.match(contextWarning([reply(250000), 'not json', { type: 'user', message: { content: 'x' } }]), /250k/);
+  for (const input of ['', '{}', '{"session_id":"x","transcript_path":"C:/none.jsonl"}']) {
+    const r = spawnSync(process.execPath, [path.join(GUARDS, 'warn-context.js')], { input, encoding: 'utf8' });
+    assert.strictEqual(r.status, 0);
+    assert.strictEqual(r.stdout, '');
+  }
+});
