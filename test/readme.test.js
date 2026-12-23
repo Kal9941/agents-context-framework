@@ -37,11 +37,11 @@ test('the README states the real numbers: tests of this repository, rules per pr
   for (const range of stated) assert.deepStrictEqual(range, [Math.min(...savings), Math.max(...savings)]);
 });
 
-test('every relative link of the README and docs/ leads to a file, and to a heading when it has one', () => {
+test('every relative link of the README, AGENTS.md and docs/ leads to a file, and to a heading when it has one', () => {
   const slugs = (f) => read(f).split('\n').filter((l) => /^#{1,6} /.test(l))
     .map((l) => l.replace(/^#+ /, '').toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/ /g, '-'));
   const broken = [];
-  for (const file of ['README.md', ...fs.readdirSync(path.join(ROOT, 'docs')).map((f) => `docs/${f}`)]) {
+  for (const file of ['README.md', 'AGENTS.md', ...fs.readdirSync(path.join(ROOT, 'docs')).map((f) => `docs/${f}`)]) {
     for (const [, target] of read(file).matchAll(/\]\((?!https?:|mailto:)([^)\s]+)\)/g)) {
       const [to, hash] = target.split('#');
       const dest = to ? path.posix.join(path.posix.dirname(file), to) : file;
