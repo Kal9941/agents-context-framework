@@ -6,7 +6,7 @@
 [![Startup Context](https://img.shields.io/badge/Startup%20Context-up%20to%2087%25%20smaller-brightgreen?style=for-the-badge)](#-measured-on-the-production-projects)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-> **10 projects · 3,072 tests** governed (1,660 public and green in CI, 1,412 in private employer suites) · Markdown templates, a memory linter and 4 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 53% to 87% smaller, measured.
+> **10 projects · 3,087 tests** governed (1,675 public and green in CI, 1,412 in private employer suites) · Markdown templates, a memory linter and 4 session skills that give AI coding agents (Claude Code, Cursor, Copilot, Antigravity) a persistent, hot/cold-loaded project memory · startup context 53% to 87% smaller, measured.
 
 ---
 
@@ -22,7 +22,7 @@
 | **Guards** | `ask-destructive.js` (hook: the agent asks before commands that lose work or data), `check-tests.js` (CI: lists existing tests changed, deleted or skipped) and `check-commits.js` (CI: commit messages and PR title) | Three rules written instructions alone do not hold: `[R-DESTRUCT]`, `[R-TESTGUARD]` and `[R-COMMIT]` |
 | **Session lifecycle** | `init-project-context` → work → `update-context` → `pre-commit` | Each session starts from the same rules and ends with memory, backlog and history in sync |
 | **Multi-repository work** | Request queues in each `ROADMAP.md` + the `request-monitor` skill (shell watcher, `Ack` before archiving) | App, backend and test-suite sessions exchange requests without the operator relaying them |
-| **Adoption** | Web, API, mobile and desktop test suites, plus product code (Android app, database, API) on the DEV profile | **3,072 tests** across 10 projects, 1,660 of them public ([list](#-production-implementations)) |
+| **Adoption** | Web, API, mobile and desktop test suites, plus product code (Android app, database, API) on the DEV profile | **3,087 tests** across 10 projects, 1,675 of them public ([list](#-production-implementations)) |
 
 ---
 
@@ -304,7 +304,7 @@ graph LR
 
 ### 🌟 Production implementations
 
-ACF governs **3,072 automated tests across 10 projects** (web, API, mobile and desktop test suites, plus an Android app, its database and a REST API on the DEV profile). **1,660** are in public repositories, each with green CI; **1,412** are in employer suites (🔒) described in case studies:
+ACF governs **3,087 automated tests across 10 projects** (web, API, mobile and desktop test suites, plus an Android app, its database and a REST API on the DEV profile). **1,675** are in public repositories, each with green CI; **1,412** are in employer suites (🔒) described in case studies:
 
 | Project | Tests | Stack & scope |
 | :--- | ---: | :--- |
@@ -314,13 +314,13 @@ ACF governs **3,072 automated tests across 10 projects** (web, API, mobile and d
 | **[mobile-appium-cucumber-suite](https://github.com/Kal9941/qa-automation-case-studies#2--native-android-app--jetpack-compose)** 🔒 | 198 | Android Compose scenarios against a real backend (Appium, UiAutomator2, WebdriverIO, Cucumber BDD). |
 | **[pytest-wallet-api-suite](https://github.com/Kal9941/pytest-wallet-api-suite)** | 316 | *DEV profile.* Wallet and transfers REST API and its suite: unit, integration, API, contract, UI, property and fuzz tests; 612 executions with parametrized cases (FastAPI, PostgreSQL, pytest, Testcontainers, Schemathesis). |
 | **[playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite)** | 173 | Web E2E, API, BDD and framework self-tests; 351 executions across Chromium, Firefox, WebKit and 2 emulated phones (Playwright, TypeScript, Zod contracts, failure classifier and trace). |
-| **[selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite)** | 140 | Web E2E, API and unit tests; 275 executions across Chrome, Firefox and Edge (Selenium 4, Java 21, Cucumber, REST Assured, JSON Schema, WebDriver BiDi). |
+| **[selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite)** | 155 | Web E2E, accessibility, visual, API and unit tests; 312 executions across Chrome, Firefox and Edge (Selenium 4, Java 21, Cucumber, REST Assured, JSON Schema, WebDriver BiDi). |
 | **[cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite)** | 92 | Web E2E, REST API, accessibility and visual tests in BDD, plus a legacy `it()` suite; 209 executions across Chrome, Firefox and Edge (Cypress, Cucumber, axe, Allure, k6). |
 | **[appium-save-the-stickman](https://github.com/Kal9941/appium-save-the-stickman)** | 67 | Android E2E of the hangman game against the real `dev` database, no mocks (Appium 3, WebdriverIO, Cucumber, UiAutomator2). |
 | **[desktop-appium-delphi-suite](https://github.com/Kal9941/qa-automation-case-studies#3--legacy-windows-erp--win32--delphi-vcl)** 🔒 | 24 | Legacy Win32/Delphi VCL desktop automation, including formula calculation checks (Appium, Windows Driver, WebdriverIO, Cucumber BDD). |
-| *Public, CI on every repository* | *1,660* | 358 UI end-to-end (web + Android), 253 API and contract, 598 unit, 31 integration, 420 database assertions (pgTAP) |
+| *Public, CI on every repository* | *1,675* | 369 UI end-to-end (web + Android), 253 API and contract, 602 unit, 31 integration, 420 database assertions (pgTAP) |
 | *Private, employer (🔒)* | *1,412* | described in the [case studies](https://github.com/Kal9941/qa-automation-case-studies) |
-| **Total** | **3,072** | |
+| **Total** | **3,087** | |
 
 Counts are the canonical counts recorded in each project's `.agents/PROJECT_CONTEXT.md` §1 (public ones on 2026-12-23); browser and device executions are higher. 🔒 = built for an employer: the repository is private and the link opens its [case study](https://github.com/Kal9941/qa-automation-case-studies). The three Save the Stickman repositories are the reference implementation of the [multi-repository request queues](#-multi-repository-request-queues-optional): app, database and test suite exchange requests through `request-monitor`.
 
