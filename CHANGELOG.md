@@ -16,6 +16,11 @@ Each project records the template version it came from in the header of `.agents
 - Before every commit in this repository, a reviewer checks the whole change: an agent that did not write it, with read-only access, told to try to prove it wrong (claims, commands, tests, links, lost content, private data). Fix what it finds, have the reviewer check every fix that changes a claim, a command or code, run `npm test` and `npm run docs:lint` again, and only then commit. This rule is for this repository only: it is not in the template, and the projects that use ACF do not inherit it.
 - After the merge of a new version, in the same turn: tag `vX.Y.Z` on the merge commit and publish the GitHub release `vX.Y.Z — <what changed>`, with the text of its entry as the body. Every version has one release.
 
+**Pending** (delete the line when it is done; start one only when the operator asks):
+
+- Compare the same tasks with and without ACF: success, tokens and cost. Show the operator a plan with the estimated token cost before running anything. Until it is done, the README keeps saying that it was not; then publish the result there, whatever it is.
+- Upgrade to the current version the 3 private projects, which are not on the machine where the 7 public ones were upgraded.
+
 ## [2.11.0] — 2026-12-23
 
 No new rule: it makes what already exists work. An audit of 7 projects, 481 CI runs and 63 local sessions found `check-tests.js` copied to every project and called by none, outdated skills in the user's folder that nothing reported, and 58% of the token cost in requests with more than 200k tokens of context.
