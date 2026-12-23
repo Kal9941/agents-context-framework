@@ -618,3 +618,60 @@ test('history keeps the count of its day, and a project with no tests needs no a
   fs.writeFileSync(path.join(path.dirname(empty), 'README.md'), '# X\n');
   passes(empty);
 });
+
+// --- Content, not only presence (v2.11.0) ---
+
+test('an impossible or future date is flagged', () => {
+  const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  fails(project({ 'LOGS.md': addToLogs(1, '- 2026-13-45 (s) · x') }), /LOGS\.md:\d+ — 2026-13-45 is not a date/);
+  fails(project({ 'ROADMAP.md': updated('2099-01-01') }), /ROADMAP\.md:3 — 2099-01-01 is in the future/);
+  fails(project({ 'LOGS.md': addToLogs(1, `- ${day(3)} (s) · x`) }), /is in the future/);
+  passes(project({ 'ROADMAP.md': updated(day(0)), 'LOGS.md': addToLogs(1, `- ${day(0)} (s) · x`) }));
+});
+
+test('a Reading map row with an empty "Read when" is flagged', () => {
+  for (const cell of ['', '-', '—']) {
+    fails(project({ 'PROJECT_CONTEXT.md': (t) => t.replace(/^(\| §7 .*?\|.*?\|).*\|$/m, `$1 ${cell} |`) }), /PROJECT_CONTEXT\.md:\d+ — the Reading map row of §7 has no "Read when"/);
+  }
+});
+
+test('a docs lint that only a comment of the workflow mentions does not count', () => {
+  const dir = project();
+  const flows = path.join(path.dirname(dir), '.github', 'workflows');
+  fs.mkdirSync(flows, { recursive: true });
+  fs.writeFileSync(path.join(flows, 'ci.yml'), 'steps:\n  # - run: node .agents/lint-agents.js\n  - run: npm test # docs:lint later\n');
+  fails(dir, /no workflow runs the docs lint/);
+});
+
+test('an installed guard that nothing calls is a warning, not an error', () => {
+  const dir = project();
+  const root = path.dirname(dir);
+  const write = (f, text) => {
+    fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+    fs.writeFileSync(path.join(root, f), text);
+  };
+  for (const g of ['check-tests.js', 'check-commits.js', 'ask-destructive.js']) write(`.agents/guards/${g}`, '');
+  write('.claude/settings.json', '{}');
+  write('package.json', '{"scripts":{"guard:commits":"node .agents/guards/check-commits.js"}}');
+  write('.github/workflows/ci.yml', 'steps:\n  - run: node .agents/lint-agents.js\n  - run: npm run guard:commits\n  # check-tests.js\n');
+  let r = lint(dir);
+  assert.strictEqual(r.code, 0, r.out);
+  assert.match(r.out, /⚠️ docs:lint — 2 warning/);
+  assert.match(r.out, /guards\/check-tests\.js is installed but no workflow/);
+  assert.match(r.out, /guards\/ask-destructive\.js is installed but .*settings\.json/);
+  assert.doesNotMatch(r.out, /check-commits/);
+  write('.claude/settings.json', '{"hooks":"ask-destructive.js"}');
+  write('.github/workflows/ci.yml', 'steps:\n  - run: node .agents/lint-agents.js\n  - run: npm run guard:commits\n  - run: node .agents/guards/check-tests.js origin/main\n');
+  r = lint(dir);
+  assert.doesNotMatch(r.out, /warning/);
+});
+
+test('a common rule missing from the hot part is a warning', () => {
+  const r = lint(project({ 'AGENTS.md': (t) => t.replace(/^\|.*`\[R-TESTGUARD\]`.*\n/m, '') }));
+  assert.strictEqual(r.code, 0, r.out);
+  assert.match(r.out, /rule `\[R-TESTGUARD\]` is not in the hot part/);
+  for (const row of ['| Changing a test | `[R-OWN]` (`[R-TESTGUARD]`; stricter): ask |', '| Changing a test (`[R-TESTGUARD]`) | `[R-OWN]`: ask |']) {
+    const own = lint(project({ 'AGENTS.md': (t) => t.replace(/^\|.*`\[R-TESTGUARD\]`.*$/m, row) }));
+    assert.doesNotMatch(own.out, /TESTGUARD/, row);
+  }
+});
