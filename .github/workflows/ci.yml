@@ -22,7 +22,20 @@ jobs:
       - name: Docs lint (templates)
         run: npm run docs:lint
       - name: Lint tests
-        run: npm test
+        run: >-
+          npm test --
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=junit --test-reporter-destination=junit.xml
+      # Kept 90 days, in one place: the history of each test (flaky, slow, failing).
+      - name: Upload JUnit results
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit
+          path: junit.xml
+          if-no-files-found: ignore
+          retention-days: 90
       - name: Commit messages and PR title
         if: github.event_name == 'pull_request'
         env:
