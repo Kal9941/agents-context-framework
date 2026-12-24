@@ -46,7 +46,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const ACF_VERSION = '2.11.0'; // template version this file belongs to; the AGENTS.md header must say the same
+const ACF_VERSION = '2.12.0'; // template version this file belongs to; the AGENTS.md header must say the same
 
 const args = process.argv.slice(2);
 const TEMPLATE_MODE = args.includes('--template');

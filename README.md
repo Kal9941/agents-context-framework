@@ -3,7 +3,7 @@
 **Project memory for AI coding agents, checked by a linter.**
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/agents-context-framework/ci.yml?branch=main&label=CI&logo=github)](https://github.com/Kal9941/agents-context-framework/actions/workflows/ci.yml)
-![Templates](https://img.shields.io/badge/Templates-v2.11.0-blueviolet)
+![Templates](https://img.shields.io/badge/Templates-v2.12.0-blueviolet)
 ![Node.js](https://img.shields.io/badge/Linter-Node%2018%2B-339933?logo=nodedotjs&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
@@ -57,7 +57,7 @@ graph LR
 Three of the files have a marker line. What is above it is read at startup, plus any section tagged `[HOT]`; the rest stays closed until a "Read when" column says the task needs it, for example *"before changing any mock"*. `LOGS.md` is only searched. Three commands run the cycle: one [opens the session](docs/skills.md), one files what was learned, one prepares the commit and the pull request.
 
 - [How the memory is loaded](docs/memory.md): the marker, the Reading map, and the sizes measured on each project.
-- [57 rules, each with the failure it prevents](docs/rules.md): 30 for every project, 15 for test suites, 12 for code that ships.
+- [59 rules, each with the failure it prevents](docs/rules.md): 32 for every project, 15 for test suites, 12 for code that ships.
 - [Request queues between repositories](docs/request-queues.md): how the agents of an app, its database and its test suite ask each other for work without a person relaying messages.
 
 ## Results
@@ -68,7 +68,7 @@ Three of the files have a marker line. What is above it is read at startup, plus
 | Commands the hook would stop to ask about | 50 → 16 | the previous version of the hook, replayed on the same commands from my two busiest days |
 | Public projects whose CI runs the test-change check | 0 → 7 of 7 | before the linter warned about scripts that are installed and never called |
 
-ACF itself has **122 tests** <!-- R-COUNT --> for the linter, the scripts and the documentation, run on every pull request.
+ACF itself has **124 tests** <!-- R-COUNT --> for the linter, the scripts and the documentation, run on every pull request.
 
 ## Engineering decisions
 
@@ -121,7 +121,7 @@ node .agents/lint-agents.js
 
 The fourth command installs the skills for Claude Code. If the project already had an `AGENTS.md` or a `CLAUDE.md`, add the lines of `.agents/root/AGENTS.md` to it.
 
-The first run of the linter fails on purpose: it lists about 50 lines with a `{{PLACEHOLDER}}` to fill in, which you can ask your agent to do. Then run `/init-project-context`, which asks for the merge policy, the last one, and run the linter again. The [setup guide](docs/setup.md) covers the choice of profile, CI, [the scripts (step 4)](docs/setup.md#4-install-the-guards-optional-recommended), the merge policy and upgrades.
+The first run of the linter fails on purpose: it lists about 50 lines with a `{{PLACEHOLDER}}` to fill in, which you can ask your agent to do, except `{{MERGE_POLICY}}` and, when there is no code yet, `{{STACK}}` and those that depend on it. Then run `/init-project-context`, which asks for the ones left to you (the merge policy and, in a project with no code, the language, framework and test tool), and run the linter again. The [setup guide](docs/setup.md) covers the choice of profile, CI, [the scripts (step 4)](docs/setup.md#4-install-the-guards-optional-recommended), the subagent model, the merge policy and upgrades.
 
 ## Author
 

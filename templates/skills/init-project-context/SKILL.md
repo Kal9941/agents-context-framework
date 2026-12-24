@@ -26,6 +26,15 @@ This skill is generic. Everything project-specific (multi-tab session registrati
    - `manual`: the operator merges every PR.
    - another rule: record it in the operator's words, in one sentence.
 
+7. **Technology stack, once per project (`[R-STACK]`):** look at `PROJECT_CONTEXT.md` §2 (Technology Stack).
+   - The repository has code: when §2 is empty or still holds `{{STACK}}`, fill it in from the manifests and sources, without asking.
+   - No code yet: when §2 has no `(chosen by the operator)` mark, ask with the question tool (`[R-ASK]`), in the same call as the merge policy when both are missing: language, main framework and test tool, with the recommended option first and the reason. Skip what the operator already said. Before any code, write the answer in §2, ending with `(chosen by the operator)`, and fill in the placeholders that depend on it (run commands, isolation marks, gates, directory tree). With the mark there, never ask again.
+8. **Subagent model (`[R-SUBMODEL]`), Claude Code only:** when `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` is not on in the environment (`1`, `true`, `yes` or `on`) and `.claude/settings.json` does not set it:
+   - Add `"CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1"` to the `env` object of `.claude/settings.json`, keeping everything else; create the file if it is missing. If it is not valid JSON, do not touch it: report it.
+   - Say so in the report, with the agents of `.claude/agents/` that have a `model` of their own, which the setting overrides. In this session, still start subagents without a model.
+   - The operator removed it on purpose (`AGENTS.md` §6.1 says so) → do not add it back.
+   - `CLAUDE_CODE_SUBAGENT_MODEL` is also set → every subagent runs on that model instead of the session's: report it, do not remove it.
+
 ## Confirmation report (compact, without dumping what was read; in the operator's language)
 - 🔖 **Session:** whatever the `[R-SKILL]` subsection asks for (tab label, other active tabs, daily cleanup, third-party locks). Omit if the project is not multi-tab.
 - ✅ **Files read:** file and line range read (e.g. `AGENTS.md` 1–270, up to the marker; `PROJECT_CONTEXT.md` 1–98 + §10.0).

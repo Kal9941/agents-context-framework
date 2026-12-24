@@ -5,7 +5,7 @@
 A summary of the always-check lists in [`templates/AGENTS.md`](../templates/AGENTS.md), which has the full wording. Every project gets the first group, plus its profile: **QA** for test suites, **DEV** for code that ships.
 
 <details>
-<summary><b>Every project (§0): 30 rules</b></summary>
+<summary><b>Every project (§0): 32 rules</b></summary>
 
 | Rule | What it asks | What it prevents |
 | :--- | :--- | :--- |
@@ -18,6 +18,7 @@ A summary of the always-check lists in [`templates/AGENTS.md`](../templates/AGEN
 | `[R-EVID]` | Log, error or real code before writing code. | Guessing. |
 | `[R-CRIT]` | Assess the operator's suggestion before implementing it. | Agreeing by default. |
 | `[R-PLAN]` | Architecture changes need an approved plan. | A redesign discovered in the diff. |
+| `[R-STACK]` | In a project with no code, the operator chooses the language, the main framework and the test tool. | A stack nobody asked for. |
 | `[R-ONLY]` | Isolation and temporary skip marks are never committed. | CI running one test and showing green. |
 | `[R-COUNT]` | One canonical number: one per test case of every type, never per browser or device. Each line that states it has an invisible `<!-- R-COUNT -->` anchor, and the lint compares them all. | Inflated or conflicting counts, and a copy of the number that nobody updates. |
 | `[R-RESULT]` | A run is reported as command + passed / failed / skipped / flaky / not run. | "All green" when nothing ran. |
@@ -25,6 +26,7 @@ A summary of the always-check lists in [`templates/AGENTS.md`](../templates/AGEN
 | `[R-DESTRUCT]` | Destructive operations need an OK for that exact target, unless nothing is lost (temporary folders, build output, a local database rebuilt from migrations). Backed by [`ask-destructive.js`](../templates/guards/ask-destructive.js). | Lost work or data. |
 | `[R-REUSE]` | Search for an existing function, page object or step before creating one. | Duplicated code. |
 | `[R-DEPS]` | Confirm a new dependency in the official registry, pin it, name it. | Invented, malicious or needless packages. |
+| `[R-SUBMODEL]` | A subagent runs on the session's model, unless the operator asks for another. Backed by a [Claude Code setting](setup.md#4-install-the-guards-optional-recommended). | A more expensive model used without anyone choosing it. |
 | `[R-DIAG]` | 2 attempts on the same cause or 3 fixes on the same target, then stop and ask. | Endless blind retries. |
 | `[R-CAUSE]` | Separate a real bug from a test or environment error. | "Fixing" the wrong side. |
 | `[R-REPORT]` | A failure is reported with category, evidence, ranked causes, action and impact. | "It seems that…". |

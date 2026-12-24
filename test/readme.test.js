@@ -50,3 +50,17 @@ test('every relative link of the README, AGENTS.md and docs/ leads to a file, an
   }
   assert.deepStrictEqual(broken, []);
 });
+
+test('the subagent model setting is the same in the setup guide and the startup skill, and pins no model', () => {
+  const blocks = [...read('docs/setup.md').matchAll(/```json\n([\s\S]*?)```/g)].map((m) => m[1]).filter((b) => b.includes('SUBAGENT_MODEL'));
+  assert.strictEqual(blocks.length, 1);
+  assert.deepStrictEqual(JSON.parse(blocks[0]), { env: { CLAUDE_CODE_SUBAGENT_MODEL_FORCE: '1' } });
+  assert.match(read('templates/skills/init-project-context/SKILL.md'), /"CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1"/);
+});
+
+test('whoever fills in the templates is told, at the placeholder, that the operator chooses the stack', () => {
+  const stack = read('templates/PROJECT_CONTEXT.md').match(/^## 2\. .*\n([\s\S]*?)^---$/m)[1];
+  assert.match(stack, /\{\{STACK\}\}/);
+  assert.match(stack, /`\[R-STACK\]`.*ask/);
+  assert.match(read('templates/skills/init-project-context/SKILL.md'), /\{\{STACK\}\}/);
+});

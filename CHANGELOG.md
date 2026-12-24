@@ -21,6 +21,26 @@ Each project records the template version it came from in the header of `.agents
 - Compare the same tasks with and without ACF: success, tokens and cost. Show the operator a plan with the estimated token cost before running anything. Until it is done, the README keeps saying that it was not; then publish the result there, whatever it is.
 - Upgrade to the current version the 3 private projects, which are not on the machine where the 7 public ones were upgraded.
 
+## [2.12.0] — 2026-12-24
+
+Two decisions the agent was making alone. In a new project it chose the programming language: the quick start told it to fill in every placeholder, the stack included, before the startup skill ran. And it chose the model of its subagents: in the local history of one machine, sessions on Opus made 142 subagent calls, and 5 asked for Fable, a more expensive model, all for code review (2 confirmed as resolved to Fable).
+
+### Added
+- `init-project-context` asks once for the language, the main framework and the test tool of a project with no code, and records them in `PROJECT_CONTEXT.md` §2, marked `(chosen by the operator)`. In a project with code it reads them from the files.
+- `init-project-context` sets `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` in `.claude/settings.json` when it is missing (Claude Code 2.1.257 or later). Tried once with the same prompt in a Haiku session: without it, the subagent ran on Sonnet, as asked; with it, on Haiku.
+- 2 tests (124 in all).
+
+### Changed
+- README and setup guide: the stack of a project with no code and the merge policy are left for `init-project-context` to ask, not for the agent to fill in.
+
+### Agent rules
+- New `[R-STACK]`: in a project with no code, ask the operator for the language, the main framework and the test tool before the first line of code. Why: the agent chose them without asking.
+- New `[R-SUBMODEL]`: a subagent runs on the session's model; pass another one only when the operator asks for it. Why: code reviews were sent to a more expensive model. The cost: 40 of the 142 calls asked for Sonnet or Haiku, and such calls now run on the session's model too; the operator chose this over allowing cheaper models.
+
+### Upgrading from 2.11.x
+- Copy `lint-agents.js` and `skills/` (`npm run sync:projects -- --write`, and with `--global` for `~/.claude/skills`); set the header to v2.12.0 and add the `[R-STACK]` and `[R-SUBMODEL]` rows to `AGENTS.md` §0.
+- Add the setting to `.claude/settings.json`, or once to `~/.claude/settings.json` for all your projects (setup guide, step 4). If `.claude/` is ignored by git, prefer the second.
+
 ## [2.11.0] — 2026-12-23
 
 No new rule: it makes what already exists work. An audit of 7 projects, 481 CI runs and 63 local sessions found `check-tests.js` copied to every project and called by none, outdated skills in the user's folder that nothing reported, and 58% of the token cost in requests with more than 200k tokens of context.
