@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · {{PROJECT}}
 
-> **Updated:** {{DATE}} · **ACF template:** v2.11.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** {{DATE}} · **ACF template:** v2.12.0 (see the framework's `CHANGELOG.md` before upgrading) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 
@@ -40,12 +40,14 @@ Operational discipline checklist, valid for **every** turn.
 | Start of an answer about an issue/task | `[R-ISSUE]`: state the identifier the operator gave in chat; no identifier → ask before acting |
 | Before coding | `[R-EVID]`: evidence first (log, error, real code), never guess; `[R-CRIT]`: assess the operator's suggestion before implementing |
 | Before changing architecture | `[R-PLAN]`: plan approved by the operator before implementing |
+| Before the first line of code of a project that has none | `[R-STACK]`: the operator chooses the language, the main framework and the test tool: ask once (`[R-ASK]`), unless they already said it, and record the answer in `PROJECT_CONTEXT.md` §2, ending with `(chosen by the operator)`. A project with code → read the stack from its files, do not ask |
 | Running or committing tests | `[R-ONLY]`: never commit an isolation or temporary skip mark; `[R-COUNT]`: canonical count = one per test case of every type (unit tests included), never per browser or device |
 | Reporting a test or gate run | `[R-RESULT]`: command + passed / failed / skipped / flaky / not run. Zero tests executed, or fewer than expected, is not a pass |
 | Changing, skipping or deleting an existing test | `[R-TESTGUARD]`: only when the requirement changed or the test itself is proven wrong (`[R-CAUSE]`); name the test and the reason in the summary. Never delete, loosen, skip or special-case one to go green; if test and spec conflict, stop and ask |
 | Before a destructive or irreversible operation (drop, `reset --hard`, force-push, bulk delete, resource destroy) | `[R-DESTRUCT]`: the operator's OK for that exact target, in **any** environment; look at what will be lost first. An OK for one target does not cover the next. No need to ask when nothing is lost: temporary folders, build output, throwaways this session created, a local database rebuilt from migrations and seed |
 | Before writing a function, component, page object, step or helper | `[R-REUSE]`: search for an existing one and extend it; a replacement removes what it replaces in the same change |
 | Adding a dependency | `[R-DEPS]`: only if the current stack cannot do it; confirm the exact name in the official registry, pin it, commit the lockfile, name it in the summary |
+| Starting a subagent | `[R-SUBMODEL]`: it runs on the session's model. Never pass another one, cheaper or more expensive, even when a skill suggests it; only when the operator asks for that model |
 | Fixing a failure | `[R-DIAG]`: 2 attempts on the same cause or 3 fixes on the same target → stop and ask; `[R-CAUSE]`: real bug × test/environment error |
 | Reading or updating a request queue (only if the project exchanges requests with other repositories) | `[R-QUEUE]`: `Grep` the open statuses only (`Status:\*\* (open\|in triage\|in progress\|blocked)`), never read the whole queue; when you handle the closing result of a request **you** opened, add `- **Ack:** YYYY-MM-DD` to its block (never on `blocked`, which is still pending); a closed **and** acknowledged request leaves `ROADMAP.md` and becomes 1 line in `LOGS.md` §1; the docs lint blocks on an acknowledged request left in the queue, on a result of yours left without Ack and on a stale queue summary |
 | The project needs anything from another repository (contract, data, fix, test) | `[R-REQOUT]`: open a request in that repository's queue at once (`[R-QUEUE]`); never work around it locally |

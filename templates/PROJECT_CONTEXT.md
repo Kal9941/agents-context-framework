@@ -33,6 +33,8 @@ Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1
 ## 2. Technology Stack
 - {{STACK}}
 
+> `[R-STACK]`: read it from the code. No code yet → ask the operator for the language, the main framework and the test tool; never choose for them.
+
 ---
 
 ## 3. Directory Structure
