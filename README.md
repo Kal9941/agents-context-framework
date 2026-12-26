@@ -7,7 +7,7 @@
 ![Node.js](https://img.shields.io/badge/Linter-Node%2018%2B-339933?logo=nodedotjs&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-AI coding agents start each session without what the last one learned, and the notes meant to help them go stale. ACF keeps a project's rules, state and history in four Markdown files, loads only the part needed at startup, and fails CI when those files contradict each other. I use it in 10 projects, 7 of them public; the startup part is 53% to 87% smaller than the full memory.
+AI coding agents start each session without what the last one learned, and the notes meant to help them go stale. ACF keeps a project's rules, state and history in four Markdown files, loads only the part needed at startup, and fails CI when those files contradict each other. I use it in 11 projects, 8 of them public; the startup part is 53% to 87% smaller than the full memory, measured on 10 of them.
 
 [Quick start](#getting-started) · [What it catches](#what-it-catches) · [Results](#results) · [What is not proven yet](#what-is-not-proven-yet) · [Projects](#projects-using-it)
 
@@ -66,7 +66,7 @@ Three of the files have a marker line. What is above it is read at startup, plus
 | :--- | :--- | :--- |
 | Memory read at startup | 53% to 87% smaller | reading the project's whole memory, on 10 projects ([sizes](docs/memory.md#measured-on-the-production-projects)) |
 | Commands the hook would stop to ask about | 50 → 16 | the previous version of the hook, replayed on the same commands from my two busiest days |
-| Public projects whose CI runs the test-change check | 0 → 7 of 7 | before the linter warned about scripts that are installed and never called |
+| Public projects whose CI runs the test-change check, at v2.11.0 | 0 → 7 of 7 | before the linter warned about scripts that are installed and never called |
 
 ACF itself has **124 tests** <!-- R-COUNT --> for the linter, the scripts and the documentation, run on every pull request.
 
@@ -87,25 +87,26 @@ I use it with Claude Code. The memory is plain Markdown and a root `AGENTS.md` p
 
 ## Projects using it
 
-Test suites for web, API, mobile and desktop, plus an Android app, its database and a REST API. The tests belong to the projects, not to ACF.
+Test suites for web, API, mobile and desktop, plus an Android app, its database, a digital wallet and the evaluation of an AI assistant. The tests belong to the projects, not to ACF.
 
 | Project | Tests | Stack & scope |
 | :--- | ---: | :--- |
 | **[cypress-enterprise-suite](https://github.com/Kal9941/qa-automation-case-studies#1--web-crm-platform--e2e-api-contracts--load)** 🔒 | 1,190 | Web E2E and API contract tests for a React SPA + REST API (Cypress, k6, Zod, Strategy Pattern mocks). |
-| **[db-save-the-stickman](https://github.com/Kal9941/db-save-the-stickman)** | 447 | Supabase/Postgres backend of an Android hangman game: RLS, game RPCs, daily word, rankings, streak, anti-farm and account deletion, covered by pgTAP and `node:test` (Supabase CLI, Postgres, pgTAP). |
-| **[app-save-the-stickman](https://github.com/Kal9941/app-save-the-stickman)** | 425 | Android hangman game: unit tests of the shared game logic and the app layer (Kotlin, Jetpack Compose, Supabase). |
-| **[pytest-wallet-api-suite](https://github.com/Kal9941/pytest-wallet-api-suite)** | 316 | Wallet and transfers REST API and its suite: unit, integration, API, contract, UI, property and fuzz tests; 612 executions with parametrized cases (FastAPI, PostgreSQL, pytest, Testcontainers, Schemathesis). |
+| **[db-save-the-stickman](https://github.com/Kal9941/db-save-the-stickman)** | 668+ | Supabase/Postgres backend of an Android hangman game: RLS, game RPCs, daily word, rankings, streak, anti-farm and account deletion, covered by pgTAP and `node:test` (Supabase CLI, Postgres, pgTAP). |
+| **[app-save-the-stickman](https://github.com/Kal9941/app-save-the-stickman)** | 545+ | Android hangman game: unit tests of the shared game logic and the app layer (Kotlin, Jetpack Compose, Supabase). |
+| **[pytest-wallet-api-suite](https://github.com/Kal9941/pytest-wallet-api-suite)** | 462+ | Multi-currency wallet of two services and its suite: unit, integration, API, contract, UI, property and fuzz tests; 921+ executions with parametrized cases and 3 browsers (FastAPI, PostgreSQL, pytest, Testcontainers, Playwright, Pact, Schemathesis). |
+| **[llm-assistant-eval-suite](https://github.com/Kal9941/llm-assistant-eval-suite)** | 289+ | Evaluation of an AI support assistant: tests of the assistant and of the evaluation, without a model; its 40 evaluation cases are not counted (promptfoo, Claude, FastAPI, pytest). |
 | **[mobile-appium-cucumber-suite](https://github.com/Kal9941/qa-automation-case-studies#2--native-android-app--jetpack-compose)** 🔒 | 198 | Android Compose scenarios against a real backend (Appium, UiAutomator2, WebdriverIO, Cucumber BDD). |
-| **[playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite)** | 173 | Web E2E, API, BDD and framework self-tests; 351 executions across Chromium, Firefox, WebKit and 2 emulated phones (Playwright, TypeScript, Zod contracts, failure classifier and trace). |
-| **[selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite)** | 155 | Web E2E, accessibility, visual, API and unit tests; 312 executions across Chrome, Firefox and Edge (Selenium 4, Java 21, Cucumber, REST Assured, JSON Schema, WebDriver BiDi). |
-| **[cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite)** | 92 | Web E2E, REST API, accessibility and visual tests in BDD, plus a legacy `it()` suite; 209 executions across Chrome, Firefox and Edge (Cypress, Cucumber, axe, Allure, k6). |
-| **[appium-save-the-stickman](https://github.com/Kal9941/appium-save-the-stickman)** | 71 | Android E2E of the hangman game against the real `dev` database, no mocks (Appium 3, WebdriverIO, Cucumber, UiAutomator2). |
+| **[playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite)** | 173+ | Web E2E, API, BDD and framework self-tests; 351+ executions across Chromium, Firefox, WebKit and 2 emulated phones (Playwright, TypeScript, Zod contracts, failure classifier and trace). |
+| **[selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite)** | 155+ | Web E2E, accessibility, visual, API and unit tests; 312+ executions across Chrome, Firefox and Edge (Selenium 4, Java 21, Cucumber, REST Assured, JSON Schema, WebDriver BiDi). |
+| **[appium-save-the-stickman](https://github.com/Kal9941/appium-save-the-stickman)** | 100+ | Android E2E of the hangman game against the real `dev` database, no mocks (Appium 3, WebdriverIO, Cucumber, UiAutomator2). |
+| **[cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite)** | 92+ | Web E2E, REST API, accessibility and visual tests in BDD, plus a legacy `it()` suite; 209+ executions across Chrome, Firefox and Edge (Cypress, Cucumber, axe, Allure, k6). |
 | **[desktop-appium-delphi-suite](https://github.com/Kal9941/qa-automation-case-studies#3--legacy-windows-erp--win32--delphi-vcl)** 🔒 | 24 | Legacy Win32/Delphi VCL desktop automation, including formula calculation checks (Appium, Windows Driver, WebdriverIO, Cucumber BDD). |
-| *Public, CI on every repository* | *1,679* | 373 UI end-to-end (web + Android), 253 API and contract, 602 unit, 31 integration, 420 database assertions (pgTAP) |
+| *Public, CI on every repository* | *2,484+* | each count comes from the README of its project |
 | *Private, employer (🔒)* | *1,412* | described in the [case studies](https://github.com/Kal9941/qa-automation-case-studies) |
-| **Total** | **3,091** | |
+| **Total** | **3,896+** | |
 
-Public counts are from 2026-12-23; private ones are the last recorded in each project. One per test case, with two exceptions: in pgTAP each assertion counts, and in pytest-wallet-api-suite a parametrized test counts once; runs on several browsers or devices are not multiplied. 🔒 = built for an employer: the code is private and the link opens its [case study](https://github.com/Kal9941/qa-automation-case-studies).
+Public counts are from 2026-12-26; private ones are the last recorded in each project. One per test case, with two exceptions: in pgTAP each assertion counts, and in pytest-wallet-api-suite a parametrized test counts once; runs on several browsers or devices are not multiplied. 🔒 = built for an employer: the code is private and the link opens its [case study](https://github.com/Kal9941/qa-automation-case-studies).
 
 ## Getting Started
 
