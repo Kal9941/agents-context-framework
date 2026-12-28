@@ -95,18 +95,18 @@ Test suites for web, API, mobile and desktop, plus an Android app, its database,
 | **[db-save-the-stickman](https://github.com/Kal9941/db-save-the-stickman)** | 668+ | Supabase/Postgres backend of an Android hangman game: RLS, game RPCs, daily word, rankings, streak, anti-farm and account deletion, covered by pgTAP and `node:test` (Supabase CLI, Postgres, pgTAP). |
 | **[app-save-the-stickman](https://github.com/Kal9941/app-save-the-stickman)** | 545+ | Android hangman game: unit tests of the shared game logic and the app layer (Kotlin, Jetpack Compose, Supabase). |
 | **[pytest-wallet-api-suite](https://github.com/Kal9941/pytest-wallet-api-suite)** | 462+ | Multi-currency wallet of two services and its suite: unit, integration, API, contract, UI, property and fuzz tests; 921+ executions with parametrized cases and 3 browsers (FastAPI, PostgreSQL, pytest, Testcontainers, Playwright, Pact, Schemathesis). |
-| **[llm-assistant-eval-suite](https://github.com/Kal9941/llm-assistant-eval-suite)** | 289+ | Evaluation of an AI support assistant: tests of the assistant and of the evaluation, without a model; its 40 evaluation cases are not counted (promptfoo, Claude, FastAPI, pytest). |
+| **[llm-assistant-eval-suite](https://github.com/Kal9941/llm-assistant-eval-suite)** | 295+ | Evaluation of an AI support assistant: tests of the assistant and of the evaluation, without a model; its 40 evaluation cases are not counted (promptfoo, Claude, FastAPI, pytest). |
 | **[mobile-appium-cucumber-suite](https://github.com/Kal9941/qa-automation-case-studies#2--native-android-app--jetpack-compose)** 🔒 | 198 | Android Compose scenarios against a real backend (Appium, UiAutomator2, WebdriverIO, Cucumber BDD). |
 | **[playwright-e2e-suite](https://github.com/Kal9941/playwright-e2e-suite)** | 173+ | Web E2E, API, BDD and framework self-tests; 351+ executions across Chromium, Firefox, WebKit and 2 emulated phones (Playwright, TypeScript, Zod contracts, failure classifier and trace). |
 | **[selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite)** | 155+ | Web E2E, accessibility, visual, API and unit tests; 312+ executions across Chrome, Firefox and Edge (Selenium 4, Java 21, Cucumber, REST Assured, JSON Schema, WebDriver BiDi). |
 | **[appium-save-the-stickman](https://github.com/Kal9941/appium-save-the-stickman)** | 100+ | Android E2E of the hangman game against the real `dev` database, no mocks (Appium 3, WebdriverIO, Cucumber, UiAutomator2). |
-| **[cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite)** | 92+ | Web E2E, REST API, accessibility and visual tests in BDD, plus a legacy `it()` suite; 209+ executions across Chrome, Firefox and Edge (Cypress, Cucumber, axe, Allure, k6). |
+| **[cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite)** | 149+ | Web E2E, REST API, accessibility and visual tests in BDD, plus framework unit tests and a legacy `it()` suite; 310+ executions across Chrome, Firefox and Edge (Cypress, Cucumber, axe, Allure, k6). |
 | **[desktop-appium-delphi-suite](https://github.com/Kal9941/qa-automation-case-studies#3--legacy-windows-erp--win32--delphi-vcl)** 🔒 | 24 | Legacy Win32/Delphi VCL desktop automation, including formula calculation checks (Appium, Windows Driver, WebdriverIO, Cucumber BDD). |
-| *Public, CI on every repository* | *2,484+* | each count comes from the README of its project |
+| *Public, CI on every repository* | *2,547+* | each count comes from the README of its project |
 | *Private, employer (🔒)* | *1,412* | described in the [case studies](https://github.com/Kal9941/qa-automation-case-studies) |
-| **Total** | **3,896+** | |
+| **Total** | **3,959+** | |
 
-Public counts are from 2026-12-26; private ones are the last recorded in each project. One per test case, with two exceptions: in pgTAP each assertion counts, and in pytest-wallet-api-suite a parametrized test counts once; runs on several browsers or devices are not multiplied. 🔒 = built for an employer: the code is private and the link opens its [case study](https://github.com/Kal9941/qa-automation-case-studies).
+Public counts are from 2026-12-28; private ones are the last recorded in each project. One per test case, with two exceptions: in pgTAP each assertion counts, and in pytest-wallet-api-suite a parametrized test counts once; runs on several browsers or devices are not multiplied. 🔒 = built for an employer: the code is private and the link opens its [case study](https://github.com/Kal9941/qa-automation-case-studies).
 
 ## Getting Started
 
